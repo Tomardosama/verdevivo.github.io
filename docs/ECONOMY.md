@@ -82,7 +82,7 @@ Un bosque más sano ensucia menos. De noche, con probabilidad `night_waste_chanc
 ingreso/s = restauración% × per_restoration_percent × (1 + bonus_per_planted_tree × árboles)
 ```
 
-**Recolección manual:** recoger antes de `window_seconds` desde la última recogida sube el combo: `multiplicador = min(1 + step × (combo − 1), combo_max_multiplier)` → ×1.1, ×1.2… hasta ×2 (más con *Racha*). Además hay `critical_chance` (8% base) de crítico ×`critical_multiplier` (3).
+**Recolección manual:** recoger antes de `combo_window` segundos (3.5 s base, +0.5 s por nivel de *Ritmo de combo*) desde la última recogida sube el combo: `multiplicador = min(1 + step × (combo − 1), combo_max_multiplier)` → ×1.1, ×1.2… hasta ×2 (más con *Racha*). Además hay `critical_chance` (8% base) de crítico ×`critical_multiplier` (3).
 
 **Automatización:** todo tiene precio exponencial como las mejoras.
 
@@ -150,6 +150,10 @@ Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
 **Aspiradora:** 3.5 residuos/s × fuerza de succión, hasta 8 en vuelo, alcance base 4.5 m y un cono amplio (`cone_dot` 0.35). Mientras se mantiene el clic arrastra hacia la boquilla todo lo que está en el cono.
 
+**Batería solar de la aspiradora:** `vacuum_battery` segundos de uso (25 base, +10 por nivel de *Batería ampliada*). El sol recarga `vacuum_recharge` segundos por segundo (0.45 base, +20% por nivel de *Paneles solares*), también mientras aspira; de noche solo el `night_recharge_factor` (15%). Al agotarse no vuelve a arrancar hasta tener el `restart_fraction` (20%). Con la batería base se aspira casi un minuto seguido de día y después hay que recoger a mano un rato; con unos 4 niveles de paneles alcanza para aspirar todo el día. En el simulador la parte aspirada se multiplica por `(recarga media + batería / 300 s) / 0.6`, con tope 1.
+
+**Noche:** `economy.json → lighting`. Sol a 0.035, luz ambiente 0.06, cielo y niebla casi negros; anochece en el último 12% del día y amanece en el último 10% de la noche. Sin linterna se ven las siluetas y los residuos que brillan.
+
 Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y especies, así que el ciclo se acorta en vez de alargarse.
 
 **Zonas:** la base ocupa el mapa. Las otras dos son sectores grandes (`area`: [x0, z0, x1, z1]) del borde del mapa: el de 35% cerrado por una línea de troncos y el de 70% por un alambrado, en los lados que dan a la base (colisión de 5 m: no se saltan ni con doble salto). Mientras están cerrados **nunca hay basura adentro**: el lote inicial va solo a la base y lo que caería ahí (restos de jefes, marea, viento) se mueve a una zona abierta. Al llegar al hito (o al empezar el ciclo, con *Corredor biológico*) la barrera se hunde y el sector se llena de golpe con `unlock_trash` residuos (24 y 30), que valen ×1.5 y ×2; desde ahí reaparece basura con `spawn_weight` 1.5 frente a 3 de la base.
@@ -167,6 +171,9 @@ Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y espe
 | Alcance de la aspiradora | 450 | 1.22 | 15 | +0.6 m (base 4.5 m) |
 | Fuerza de succión | 550 | 1.24 | 20 | +25% de residuos por segundo y de daño a jefes |
 | Red de avisos | 400 | 1.35 | 10 | +6% de velocidad de reaparición |
+| Ritmo de combo | 120 | 1.22 | 10 | +0.5 s para encadenar el combo (base 3.5 s) |
+| Batería ampliada | 650 | 1.25 | 15 | +10 s de batería de la aspiradora (base 25 s) |
+| Paneles solares | 700 | 1.26 | 15 | +20% de recarga solar (base 0.45 s/s) |
 | Alcance de recolección | 45 | 1.14 | 10 | +1 m |
 | Duración del turno | 60 | 1.16 | 10 | +30 s de día |
 | Bitácora de campo | 300 | 1.18 | 16 | +1 h de progreso offline |
@@ -206,27 +213,26 @@ Usa las fórmulas reales (`Economy`, `AutomationManager`, `ProgressionManager`) 
 
 ### Resultado
 
-| Ciclo | Bioma | Duración | Dinero del ciclo | Semillas del Renacer | Semillas acumuladas | Nivel de «Valor» | Árboles | Depuradoras (niveles) |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Bosque | **53 min** | $90K | 13 | 13 | 25 | 14 | 1 (2) |
-| 2 | Humedal | 39 min | $420K | 15 | 28 | 38 | 22 | 3 (18) |
-| 3 | Costa | 32 min | $1.5M | 17 | 45 | 49 | 32 | 4 (36) |
-| 4 | Pastizal | 27 min | $5.3M | 22 | 67 | 64 | 39 | 4 (40) |
-| 5+ | rotan los 4 | 27–40 min | $340K–$10M | 5–10 | +5–10 por ciclo | 36–70 | 24–41 | 3–4 (14–40) |
+| Ciclo | Bioma | Duración | Semillas del Renacer |
+|---|---|---|---|
+| 1 | Bosque | **47 min** | 13 |
+| 2 | Humedal | 32 min | 15 |
+| 3 | Costa | 24 min | 17 |
+| 4 | Pastizal | 19 min | 22 |
+| 5+ | rotan los 4 | 18–31 min | 5–10 |
 
-- **Primer Renacer a los 53 minutos** (objetivo 45–60), con el jefe del Bosque vencido en ~1.5 min.
-- **Mucha basura y sin esperas:** el mapa arranca con 300+ residuos y nunca se vacía; la mayor espera entre compras es de 170 s (p95 33 s, mediana 2 s).
-- **Semillas escasas y sostenidas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (115 Semillas) se completa a las ~5 h 40 min** (minuto 338).
-- **Los ciclos no colapsan:** 27–40 min según el bioma (el Pastizal, el más rico, es el más corto).
-- **Depuradoras:** la primera se construye cerca del final del primer Bosque; desde la Costa hay 4 casi siempre al nivel máximo. En el Bosque y el Humedal compiten por la plata con las mejoras.
-- **Jefes:** el primero tarda ~1.5 min en caer; con la succión al máximo, ~1 min.
-- **De dónde sale el dinero (10 h, $64M en total):** jugador 20%, voluntarios, drones y recolección de las depuradoras 30%, compostadora 28%, ecoturismo + ingreso directo de las depuradoras 22%.
-- **Ningún multiplicador domina:** al final de la corrida el multiplicador de un residuo recogido es ×53, repartido (en escala logarítmica) en combo y crítico 32%, mejora de Valor 24%, bioma 15%, zonas/raros/noche 15%, talentos y especies 13%.
+- **Primer Renacer a los 47 minutos** (objetivo 45–60). Ahora la aspiradora cuesta $1500 y llega más tarde: el primer jefe tarda ~7 min en caer (antes ~1.5); los siguientes, ~1 min.
+- **Ciclos más cortos que antes (18–31 min, antes 27–40)** gracias a *Red de avisos*: la espera para llegar al 100% se redujo sin que el ciclo se vuelva un clic. 24 Renaceres en 10 h.
+- **Sin esperas largas:** la mayor espera entre compras es de 94 s (p95 20 s, mediana 2 s).
+- **Semillas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (133 Semillas) se completa a las ~5 h 50 min** (minuto 351; antes, minuto 439).
+- **Batería solar:** al principio limita la aspiradora (se recoge más a mano) y los *Paneles solares* entran en la rotación de compras; no cambia el ritmo del ciclo.
+- **De dónde sale el dinero (10 h, $59M en total):** jugador 24%, voluntarios, drones y depuradoras 39%, compostadora 22%, ecoturismo e ingreso directo de las depuradoras 16%.
+- **Ningún multiplicador domina:** al final el multiplicador de un residuo es ×1730, repartido (escala log) en mejora de Valor 46%, bioma 22%, combo y crítico 17%, zonas/raros/noche 8%, talentos y especies 7%.
 
 ### Cómo se lee la curva
 
 1. **Minutos 0–10: arranque manual.** Todo lo hace el jugador. Las mejoras cuestan $40–$70 y se compran cada pocos segundos (velocidad, bolsa, alcance). El ingreso pasa de ~$120/min a ~$1.100/min.
-2. **Minutos 10–30: llegan los ayudantes y la aspiradora.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. Hay basura de sobra (300+ residuos a la vista): el límite es cuánto junta el equipo, no la reaparición. Con 30 residuos recogidos se desbloquea la aspiradora ($1500).
+2. **Minutos 10–30: llegan los ayudantes y la aspiradora.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. Hay basura de sobra (300+ residuos a la vista): el límite es cuánto junta el equipo, no la reaparición. Con 30 residuos recogidos se desbloquea la aspiradora ($1500), que funciona con batería solar.
 3. **Minutos 30–53: restauración y jefe.** Al 60% aparece la montaña de basura; hasta vencerla la restauración se frena en 90%. El dinero va a Valor de reciclaje (cada nivel rinde menos; el hito del nivel 25 llega en el ciclo 2), ayudantes, aspiradora y árboles.
 4. **Ciclos 2–4: un bioma nuevo por ciclo.** Cada bioma paga más (×1.8, ×3, ×5), tiene un jefe más duro y su meta es más baja, así que el ciclo se acorta (39 → 34 → 29 min). Son los ciclos que más Semillas dan.
 5. **Ciclos 5+: rotación.** Repetir un bioma rinde ×0.7 por vez (piso ×0.4), así que conviene rotar. El ciclo depende del bioma: el Pastizal, más rico, se cierra en ~28 min; el Bosque tarda ~41.
@@ -239,7 +245,8 @@ El dinero es `float` de doble precisión (hasta ~1e308). Se muestra con `Economy
 
 ## Pendiente
 
-- **Semillas después del árbol completo.** Desde las ~5 h 40 min las Semillas se acumulan sin uso (~6 por ciclo). Hace falta un sumidero: más talentos, un segundo nivel de prestigio o un bono por Semilla sin gastar (con cuidado de que no domine).
+- **Semillas después del árbol completo.** Desde las ~5 h 50 min las Semillas se acumulan sin uso (~6 por ciclo). Hace falta un sumidero: más talentos, un segundo nivel de prestigio o un bono por Semilla sin gastar (con cuidado de que no domine).
+- **Primer jefe más largo.** Con la aspiradora a $1500 y la batería, el simulador tarda ~7 min con el primer jefe. Medirlo con jugadores; si cansa, bajar su `health` en el Bosque.
 - **Jefes con jugadores reales.** El simulador asume que el jugador esquiva siempre y pelea con la aspiradora al alcance; conviene medir cuánto tarda alguien nuevo y cuántas veces se desmaya, y ajustar `health` y `attack` en `data/bosses/bosses.json`.
 - **Calibrar con jugadores reales.** El modelo del jugador (velocidad efectiva, 75% de eficiencia) es una estimación; conviene medir en una partida real cuántos residuos por minuto junta alguien nuevo y ajustar `PLAYER_EFFICIENCY`.
 - **Offline:** la simulación es de juego continuo. El progreso offline (ecoturismo, ayudantes y compost al 80%, tope 8 h) no se incluyó en la curva.
