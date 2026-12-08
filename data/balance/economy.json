@@ -63,6 +63,7 @@
     "grow_seconds": 45,
     "restoration_per_tree": 1.0
   },
+  "waste_reward_scale": 0.6,
   "rebirth": {
     "required_restoration": 100,
     "min_seeds": 1,

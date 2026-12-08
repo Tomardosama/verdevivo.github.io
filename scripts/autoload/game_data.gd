@@ -54,6 +54,11 @@ func load_all() -> void:
 	economy = _as_dictionary(read_json(ECONOMY_PATH))
 	upgrades = _dictionary_list(_as_dictionary(read_json(UPGRADES_PATH)).get("upgrades", []))
 	waste_types = _dictionary_list(_as_dictionary(read_json(WASTE_PATH)).get("waste_types", []))
+	# Escala global de recompensas (economy.waste_reward_scale): ajusta el valor de toda la
+	# basura junto con el ritmo de reaparición sin reescribir cada residuo.
+	var reward_scale := float(balance("waste_reward_scale", 1.0))
+	for waste in waste_types:
+		waste["reward"] = float(waste.get("reward", 0.0)) * reward_scale
 	achievements = _dictionary_list(_as_dictionary(read_json(ACHIEVEMENTS_PATH)).get("achievements", []))
 	automation = _dictionary_list(_as_dictionary(read_json(AUTOMATION_PATH)).get("automation", []))
 	purchasables = []
