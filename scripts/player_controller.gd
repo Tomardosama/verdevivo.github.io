@@ -8,6 +8,11 @@ signal deposit_requested
 ## El jugador apunta a un residuo; main.gd decide la recompensa (combo, crítico) y llama a add_to_bag.
 signal collect_requested(trash: TrashPickup)
 signal plant_requested(location: Vector2)
+## Cámara de fotos (F): `species_id` vacío si no había ningún animal en la mira.
+signal photo_requested(species_id: String)
+
+## Capa de física donde está el Area3D de la fauna (ver TRushWildlife.PHOTO_LAYER).
+const PHOTO_MASK: int = 8
 
 @export_group("Movement")
 @export var walk_speed: float = 5.0
@@ -20,6 +25,7 @@ signal plant_requested(location: Vector2)
 @export var bag_capacity: int = 5
 @export var interaction_range: float = 5.0
 @export var deposit_radius: float = 3.5
+@export var photo_range: float = 45.0
 
 var bag_count: int = 0
 var bag_reward_total: float = 0.0
@@ -75,6 +81,28 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("plant_tree"):
 		var ahead := global_position - global_basis.z * 2.0
 		plant_requested.emit(Vector2(ahead.x, ahead.z))
+	if Input.is_action_just_pressed("photo"):
+		photo_requested.emit(_species_in_sight())
+
+
+## Animal que está en el centro de la mira (raycast contra la capa de fotos).
+func _species_in_sight() -> String:
+	if game_camera == null:
+		return ""
+	var center := get_viewport().get_visible_rect().size * 0.5
+	var origin := game_camera.project_ray_origin(center)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + game_camera.project_ray_normal(center) * photo_range)
+	query.collision_mask = PHOTO_MASK
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var area := hit.get("collider") as Area3D
+	if area == null or not area.has_meta("species_id"):
+		return ""
+	var owner_node := area.get_parent() as Node3D
+	if owner_node != null and not owner_node.is_visible_in_tree():
+		return ""
+	return str(area.get_meta("species_id"))
 
 
 func _try_collect() -> void:

@@ -4,7 +4,11 @@ class_name TRushHUD
 
 signal upgrade_requested(upgrade_id: String)
 signal buy_mode_changed(mode: int)
-signal prestige_requested
+signal talent_requested(talent_id: String)
+signal rebirth_requested(biome_id: String)
+signal tutorial_skip_requested
+## Se abrió un panel que muestra datos (main.gd lo rellena en el momento).
+signal panel_opened(panel_id: String)
 
 const BUY_MAX: int = -1
 const MESSAGE_DURATION: float = 3.8
@@ -12,6 +16,10 @@ const QUEUED_MESSAGE_DURATION: float = 2.4
 const TEXT_COLOR := Color(0.91, 0.95, 0.89)
 const MUTED_COLOR := Color(0.70, 0.79, 0.72)
 const DISABLED_TEXT_COLOR := Color(0.55, 0.60, 0.56)
+const GOLD_COLOR := Color(1.0, 0.84, 0.40)
+const SEED_COLOR := Color(0.70, 0.92, 0.48)
+const OVERLAY_POSITION := Vector2(470, 110)
+const OVERLAY_SIZE := Vector2(600, 600)
 
 var money_label: Label
 var income_label: Label
@@ -36,6 +44,26 @@ var bestiary_list: VBoxContainer
 var stats_panel: PanelContainer
 var menu_panel: PanelContainer
 var notification_panel: PanelContainer
+var biome_label: Label
+var seeds_label: Label
+var rebirth_button: Button
+var achievements_panel: PanelContainer
+var achievements_list: VBoxContainer
+var talents_panel: PanelContainer
+var talents_list: VBoxContainer
+var rebirth_panel: PanelContainer
+var rebirth_list: VBoxContainer
+var bestiary_tabs: HBoxContainer
+var tutorial_panel: PanelContainer
+var tutorial_label: Label
+var photo_flash_rect: ColorRect
+## Paneles superpuestos: abrir uno cierra los demás.
+var overlay_panels: Dictionary = {}
+
+var _bestiary_data: Array[Dictionary] = []
+var _bestiary_biome: String = ""
+var _rebirth_info: Dictionary = {}
+var _pending_rebirth_biome: String = ""
 
 var _message_queue: Array[String] = []
 var _message_time_left: float = 0.0
@@ -59,7 +87,9 @@ func _ready() -> void:
 	var status_box := VBoxContainer.new()
 	status_box.add_theme_constant_override("separation", 7)
 	status_panel.add_child(status_box)
+	biome_label = _make_label("", 15, MUTED_COLOR)
 	money_label = _make_label("✦  $0", 23)
+	seeds_label = _make_label("", 15, SEED_COLOR)
 	income_label = _make_label("", 14, Color(0.62, 0.90, 0.62))
 	combo_label = _make_label("", 16, Color(1.0, 0.84, 0.40))
 	combo_label.visible = false
@@ -67,7 +97,9 @@ func _ready() -> void:
 	progress_label = _make_label("", 17)
 	phase_label = _make_label("", 17)
 	mission_label = _make_label("", 14)
-	for label in [money_label, income_label, combo_label, bag_label, progress_label, phase_label, mission_label]:
+	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission_label.custom_minimum_size = Vector2(390, 0)
+	for label in [biome_label, money_label, seeds_label, income_label, combo_label, bag_label, progress_label, phase_label, mission_label]:
 		status_box.add_child(label)
 
 	var upgrades_panel := _make_panel()
@@ -111,25 +143,20 @@ func _ready() -> void:
 	compost_label = _make_label("", 12, MUTED_COLOR)
 	shop_box.add_child(compost_label)
 	_show_tab("upgrades")
-	var prestige_button := _make_button(tr("✧  RESTAURAR BIOMA · PRESTIGIO"))
-	prestige_button.pressed.connect(func() -> void: prestige_requested.emit())
-	shop_box.add_child(prestige_button)
+	rebirth_button = _make_button(tr("🌱  RENACER DEL BIOMA"))
+	rebirth_button.pressed.connect(toggle_panel.bind("rebirth"))
+	shop_box.add_child(rebirth_button)
 
 	var button_row := HBoxContainer.new()
-	button_row.add_theme_constant_override("separation", 10)
+	button_row.add_theme_constant_override("separation", 6)
 	column.add_child(button_row)
-	var bestiary_button := _make_button(tr("📖  BESTIARIO"))
-	bestiary_button.custom_minimum_size = Vector2(150, 42)
-	bestiary_button.pressed.connect(toggle_bestiary)
-	button_row.add_child(bestiary_button)
-	var stats_button := _make_button(tr("ESTADÍSTICAS"))
-	stats_button.custom_minimum_size = Vector2(150, 42)
-	stats_button.pressed.connect(_toggle_stats)
-	button_row.add_child(stats_button)
-	var menu_button := _make_button(tr("MENÚ"))
-	menu_button.custom_minimum_size = Vector2(100, 42)
-	menu_button.pressed.connect(_toggle_menu)
-	button_row.add_child(menu_button)
+	for entry: Array in [["bestiary", tr("BESTIARIO")], ["achievements", tr("LOGROS")], ["talents", tr("TALENTOS")], ["stats", tr("ESTADÍST.")], ["menu", tr("MENÚ")]]:
+		var panel_button := _make_button(str(entry[1]))
+		panel_button.custom_minimum_size = Vector2(0, 40)
+		panel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel_button.add_theme_font_size_override("font_size", 13)
+		panel_button.pressed.connect(toggle_panel.bind(str(entry[0])))
+		button_row.add_child(panel_button)
 
 	menu_panel = _make_panel(Vector2(440, 300))
 	menu_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -140,29 +167,29 @@ func _ready() -> void:
 	menu_box.add_child(_make_label(tr("TRush · RESTAURACIÓN"), 24))
 	menu_box.add_child(_make_label(tr("Explorá, recuperá residuos y devolvele la vida al bosque."), 15))
 	var resume_button := _make_button(tr("CONTINUAR JUGANDO"))
-	resume_button.pressed.connect(_toggle_menu)
+	resume_button.pressed.connect(toggle_panel.bind("menu"))
 	menu_box.add_child(resume_button)
 	var menu_stats_button := _make_button(tr("VER ESTADÍSTICAS"))
-	menu_stats_button.pressed.connect(_toggle_stats)
+	menu_stats_button.pressed.connect(toggle_panel.bind("stats"))
 	menu_box.add_child(menu_stats_button)
-	menu_box.add_child(_make_label(tr("WASD mover · Shift correr · Clic recoger · E reciclar"), 13))
+	menu_box.add_child(_make_label(tr("WASD mover · Shift correr · Clic recoger · E reciclar · F foto"), 13))
+	overlay_panels["menu"] = menu_panel
 
-	bestiary_panel = _make_panel(Vector2(430, 330))
-	bestiary_panel.position = Vector2(470, 210)
-	bestiary_panel.visible = false
-	root.add_child(bestiary_panel)
-	bestiary_list = VBoxContainer.new()
-	bestiary_list.add_theme_constant_override("separation", 10)
-	bestiary_panel.add_child(bestiary_list)
-	bestiary_list.add_child(_make_label(tr("BESTIARIO DEL BOSQUE"), 21))
-
-	stats_panel = _make_panel(Vector2(430, 250))
-	stats_panel.position = Vector2(470, 210)
-	stats_panel.visible = false
-	root.add_child(stats_panel)
-	var stats_box := VBoxContainer.new()
-	stats_panel.add_child(stats_box)
-	stats_box.add_child(_make_label(tr("RESUMEN DE PARTIDA"), 20))
+	bestiary_list = _make_overlay("bestiary", tr("BESTIARIO"))
+	bestiary_panel = overlay_panels["bestiary"]
+	bestiary_tabs = HBoxContainer.new()
+	bestiary_tabs.add_theme_constant_override("separation", 6)
+	var bestiary_outer := bestiary_list.get_parent().get_parent()
+	bestiary_outer.add_child(bestiary_tabs)
+	bestiary_outer.move_child(bestiary_tabs, 1)
+	achievements_list = _make_overlay("achievements", tr("LOGROS"))
+	achievements_panel = overlay_panels["achievements"]
+	talents_list = _make_overlay("talents", tr("ÁRBOL DE TALENTOS"))
+	talents_panel = overlay_panels["talents"]
+	rebirth_list = _make_overlay("rebirth", tr("RENACER DEL BIOMA"))
+	rebirth_panel = overlay_panels["rebirth"]
+	var stats_box := _make_overlay("stats", tr("RESUMEN DE PARTIDA"))
+	stats_panel = overlay_panels["stats"]
 	stats_label = _make_label(tr("Todavía no hay estadísticas."), 16)
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_box.add_child(stats_label)
@@ -171,7 +198,32 @@ func _ready() -> void:
 	help_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	help_panel.position = Vector2(22, -62)
 	root.add_child(help_panel)
-	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   T plantar (noche)   ·   Esc liberar mouse"), 13))
+	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   F foto   ·   T plantar (noche)   ·   Esc liberar mouse"), 13))
+
+	tutorial_panel = _make_panel(Vector2(620, 0))
+	tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	tutorial_panel.offset_left = -310
+	tutorial_panel.offset_right = 310
+	tutorial_panel.offset_top = -190
+	tutorial_panel.offset_bottom = -90
+	tutorial_panel.visible = false
+	root.add_child(tutorial_panel)
+	var tutorial_box := HBoxContainer.new()
+	tutorial_box.add_theme_constant_override("separation", 12)
+	tutorial_panel.add_child(tutorial_box)
+	tutorial_label = _make_label("", 17, GOLD_COLOR)
+	tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tutorial_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tutorial_box.add_child(tutorial_label)
+	var skip_button := _make_button(tr("Saltar tutorial"))
+	skip_button.pressed.connect(func() -> void: tutorial_skip_requested.emit())
+	tutorial_box.add_child(skip_button)
+
+	photo_flash_rect = ColorRect.new()
+	photo_flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	photo_flash_rect.color = Color(1, 1, 1, 0)
+	photo_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(photo_flash_rect)
 
 	notification_panel = _make_panel(Vector2(560, 62))
 	notification_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -273,6 +325,49 @@ func _make_label(value: String, font_size: int, color: Color = TEXT_COLOR) -> La
 	return label
 
 
+## Panel superpuesto con título, botón de cierre y contenido desplazable.
+func _make_overlay(panel_id: String, title: String) -> VBoxContainer:
+	var panel := _make_panel(OVERLAY_SIZE)
+	panel.position = OVERLAY_POSITION
+	panel.visible = false
+	get_child(0).add_child(panel)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	panel.add_child(outer)
+	var header := HBoxContainer.new()
+	outer.add_child(header)
+	var title_label := _make_label(title, 21)
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title_label)
+	var close_button := _make_button("✕")
+	close_button.custom_minimum_size = Vector2(40, 34)
+	close_button.pressed.connect(toggle_panel.bind(panel_id))
+	header.add_child(close_button)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(OVERLAY_SIZE.x - 30, OVERLAY_SIZE.y - 90)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 8)
+	scroll.add_child(content)
+	overlay_panels[panel_id] = panel
+	return content
+
+
+func _clear(box: Container) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _wrapped_label(value: String, font_size: int, color: Color = TEXT_COLOR) -> Label:
+	var label := _make_label(value, font_size, color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
 # --- Mejoras -------------------------------------------------------------
 
 ## Crea un botón por mejora o automatización. Cada definición indica su "tab".
@@ -367,8 +462,16 @@ func show_offline_report(text: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func update_progress(percent: int) -> void:
-	progress_label.text = tr("Bosque %d%% restaurado") % percent
+func update_progress(percent: int, biome_name: String = "") -> void:
+	progress_label.text = tr("%s: %d%% restaurado") % [biome_name if not biome_name.is_empty() else tr("Bioma"), percent]
+
+
+func update_biome(biome_name: String, cycle: int) -> void:
+	biome_label.text = tr("%s · ciclo %d") % [biome_name, cycle + 1]
+
+
+func update_seeds(seeds: int) -> void:
+	seeds_label.text = tr("🌱 Semillas: %d") % seeds
 
 
 func update_phase(is_day: bool, seconds_left: int) -> void:
@@ -377,49 +480,237 @@ func update_phase(is_day: bool, seconds_left: int) -> void:
 	phase_label.text = "%s  %s  ·  %02d:%02d" % ["☀" if is_day else "☾", tr("DÍA") if is_day else tr("NOCHE"), minutes, seconds]
 
 
-func update_mission(value: String) -> void:
-	mission_label.text = tr("MISIÓN") + " · " + value
+func update_mission(value: String, progress_text: String = "") -> void:
+	mission_label.text = tr("MISIÓN") + " · " + value + ("  (%s)" % progress_text if not progress_text.is_empty() else "")
 
 
-func update_stats(money_text: String, collected: int, prestige: int, achievements_text: String, elapsed_seconds: int) -> void:
-	var minutes := int(elapsed_seconds / 60.0)
-	stats_label.text = tr("Fondos: %s\nResiduos recuperados: %d\nPrestigios: %d\nLogros: %s\nTiempo de sesión: %02d:%02d") % [
-		money_text, collected, prestige, achievements_text, minutes, elapsed_seconds % 60
-	]
+func update_stats(text: String) -> void:
+	stats_label.text = text
 
 
-# --- Bestiario y paneles -------------------------------------------------
+## Texto del botón de Renacer según el progreso del ciclo.
+func update_rebirth_button(can_rebirth: bool, percent: int, seeds_preview: int) -> void:
+	if can_rebirth:
+		rebirth_button.text = tr("🌱  RENACER DEL BIOMA · +%d Semillas") % seeds_preview
+	else:
+		rebirth_button.text = tr("🌱  Renacer del bioma al 100%% (ahora %d%%)") % percent
 
-func set_bestiary(entries: Array[Dictionary]) -> void:
-	for index in range(1, bestiary_list.get_child_count()):
-		bestiary_list.get_child(index).queue_free()
-	if entries.is_empty():
-		bestiary_list.add_child(_make_label(tr("Aún no descubriste especies. Limpiá el bosque para atraer fauna."), 15))
-	for entry in entries:
-		var label := _make_label("✦ %s (%s)\n%s" % [
-			tr(str(entry.get("name", "Especie"))), entry.get("scientific_name", ""), tr(str(entry.get("description", "")))
-		], 15)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bestiary_list.add_child(label)
+
+# --- Bestiario -----------------------------------------------------------
+
+## biomes: [{id, name, sighted, photographed, total, entries: [{name, scientific_name, state,
+## description, habitat, role, bonus_text, colors, unlock_percent, nocturnal}]}]
+## state: "unknown" (sin avistar), "sighted" (avistada) o "photographed" (ficha completa).
+func set_bestiary(biomes: Array[Dictionary], current_biome: String = "") -> void:
+	_bestiary_data = biomes
+	if _bestiary_biome.is_empty() and not current_biome.is_empty():
+		_bestiary_biome = current_biome
+	_clear(bestiary_tabs)
+	for biome in biomes:
+		var biome_id := str(biome.get("id", ""))
+		var tab := _make_button("%s  %d/%d" % [tr(str(biome.get("short_name", biome.get("name", "")))), int(biome.get("photographed", 0)), int(biome.get("total", 0))])
+		tab.toggle_mode = true
+		tab.button_pressed = biome_id == _bestiary_biome
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.add_theme_font_size_override("font_size", 12)
+		tab.disabled = not bool(biome.get("unlocked", false))
+		tab.pressed.connect(_select_bestiary_biome.bind(biome_id))
+		bestiary_tabs.add_child(tab)
+	_render_bestiary()
+
+
+func _select_bestiary_biome(biome_id: String) -> void:
+	_bestiary_biome = biome_id
+	set_bestiary(_bestiary_data)
+
+
+func _render_bestiary() -> void:
+	_clear(bestiary_list)
+	var selected: Dictionary = {}
+	for biome in _bestiary_data:
+		if str(biome.get("id", "")) == _bestiary_biome:
+			selected = biome
+	if selected.is_empty():
+		return
+	bestiary_list.add_child(_wrapped_label(tr("%s · %d avistadas · %d fichas completas de %d") % [
+		tr(str(selected.get("name", ""))), int(selected.get("sighted", 0)), int(selected.get("photographed", 0)), int(selected.get("total", 0))
+	], 14, MUTED_COLOR))
+	for entry: Dictionary in selected.get("entries", []):
+		bestiary_list.add_child(_bestiary_card(entry))
+
+
+func _bestiary_card(entry: Dictionary) -> Control:
+	var state := str(entry.get("state", "unknown"))
+	var card := HBoxContainer.new()
+	card.add_theme_constant_override("separation", 12)
+	# Ilustración provisoria: dos colores de la especie (ver docs/ASSETS_NEEDED.md).
+	var frame := ColorRect.new()
+	frame.custom_minimum_size = Vector2(72, 72)
+	var colors: Array = entry.get("colors", [])
+	frame.color = Color(0.12, 0.15, 0.13) if state == "unknown" or colors.is_empty() else GameData.to_color(colors[0])
+	card.add_child(frame)
+	if state != "unknown" and colors.size() > 1:
+		var inner := ColorRect.new()
+		inner.color = GameData.to_color(colors[1])
+		inner.position = Vector2(18, 30)
+		inner.size = Vector2(36, 26)
+		frame.add_child(inner)
+	if state == "unknown":
+		var mark := _make_label("?", 34, MUTED_COLOR)
+		mark.position = Vector2(26, 12)
+		frame.add_child(mark)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(info)
+	var night := "  ☾" if bool(entry.get("nocturnal", false)) else ""
+	match state:
+		"unknown":
+			info.add_child(_make_label("???" + night, 17, MUTED_COLOR))
+			info.add_child(_wrapped_label(tr("Aparece al %d%% de restauración de este bioma.") % int(entry.get("unlock_percent", 0)), 13, MUTED_COLOR))
+		"sighted":
+			info.add_child(_make_label("%s%s" % [tr(str(entry.get("name", ""))), night], 17))
+			info.add_child(_make_label(str(entry.get("scientific_name", "")), 13, MUTED_COLOR))
+			info.add_child(_wrapped_label(tr("📷 Fotografiala con F para completar la ficha y ganar: %s") % tr(str(entry.get("bonus_text", ""))), 13, GOLD_COLOR))
+		_:
+			info.add_child(_make_label("✦ %s%s" % [tr(str(entry.get("name", ""))), night], 17, SEED_COLOR))
+			info.add_child(_make_label(str(entry.get("scientific_name", "")), 13, MUTED_COLOR))
+			info.add_child(_wrapped_label(tr(str(entry.get("description", ""))), 13))
+			info.add_child(_wrapped_label(tr("Hábitat: %s") % tr(str(entry.get("habitat", ""))), 12, MUTED_COLOR))
+			info.add_child(_wrapped_label(tr("Rol ecológico: %s") % tr(str(entry.get("role", ""))), 12, MUTED_COLOR))
+			info.add_child(_wrapped_label(tr("Bonus permanente: %s") % tr(str(entry.get("bonus_text", ""))), 13, GOLD_COLOR))
+	return card
 
 
 func toggle_bestiary() -> void:
-	bestiary_panel.visible = not bestiary_panel.visible
-	stats_panel.visible = false
+	toggle_panel("bestiary")
 
 
-func _toggle_stats() -> void:
-	stats_panel.visible = not stats_panel.visible
-	bestiary_panel.visible = false
-	menu_panel.visible = false
+# --- Logros --------------------------------------------------------------
+
+## rows: [{name, description, unlocked}]
+func set_achievements(rows: Array[Dictionary]) -> void:
+	_clear(achievements_list)
+	var unlocked := 0
+	for row in rows:
+		if bool(row.get("unlocked", false)):
+			unlocked += 1
+	achievements_list.add_child(_make_label(tr("%d de %d desbloqueados") % [unlocked, rows.size()], 15, MUTED_COLOR))
+	for row in rows:
+		var done := bool(row.get("unlocked", false))
+		var line := _wrapped_label("%s  %s\n%s" % ["🏆" if done else "🔒", tr(str(row.get("name", ""))), tr(str(row.get("description", "")))], 14, GOLD_COLOR if done else MUTED_COLOR)
+		achievements_list.add_child(line)
 
 
-func _toggle_menu() -> void:
-	menu_panel.visible = not menu_panel.visible
-	stats_panel.visible = false
-	bestiary_panel.visible = false
-	if menu_panel.visible:
+# --- Talentos ------------------------------------------------------------
+
+## branches: [{name, talents: [{id, name, description, rank, max_rank, cost, reason}]}]
+func set_talents(seeds: int, branches: Array[Dictionary]) -> void:
+	_clear(talents_list)
+	talents_list.add_child(_wrapped_label(tr("🌱 Semillas disponibles: %d. Los talentos son permanentes: se conservan al renacer.") % seeds, 15, SEED_COLOR))
+	for branch in branches:
+		talents_list.add_child(_make_label(tr(str(branch.get("name", ""))).to_upper(), 17, GOLD_COLOR))
+		for talent: Dictionary in branch.get("talents", []):
+			var rank := int(talent.get("rank", 0))
+			var max_rank := int(talent.get("max_rank", 1))
+			var reason := str(talent.get("reason", ""))
+			var cost_text := tr("MÁX.") if rank >= max_rank else tr("%d 🌱") % int(talent.get("cost", 0))
+			var button := _make_button("%s  ·  %d/%d  ·  %s\n%s" % [tr(str(talent.get("name", ""))), rank, max_rank, cost_text, tr(str(talent.get("description", "")))])
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.custom_minimum_size = Vector2(0, 52)
+			button.disabled = not reason.is_empty()
+			button.tooltip_text = reason
+			button.pressed.connect(func() -> void: talent_requested.emit(str(talent.get("id", ""))))
+			talents_list.add_child(button)
+			if not reason.is_empty() and rank < max_rank:
+				talents_list.add_child(_make_label("   " + reason, 12, MUTED_COLOR))
+
+
+# --- Renacer -------------------------------------------------------------
+
+## info: {can, percent, seeds_preview, seeds, current_biome, biomes: [{id, name, description,
+## unlocked, lock_text, value_multiplier, seed_multiplier, mechanic}]}
+func set_rebirth_info(info: Dictionary) -> void:
+	_rebirth_info = info
+	_clear(rebirth_list)
+	var can := bool(info.get("can", false))
+	if can:
+		rebirth_list.add_child(_wrapped_label(tr("¡Bioma restaurado! Si renacés ganás %d Semillas.") % int(info.get("seeds_preview", 0)), 17, SEED_COLOR))
+	else:
+		rebirth_list.add_child(_wrapped_label(tr("Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.") % [int(info.get("percent", 0)), int(info.get("seeds_preview", 0))], 15))
+	rebirth_list.add_child(_wrapped_label(tr("Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados."), 13, MUTED_COLOR))
+	rebirth_list.add_child(_wrapped_label(tr("Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas."), 13, MUTED_COLOR))
+	rebirth_list.add_child(_make_label(tr("ELEGÍ DÓNDE RENACER"), 16, GOLD_COLOR))
+	for biome: Dictionary in info.get("biomes", []):
+		var biome_id := str(biome.get("id", ""))
+		var unlocked := bool(biome.get("unlocked", false))
+		var title := tr(str(biome.get("name", "")))
+		if biome_id == str(info.get("current_biome", "")):
+			title += tr("  (actual)")
+		var detail := tr(str(biome.get("description", ""))) if unlocked else str(biome.get("lock_text", ""))
+		var button := _make_button("%s  ·  %s ×%s  ·  %s ×%s\n%s" % [
+			title, tr("valor"), String.num(float(biome.get("value_multiplier", 1.0)), 1), tr("Semillas"), String.num(float(biome.get("seed_multiplier", 1.0)), 2), detail
+		])
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size = Vector2(0, 56)
+		button.disabled = not (can and unlocked)
+		button.pressed.connect(_ask_rebirth_confirmation.bind(biome_id, title))
+		rebirth_list.add_child(button)
+		if unlocked and not str(biome.get("mechanic", "")).is_empty():
+			rebirth_list.add_child(_wrapped_label("   " + tr(str(biome.get("mechanic", ""))), 12, MUTED_COLOR))
+
+
+func _ask_rebirth_confirmation(biome_id: String, biome_title: String) -> void:
+	_pending_rebirth_biome = biome_id
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var question := _wrapped_label(tr("¿Renacer en %s? No se puede deshacer.") % biome_title, 15, GOLD_COLOR)
+	row.add_child(question)
+	var confirm := _make_button(tr("CONFIRMAR"))
+	confirm.pressed.connect(func() -> void:
+		toggle_panel("rebirth")
+		rebirth_requested.emit(_pending_rebirth_biome))
+	row.add_child(confirm)
+	var cancel := _make_button(tr("CANCELAR"))
+	cancel.pressed.connect(func() -> void: set_rebirth_info(_rebirth_info))
+	row.add_child(cancel)
+	rebirth_list.add_child(row)
+	rebirth_list.move_child(row, 0)
+
+
+# --- Paneles, tutorial y foto --------------------------------------------
+
+## Abre o cierra un panel superpuesto; abrir uno cierra los demás y libera el mouse.
+func toggle_panel(panel_id: String) -> void:
+	var panel := overlay_panels.get(panel_id) as PanelContainer
+	if panel == null:
+		return
+	var opening := not panel.visible
+	for other: PanelContainer in overlay_panels.values():
+		other.visible = false
+	panel.visible = opening
+	if opening:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		panel_opened.emit(panel_id)
+
+
+func is_panel_open(panel_id: String) -> bool:
+	var panel := overlay_panels.get(panel_id) as PanelContainer
+	return panel != null and panel.visible
+
+
+func show_tutorial(text: String) -> void:
+	tutorial_label.text = text
+	tutorial_panel.visible = true
+
+
+func hide_tutorial() -> void:
+	tutorial_panel.visible = false
+
+
+func photo_flash() -> void:
+	photo_flash_rect.color = Color(1, 1, 1, 0.75)
+	var flash := create_tween()
+	flash.tween_property(photo_flash_rect, "color:a", 0.0, float(GameData.balance("photo.flash_seconds", 0.25)))
 
 
 # --- Notificaciones ------------------------------------------------------

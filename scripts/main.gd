@@ -1,7 +1,8 @@
 extends Node3D
 ## Orquestador de la escena principal: crea mundo, generador de residuos, jugador,
-## ayudantes y HUD, y conecta sus señales con los autoloads
-## (GameState, Economy, ProgressionManager, AutomationManager).
+## ayudantes, fauna y HUD, y conecta sus señales con los autoloads
+## (GameState, Economy, ProgressionManager, AutomationManager). No contiene reglas de
+## balance: las fórmulas viven en los autoloads y los números en data/.
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const HUD_SCRIPT := preload("res://scripts/ui/hud.gd")
@@ -11,6 +12,10 @@ const SPAWNER_SCRIPT := preload("res://scripts/environment/trash_spawner.gd")
 const HELPER_SCRIPT := preload("res://scripts/automation/helper_actor.gd")
 const PLAYER_SPAWN := Vector3(0, 1, 7)
 const HUD_REFRESH_SECONDS: float = 0.5
+const MOVE_TUTORIAL_SPEED: float = 0.5
+
+## Aviso para mostrar después de recargar la escena (por ejemplo, tras renacer).
+static var _pending_message: String = ""
 
 var world: TRushWorldBuilder
 var spawner: TRushTrashSpawner
@@ -22,6 +27,7 @@ var buy_mode: int = 1
 var combo_count: int = 0
 var _combo_time_left: float = 0.0
 var _hud_refresh_timer: float = 0.0
+var _tutorial_timer: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -52,8 +58,12 @@ func _ready() -> void:
 	_sync_helpers()
 	_on_phase_changed(false)
 	_update_hud()
+	_show_tutorial_step()
 	if not offline_report.is_empty():
 		hud.show_offline_report(_offline_text(offline_report))
+	if not _pending_message.is_empty():
+		hud.show_message(_pending_message)
+		_pending_message = ""
 	GameState.autosave_enabled = true
 	AutomationManager.running = true
 
@@ -80,6 +90,7 @@ func _process(delta: float) -> void:
 			combo_count = 0
 			hud.update_combo(0, 1.0)
 	hud.update_phase(GameState.is_day, int(ceil(duration - GameState.phase_time)))
+	_process_tutorial(delta)
 	_hud_refresh_timer -= delta
 	if _hud_refresh_timer <= 0.0:
 		_hud_refresh_timer = HUD_REFRESH_SECONDS
@@ -112,6 +123,7 @@ func _spawn_player() -> void:
 	add_child(player)
 	player.global_position = PLAYER_SPAWN
 	player.deposit_radius = float(GameData.balance("station.deposit_radius", 3.5))
+	player.photo_range = float(GameData.balance("photo.range", 45.0))
 	# Antes de conectar señales: si no, inventory_changed pisaría la bolsa guardada.
 	player.restore_bag(GameState.bag_count, GameState.bag_reward_total)
 
@@ -130,7 +142,6 @@ func _create_hud() -> void:
 		definitions.append(entry)
 	hud.set_shop_definitions(definitions)
 	hud.set_buy_mode(buy_mode)
-	hud.update_mission(tr("Recolectá residuos y llevalos a reciclar"))
 	_refresh_bestiary()
 
 
@@ -139,35 +150,56 @@ func _connect_systems() -> void:
 	player.deposit_requested.connect(_on_deposit_requested)
 	player.collect_requested.connect(_on_collect_requested)
 	player.plant_requested.connect(_on_plant_requested)
+	player.photo_requested.connect(_on_photo_requested)
 	hud.upgrade_requested.connect(_buy_upgrade)
 	hud.buy_mode_changed.connect(_on_buy_mode_changed)
-	hud.prestige_requested.connect(_perform_prestige)
+	hud.talent_requested.connect(_on_talent_requested)
+	hud.rebirth_requested.connect(_on_rebirth_requested)
+	hud.tutorial_skip_requested.connect(_skip_tutorial)
+	hud.panel_opened.connect(_refresh_panel)
+	spawner.mechanic_event.connect(hud.show_message)
 	GameState.money_changed.connect(_on_money_changed)
 	ProgressionManager.species_unlocked.connect(_on_species_unlocked)
+	ProgressionManager.species_photographed.connect(_on_species_photographed)
 	ProgressionManager.zone_unlocked.connect(_on_zone_unlocked)
 	ProgressionManager.achievement_unlocked.connect(_on_achievement_unlocked)
+	ProgressionManager.mission_completed.connect(_on_mission_completed)
+	ProgressionManager.biome_unlocked.connect(_on_biome_unlocked)
+	ProgressionManager.biome_restored.connect(_on_biome_restored)
+
+
+func _biome_name() -> String:
+	return tr(str(GameData.biome.get("display_name", "")))
 
 
 func _update_hud() -> void:
 	hud.update_money(Economy.format_money(GameState.money))
 	hud.update_bag(player.bag_count, player.bag_capacity)
-	hud.update_progress(ProgressionManager.restoration_percent())
+	hud.update_biome(_biome_name(), GameState.prestige_count)
+	hud.update_progress(ProgressionManager.restoration_percent(), _biome_name())
 	_refresh_periodic_hud()
 
 
-## Lo que cambia solo con el tiempo (producción, compost, estadísticas).
+## Lo que cambia solo con el tiempo (producción, compost, misión, Semillas, paneles abiertos).
 func _refresh_periodic_hud() -> void:
 	hud.update_income(Economy.format_rate(AutomationManager.total_income_per_second()))
 	hud.update_compost(GameState.compost_stock, float(AutomationManager.compost_config().get("stock_cap", 0.0)))
+	hud.update_seeds(GameState.seeds)
+	hud.update_rebirth_button(ProgressionManager.can_rebirth(), ProgressionManager.restoration_percent(), ProgressionManager.rebirth_seed_preview())
+	_refresh_mission()
 	_refresh_upgrades()
-	if hud.stats_panel.visible:
-		hud.update_stats(
-			Economy.format_money(GameState.money),
-			GameState.lifetime_trash,
-			GameState.prestige_count,
-			"%d / %d" % [ProgressionManager.achievement_count(), ProgressionManager.achievement_total()],
-			int(Time.get_ticks_msec() / 1000.0 - session_start_time)
-		)
+	if hud.is_panel_open("stats"):
+		_refresh_panel("stats")
+
+
+func _refresh_mission() -> void:
+	var mission := ProgressionManager.current_mission()
+	if mission.is_empty():
+		hud.update_mission(tr("Seguí restaurando y completá el bestiario."))
+		return
+	var progress := ProgressionManager.mission_progress()
+	var progress_text := "%d/%d" % [int(progress.x), int(progress.y)] if progress.y > 1.0 else ""
+	hud.update_mission(tr(str(mission.get("text", ""))), progress_text)
 
 
 func _on_inventory_changed(current: int, capacity: int) -> void:
@@ -188,26 +220,33 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 		return
 	combo_count = combo_count + 1 if _combo_time_left > 0.0 else 1
 	_combo_time_left = float(GameData.balance("combo.window_seconds", 0.0))
+	GameState.record_max("max_combo", combo_count)
 	var multiplier := Economy.combo_multiplier(combo_count)
-	var critical := _rng.randf() < float(GameData.balance("critical.chance", 0.0))
+	var critical := _rng.randf() < Economy.current_stat("critical_chance")
+	var critical_multiplier := Economy.current_stat("critical_multiplier")
 	if critical:
-		multiplier *= float(GameData.balance("critical.multiplier", 1.0))
+		multiplier *= critical_multiplier
+		GameState.increment_stat("critical_hits")
 	var reward := trash.reward_value * multiplier
 	player.add_to_bag(trash.trash_value, reward)
 	hud.update_combo(combo_count, Economy.combo_multiplier(combo_count))
 	if trash.is_rare:
+		GameState.increment_stat("rare_collected")
 		hud.show_message(tr("¡Residuo raro! %s vale %s") % [tr(trash.trash_type), Economy.format_money(Economy.deposit_value(reward))])
 	elif critical:
-		hud.show_message(tr("¡Crítico! ×%s en %s") % [String.num(float(GameData.balance("critical.multiplier", 1.0)), 1), tr(trash.trash_type)])
+		hud.show_message(tr("¡Crítico! ×%s en %s") % [String.num(critical_multiplier, 1), tr(trash.trash_type)])
+	_advance_tutorial("collected")
 	_register_collection(trash)
 
 
 ## Común a jugador y ayudantes: el residuo sale del mundo y suma restauración.
 func _register_collection(trash: TrashPickup) -> void:
+	if bool(GameData.get_waste(trash.waste_id).get("night_only", false)):
+		GameState.increment_stat("night_trash_collected")
 	GameState.register_collection(trash.spawn_index)
 	trash.remove_from_group("garbage")
 	trash.queue_free()
-	hud.update_progress(ProgressionManager.restoration_percent())
+	hud.update_progress(ProgressionManager.restoration_percent(), _biome_name())
 	ProgressionManager.evaluate()
 
 
@@ -216,9 +255,34 @@ func _on_deposit_requested() -> void:
 	var earned := Economy.deposit_value(player.collect_bag_contents())
 	GameState.add_money(earned)
 	GameState.add_compost(items)
-	hud.update_mission(tr("Seguí explorando y recuperá el ecosistema"))
+	GameState.increment_stat("deposits")
 	world.pulse_station()
 	hud.show_message(tr("¡Reciclaje completado! +%s") % Economy.format_money(earned))
+	_advance_tutorial("deposited")
+	ProgressionManager.evaluate()
+	GameState.save_game()
+
+
+# --- Cámara de fotos -----------------------------------------------------
+
+func _on_photo_requested(species_id: String) -> void:
+	hud.photo_flash()
+	if species_id.is_empty():
+		hud.show_message(tr("No hay ningún animal en la mira. Acercate y apuntá con la mira."))
+		return
+	var species := GameData.get_species(species_id)
+	var species_name := tr(str(species.get("name", species_id)))
+	if ProgressionManager.is_species_photographed(species_id):
+		hud.show_message(tr("Ya tenés la ficha completa de %s.") % species_name)
+		return
+	ProgressionManager.photograph(species_id)
+
+
+func _on_species_photographed(species: Dictionary) -> void:
+	var bonus: Dictionary = species.get("bonus", {})
+	hud.show_message(tr("¡Ficha completa: %s! Bonus permanente: %s") % [tr(str(species.get("name", ""))), tr(str(bonus.get("text", "")))])
+	_apply_upgrades()
+	_refresh_bestiary()
 	GameState.save_game()
 
 
@@ -271,6 +335,7 @@ func _offline_text(report: Dictionary) -> String:
 	lines.append(tr("Estuviste fuera %s.") % Economy.format_duration(float(report.get("elapsed_seconds", 0.0))))
 	if bool(report.get("capped", false)):
 		lines.append(tr("(Se contaron %s: mejorá la Bitácora de campo para más.)") % Economy.format_duration(float(report.get("counted_seconds", 0.0))))
+	lines.append(tr("Eficiencia offline: %d%%") % int(round(AutomationManager.offline_efficiency() * 100.0)))
 	lines.append("")
 	lines.append(tr("Ecoturismo y bonos de carbono: %s") % Economy.format_money(float(report.get("passive", 0.0))))
 	lines.append(tr("Voluntarios y drones: %s") % Economy.format_money(float(report.get("helpers", 0.0))))
@@ -292,6 +357,9 @@ func _on_plant_requested(location: Vector2) -> void:
 	if location.length() < float(GameData.balance("planting.min_distance_from_station", 5.0)):
 		hud.show_message(tr("Demasiado cerca de la estación de reciclaje."))
 		return
+	if GameData.water_area_index(location.x, location.y) >= 0:
+		hud.show_message(tr("No se puede plantar en el agua."))
+		return
 	var min_between := float(GameData.balance("planting.min_distance_between", 2.5))
 	for tree in GameState.planted_trees:
 		if tree.distance_to(location) < min_between:
@@ -302,9 +370,11 @@ func _on_plant_requested(location: Vector2) -> void:
 		hud.show_message(tr("Plantar un árbol cuesta %s.") % Economy.format_money(cost))
 		return
 	GameState.planted_trees.append(location)
+	GameState.increment_stat("trees_planted")
 	world.add_planted_tree(location, float(GameData.balance("planting.grow_seconds", 30.0)))
 	var bonus := float(GameData.balance("passive_income.bonus_per_planted_tree", 0.0)) * 100.0
 	hud.show_message(tr("Plantaste un árbol nativo (-%s). Ingreso por restauración +%d%%.") % [Economy.format_money(cost), int(round(bonus))])
+	ProgressionManager.evaluate()
 	GameState.save_game()
 
 
@@ -312,7 +382,6 @@ func _on_plant_requested(location: Vector2) -> void:
 
 func _on_species_unlocked(species: Dictionary) -> void:
 	hud.show_message(tr(str(species.get("unlock_message", species.get("name", "")))))
-	hud.update_mission(tr("Seguí limpiando para recuperar el ecosistema"))
 	_spawn_species_actor(species)
 	_refresh_bestiary()
 	GameState.save_game()
@@ -320,25 +389,78 @@ func _on_species_unlocked(species: Dictionary) -> void:
 
 func _on_zone_unlocked(zone: Dictionary) -> void:
 	var zone_name := tr(str(zone.get("name", "")))
-	hud.show_message(tr("Nueva zona desbloqueada: %s") % zone_name)
-	hud.update_mission(tr("Explorá la nueva zona: %s") % zone_name)
+	world.open_barrier(str(zone.get("id", "")))
+	hud.show_message(tr("Nueva zona abierta: %s. Sus residuos valen ×%s.") % [zone_name, String.num(float(zone.get("reward_multiplier", 1.0)), 1)])
 	GameState.save_game()
 
 
 func _on_achievement_unlocked(achievement: Dictionary) -> void:
 	hud.show_message(tr("Logro desbloqueado: %s") % tr(str(achievement.get("name", ""))))
+	if hud.is_panel_open("achievements"):
+		_refresh_panel("achievements")
 	GameState.save_game()
 
 
+func _on_mission_completed(mission: Dictionary) -> void:
+	var reward := float(mission.get("reward_money", 0.0))
+	var reward_text := " (+%s)" % Economy.format_money(reward) if reward > 0.0 else ""
+	hud.show_message(tr("Misión cumplida: %s%s") % [tr(str(mission.get("text", ""))), reward_text])
+	_refresh_mission()
+
+
+func _on_biome_unlocked(biome: Dictionary) -> void:
+	hud.show_message(tr("Nuevo bioma disponible para renacer: %s") % tr(str(biome.get("display_name", ""))))
+
+
+func _on_biome_restored(biome: Dictionary) -> void:
+	hud.show_message(tr("¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.") % tr(str(biome.get("display_name", ""))))
+	GameState.save_game()
+
+
+# --- Fauna ---------------------------------------------------------------
+
 func _spawn_species_actor(species: Dictionary) -> void:
 	var actor := WILDLIFE_SCRIPT.new() as TRushWildlife
-	actor.species_id = str(species.get("id", "bird"))
-	actor.nocturnal = bool(species.get("nocturnal", false))
-	actor.position = Vector3(_rng.randf_range(-7.0, 7.0), 0.0, _rng.randf_range(-7.0, 7.0))
+	actor.configure(species)
+	var area := str(species.get("spawn_area", ""))
+	var water := _water_for_area(area)
+	if water.has_area():
+		actor.wander_bounds = water
+		if area == "deep_water":
+			# Cerca de la orilla, para que se vea desde la playa.
+			actor.position = Vector3(_rng.randf_range(water.position.x + 20.0, water.end.x - 20.0), 0.0, water.position.y + _rng.randf_range(8.0, 14.0))
+		else:
+			actor.position = Vector3(_rng.randf_range(water.position.x, water.end.x), 0.0, _rng.randf_range(water.position.y, water.end.y))
+	else:
+		actor.position = _land_position()
 	actor.name = "Wildlife_" + actor.species_id
 	add_child(actor)
 	if actor.nocturnal:
 		actor.visible = not GameState.is_day
+
+
+## Rectángulo del agua donde vive una especie acuática (vacío si es terrestre).
+func _water_for_area(area: String) -> Rect2:
+	if area.is_empty():
+		return Rect2()
+	var candidates: Array[Rect2] = []
+	for water in GameData.water_areas():
+		if bool(water.get("deep", false)) == (area == "deep_water"):
+			candidates.append(GameData.water_rect(water))
+	if candidates.is_empty():
+		return Rect2()
+	return candidates[_rng.randi_range(0, candidates.size() - 1)]
+
+
+func _land_position() -> Vector3:
+	var location := Vector3.ZERO
+	for attempt in range(12):
+		var angle := _rng.randf_range(0.0, TAU)
+		var radius := _rng.randf_range(8.0, 22.0)
+		location = Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		if GameData.water_area_index(location.x, location.z) < 0:
+			break
+	return location
 
 
 func _restore_unlocked_wildlife() -> void:
@@ -346,8 +468,195 @@ func _restore_unlocked_wildlife() -> void:
 		_spawn_species_actor(species)
 
 
+# --- Paneles (bestiario, logros, talentos, Renacer, estadísticas) ---------
+
+func _refresh_panel(panel_id: String) -> void:
+	match panel_id:
+		"bestiary":
+			_refresh_bestiary()
+		"achievements":
+			hud.set_achievements(_achievement_rows())
+		"talents":
+			hud.set_talents(GameState.seeds, _talent_branches())
+		"rebirth":
+			hud.set_rebirth_info(_rebirth_info())
+		"stats":
+			hud.update_stats(_stats_text())
+
+
 func _refresh_bestiary() -> void:
-	hud.set_bestiary(ProgressionManager.unlocked_species_entries())
+	var biomes: Array[Dictionary] = []
+	for biome_id in GameData.biome_ids():
+		var definition := GameData.get_biome(biome_id)
+		var entries: Array[Dictionary] = []
+		var sighted := 0
+		var photographed := 0
+		var species_list := GameData.species_of(biome_id)
+		species_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("unlock_percent", 0)) < int(b.get("unlock_percent", 0)))
+		for species in species_list:
+			var species_id := str(species.get("id", ""))
+			var state := "unknown"
+			if ProgressionManager.is_species_photographed(species_id):
+				state = "photographed"
+				photographed += 1
+				sighted += 1
+			elif GameState.species_unlocked.has(species_id):
+				state = "sighted"
+				sighted += 1
+			var bonus: Dictionary = species.get("bonus", {})
+			entries.append({
+				"name": species.get("name", ""), "scientific_name": species.get("scientific_name", ""), "state": state,
+				"description": species.get("description", ""), "habitat": species.get("habitat", ""),
+				"role": species.get("ecological_role", ""), "bonus_text": bonus.get("text", ""),
+				"colors": species.get("colors", []), "unlock_percent": species.get("unlock_percent", 0),
+				"nocturnal": species.get("nocturnal", false),
+			})
+		biomes.append({
+			"id": biome_id, "name": definition.get("display_name", biome_id), "short_name": str(definition.get("display_name", biome_id)).get_slice(" · ", 0),
+			"unlocked": GameState.biomes_unlocked.has(biome_id), "sighted": sighted, "photographed": photographed,
+			"total": species_list.size(), "entries": entries,
+		})
+	hud.set_bestiary(biomes, GameState.current_biome)
+
+
+func _achievement_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for achievement in GameData.achievements:
+		rows.append({
+			"name": achievement.get("name", ""), "description": achievement.get("description", ""),
+			"unlocked": GameState.achievements.has(str(achievement.get("id", ""))),
+		})
+	return rows
+
+
+func _talent_branches() -> Array[Dictionary]:
+	var branches: Array[Dictionary] = []
+	for branch in GameData.talent_branches:
+		var talents: Array[Dictionary] = []
+		for talent in GameData.talents:
+			if str(talent.get("branch", "")) != str(branch.get("id", "")):
+				continue
+			var talent_id := str(talent.get("id", ""))
+			var rank := GameState.talent_rank(talent_id)
+			var reason := ProgressionManager.talent_block_reason(talent_id)
+			talents.append({
+				"id": talent_id, "name": talent.get("name", ""), "description": talent.get("description", ""),
+				"rank": rank, "max_rank": Economy.talent_max_rank(talent_id), "cost": Economy.talent_cost(talent_id, rank),
+				"reason": reason,
+			})
+		branches.append({"name": branch.get("name", ""), "talents": talents})
+	return branches
+
+
+func _rebirth_info() -> Dictionary:
+	var biomes: Array[Dictionary] = []
+	for biome_id in GameData.biome_ids():
+		var definition := GameData.get_biome(biome_id)
+		var mechanic: Dictionary = definition.get("mechanic", {})
+		biomes.append({
+			"id": biome_id, "name": definition.get("display_name", biome_id), "description": definition.get("description", ""),
+			"unlocked": GameState.biomes_unlocked.has(biome_id),
+			"lock_text": ProgressionManager.condition_text(GameData.biome_unlock_condition(biome_id)),
+			"value_multiplier": definition.get("value_multiplier", 1.0), "seed_multiplier": definition.get("seed_multiplier", 1.0),
+			"mechanic": mechanic.get("description", ""),
+		})
+	return {
+		"can": ProgressionManager.can_rebirth(), "percent": ProgressionManager.restoration_percent(),
+		"seeds_preview": ProgressionManager.rebirth_seed_preview(), "seeds": GameState.seeds,
+		"current_biome": GameState.current_biome, "biomes": biomes,
+	}
+
+
+func _stats_text() -> String:
+	var elapsed := int(Time.get_ticks_msec() / 1000.0 - session_start_time)
+	var lines: Array[String] = [
+		tr("Fondos: %s") % Economy.format_money(GameState.money),
+		tr("Ganado en total: %s") % Economy.format_money(GameState.lifetime_money),
+		tr("Residuos recuperados: %d") % GameState.lifetime_trash,
+		tr("Renaceres: %d · Semillas ganadas: %d") % [GameState.prestige_count, GameState.seeds_lifetime],
+		tr("Especies avistadas: %d · fichas completas: %d de %d") % [GameState.species_unlocked.size(), GameState.species_photographed.size(), GameData.all_species.size()],
+		tr("Biomas restaurados: %d de %d") % [GameState.biomes_restored.size(), GameData.biome_ids().size()],
+		tr("Logros: %d / %d") % [ProgressionManager.achievement_count(), ProgressionManager.achievement_total()],
+		tr("Combo máximo: %d · críticos: %d · raros: %d") % [GameState.stat_counter("max_combo"), GameState.stat_counter("critical_hits"), GameState.stat_counter("rare_collected")],
+		tr("Árboles plantados: %d · depósitos: %d") % [GameState.stat_counter("trees_planted"), GameState.stat_counter("deposits")],
+		tr("Tiempo de sesión: %02d:%02d") % [int(elapsed / 60.0), elapsed % 60],
+	]
+	return "\n".join(lines)
+
+
+# --- Talentos y Renacer --------------------------------------------------
+
+func _on_talent_requested(talent_id: String) -> void:
+	var reason := ProgressionManager.talent_block_reason(talent_id)
+	if not reason.is_empty():
+		hud.show_message(reason)
+		return
+	ProgressionManager.buy_talent(talent_id)
+	var talent := GameData.get_talent(talent_id)
+	hud.show_message(tr("Talento: %s (rango %d)") % [tr(str(talent.get("name", ""))), GameState.talent_rank(talent_id)])
+	_apply_upgrades()
+	_refresh_panel("talents")
+	_refresh_upgrades()
+	GameState.save_game()
+
+
+## Renacer: se aplica en ProgressionManager y se recarga la escena para construir el
+## bioma elegido desde cero (mundo, residuos, fauna y ayudantes iniciales).
+func _on_rebirth_requested(biome_id: String) -> void:
+	var gained := ProgressionManager.perform_rebirth(biome_id)
+	if gained < 0:
+		hud.show_message(tr("Necesitás restaurar el bioma al 100% para renacer."))
+		return
+	_pending_message = tr("¡Renaciste en %s! +%d Semillas. Gastalas en TALENTOS.") % [_biome_name(), gained]
+	GameState.save_game()
+	get_tree().reload_current_scene.call_deferred()
+
+
+# --- Tutorial ------------------------------------------------------------
+
+func _current_tutorial_step() -> Dictionary:
+	if GameState.tutorial_done or GameState.tutorial_step >= GameData.tutorial_steps.size():
+		return {}
+	return GameData.tutorial_steps[GameState.tutorial_step]
+
+
+func _show_tutorial_step() -> void:
+	var step := _current_tutorial_step()
+	if step.is_empty():
+		if not GameState.tutorial_done and GameState.tutorial_step >= GameData.tutorial_steps.size():
+			GameState.tutorial_done = true
+		hud.hide_tutorial()
+		return
+	_tutorial_timer = float(step.get("seconds", 0.0))
+	hud.show_tutorial(tr(str(step.get("text", ""))))
+
+
+func _advance_tutorial(trigger: String) -> void:
+	var step := _current_tutorial_step()
+	if step.is_empty() or str(step.get("trigger", "")) != trigger:
+		return
+	GameState.tutorial_step += 1
+	_show_tutorial_step()
+
+
+func _process_tutorial(delta: float) -> void:
+	var step := _current_tutorial_step()
+	if step.is_empty():
+		return
+	match str(step.get("trigger", "")):
+		"moved":
+			if Vector2(player.velocity.x, player.velocity.z).length() > MOVE_TUTORIAL_SPEED:
+				_advance_tutorial("moved")
+		"timer":
+			_tutorial_timer -= delta
+			if _tutorial_timer <= 0.0:
+				_advance_tutorial("timer")
+
+
+func _skip_tutorial() -> void:
+	GameState.tutorial_done = true
+	hud.hide_tutorial()
+	GameState.save_game()
 
 
 # --- Mejoras y automatización --------------------------------------------
@@ -409,32 +718,24 @@ func _buy_upgrade(purchasable_id: String) -> void:
 		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(needed))
 		return
 	GameState.set_upgrade_level(purchasable_id, level + quantity)
+	GameState.increment_stat("upgrades_bought")
 	_apply_upgrades()
 	_sync_helpers()
 	_refresh_upgrades()
 	hud.show_message(tr("Mejora adquirida: %s (Nv. %d) · -%s") % [display_name, level + quantity, Economy.format_money(cost)])
+	_advance_tutorial("bought")
+	ProgressionManager.evaluate()
 	GameState.save_game()
 
 
+## Aplica los stats actuales (mejoras + talentos + especies) al jugador y a los ayudantes.
 func _apply_upgrades() -> void:
 	player.walk_speed = Economy.current_stat("walk_speed")
 	player.sprint_speed = Economy.current_stat("sprint_speed")
 	player.set_capacity(int(round(Economy.current_stat("bag_capacity"))))
 	player.interaction_range = Economy.current_stat("interaction_range")
-
-
-# --- Prestigio -----------------------------------------------------------
-
-func _perform_prestige() -> void:
-	if ProgressionManager.restoration_percent() < 100:
-		hud.show_message(tr("Necesitás restaurar el bioma al 100% para prestigiar."))
-		return
-	GameState.prestige_count += 1
-	GameState.start_new_cycle()
-	spawner.setup()
-	var reward := Economy.prestige_money_reward(GameState.prestige_count)
-	GameState.add_money(reward)
-	hud.update_progress(ProgressionManager.restoration_percent())
-	hud.show_message(tr("¡Prestigio %d! Mejoras conservadas y +%s.") % [GameState.prestige_count, Economy.format_money(reward)])
-	ProgressionManager.evaluate()
-	GameState.save_game()
+	for node in helpers_root.get_children():
+		var helper := node as TRushHelper
+		if helper != null:
+			helper.speed = AutomationManager.helper_speed(helper.automation_id)
+			helper.capacity = AutomationManager.helper_capacity(helper.automation_id)
