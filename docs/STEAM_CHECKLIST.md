@@ -6,7 +6,7 @@ Lo que ya está hecho en el repositorio y lo que depende de vos. Marcá cada cas
 
 - [x] Capa `Platform` (`scripts/autoload/platform.gd`). El juego funciona igual con Steam y sin él (`--no-steam` lo fuerza).
 - [x] Logros:
-  - 43 logros, cada uno con su `steam_api_name`;
+  - 47 logros, cada uno con su `steam_api_name`;
   - se desbloquean al momento;
   - al cargar la partida se vuelven a enviar los que se ganaron sin Steam.
 - [x] Steam Cloud por API (Remote Storage):
@@ -36,7 +36,7 @@ Lo que ya está hecho en el repositorio y lo que depende de vos. Marcá cada cas
 
 ## 3. Configuración en Steamworks (vos)
 
-- [ ] **Logros:** cargar los 43 desde `docs/steam/achievements.csv`.
+- [ ] **Logros:** cargar los 47 desde `docs/steam/achievements.csv`.
   - El API name, el nombre y la descripción tienen que coincidir.
   - Faltan los íconos: 256×256 px, uno en color (desbloqueado) y otro en gris (bloqueado) por logro.
   - El CSV se regenera con `python tools/steam_export.py`.

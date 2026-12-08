@@ -43,6 +43,16 @@ Formato: `.ogg` (Vorbis), mono para efectos, estéreo para música y ambiente. L
 | `wind.ogg` | Ráfaga de viento (pastizal) | Viento fuerte, 1–2 s. |
 | `rebirth.ogg` | Renacer del bioma | Acorde largo y luminoso. |
 | `ui_click.ogg` | Botones de menús | Clic muy corto. |
+| `jump.ogg` | Saltar | Paso/impulso suave, muy corto. |
+| `vacuum.ogg` | Aspiradora encendida | Zumbido de motor; se repite cada ~0.3 s mientras se mantiene el clic (ideal: un loop sin cortes). |
+| `vacuum_pull.ogg` | Un residuo entra en la aspiradora | "Fup" corto; el tono sube con el combo. |
+| `boss_roar.ogg` | Aparece una montaña de basura | Rugido de chatarra, latas y bolsas (1–2 s). |
+| `boss_telegraph.ogg` | El jefe prepara la onda | Golpe grave que crece (~1 s, igual al aviso rojo). |
+| `boss_shockwave.ogg` | Sale la onda | Golpe seco contra el suelo. |
+| `boss_hit.ogg` | La aspiradora le pega al jefe | Plástico arrugándose, muy corto. |
+| `boss_defeated.ogg` | Jefe o pedazo vencido | Derrumbe de basura + acorde positivo. |
+| `player_hurt.ogg` | Te alcanza una onda | Golpe sordo, sin gritos. |
+| `player_faint.ogg` | Te desmayás | Tono descendente suave. |
 
 ### Ambiente por bioma (`assets/audio/ambient/`, en bucle, 1–3 min)
 
@@ -95,6 +105,19 @@ La vegetación de fondo se dibuja con `MultiMeshInstance3D`: con modelos finales
 | `recycling_station.glb` | Estación de reciclaje del centro (el anillo animado y las luces se mantienen). |
 | `volunteer.glb` | Voluntario con chaleco y bolsa. |
 | `drone.glb` | Dron de recolección (cuatro rotores). |
+| `vacuum.glb` | Aspiradora en primera persona (tubo + boquilla), ~60 cm, apuntando a −Z. Va en `data/art/models.json` → `props.vacuum`. |
+
+### Jefes de basura (`assets/models/bosses/`)
+
+Uno por jefe y por pedazo (si falta el del pedazo se usa el del jefe, achicado). Id = nombre de archivo y clave en `data/art/models.json` → `bosses`.
+Montículos de basura con ojos, ~2,4 m de alto, que se lean como «criaturas hechas de residuos» y no den miedo de verdad.
+
+| Archivo | Jefe |
+|---|---|
+| `raiz_negra.glb` | Bosque: raíces, bolsas y cartón. Pedazos: `raicilla_bolsa`, `brote_lata`. |
+| `barro_plastico.glb` | Bañado: barro, bidones, camalotes. Pedazos: `camalote_sucio`, `bidon_errante`. |
+| `marea_negra.glb` | Costa: redes, botellas, tapitas. Pedazos: `red_fantasma`, `tapita_furiosa`. |
+| `tolvanera.glb` | Pastizal: alambre, bolsas voladoras, polvo. Pedazos: `bolsa_voladora`, `alambre_suelto`. |
 
 ## Texturas (Poly Haven, 1K o 2K)
 

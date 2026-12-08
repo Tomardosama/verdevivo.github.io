@@ -9,9 +9,11 @@
 1. Recogé residuos con clic. La bolsa tiene un límite.
 2. Llevalos a la estación de reciclaje y apretá **E** para cobrar.
 3. Comprá mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
-4. Contratá voluntarios y drones, y armá la compostadora: trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
-5. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
-6. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
+4. Comprá la **aspiradora**: manteniendo el clic absorbe todo lo que tenés adelante. Mejorá su alcance y su fuerza de succión.
+5. Contratá voluntarios y drones, y armá la compostadora: trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
+6. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
+7. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivás saltando. Vencela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
+8. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
 
 ## Contenido
 
@@ -20,12 +22,13 @@
   - bañado (la basura flota y se mueve);
   - costa atlántica (la marea trae residuos en oleadas);
   - pastizal (el viento arrastra lo liviano).
-- **40 especies nativas**, 43 logros (con nombres de API de Steam), misiones cortas para la primera hora y un tutorial que se puede saltear.
+- **Montañas de basura**: un jefe por bioma (Raíz Negra, Barro Plástico, Marea Negra, Tolvanera) que se divide en dos pedazos más rápidos. Si te quedás sin vida perdés lo que llevás en la bolsa y volvés a la estación.
+- **40 especies nativas**, 47 logros (con nombres de API de Steam), misiones cortas para la primera hora y un tutorial que se puede saltear.
 - **Ciclo de día y noche:**
   - de noche aparecen residuos raros que brillan y fauna nocturna;
   - es el momento de plantar árboles con **T**.
 - **Zonas** cerradas por troncos y alambrados que se abren al 35% y al 70% de restauración, con residuos de más valor.
-- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes.
+- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes. Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde la mitad cada vez.
 - **Economía:**
   - combos y recogidas críticas;
   - ingreso pasivo según la restauración;
@@ -46,8 +49,10 @@
 | Moverse | W A S D o flechas | Stick izquierdo |
 | Mirar | Mouse | Stick derecho |
 | Correr | Shift | Clic del stick izquierdo |
+| Saltar (esquiva las ondas de los jefes) | Espacio | A |
 | Recoger residuo | Clic izquierdo | RT |
-| Reciclar en la estación | E | A |
+| Aspirar (con la aspiradora) | Mantener clic izquierdo | Mantener RT |
+| Reciclar en la estación | E | B |
 | Fotografiar | F | X |
 | Plantar árbol (de noche) | T | Y |
 | Soltar el mouse para la tienda | Tab o clic derecho | Back |
