@@ -1,0 +1,78 @@
+{
+  "base_stats": {
+    "walk_speed": 5.0,
+    "sprint_speed": 8.0,
+    "bag_capacity": 5,
+    "interaction_range": 5.0,
+    "value_multiplier": 1.0,
+    "day_duration": 210,
+    "night_duration": 90,
+    "offline_cap_hours": 8,
+    "critical_chance": 0.08,
+    "critical_multiplier": 3.0,
+    "combo_max_multiplier": 2.0,
+    "rare_chance_multiplier": 1.0,
+    "night_waste_multiplier": 1.0,
+    "helper_speed_multiplier": 1.0,
+    "helper_capacity_bonus": 0,
+    "compost_value_multiplier": 1.0,
+    "offline_efficiency": 0.8,
+    "passive_multiplier": 1.0,
+    "tree_cost_multiplier": 1.0,
+    "starting_money": 0,
+    "starting_volunteers": 0,
+    "start_zones_open": 0,
+    "seed_multiplier": 1.0,
+    "species_bonus_multiplier": 1.0
+  },
+  "station": {
+    "deposit_radius": 3.5
+  },
+  "save": {
+    "autosave_interval": 30
+  },
+  "buy_modes": [
+    1,
+    10,
+    -1
+  ],
+  "passive_income": {
+    "per_restoration_percent": 0.1,
+    "bonus_per_planted_tree": 0.03,
+    "tick_seconds": 1.0
+  },
+  "offline": {
+    "min_seconds": 60
+  },
+  "combo": {
+    "window_seconds": 3.5,
+    "step": 0.1
+  },
+  "planting": {
+    "base_cost": 120,
+    "growth": 1.2,
+    "max_trees": 50,
+    "night_only": true,
+    "min_distance_from_station": 5.0,
+    "min_distance_between": 2.5,
+    "grow_seconds": 45,
+    "restoration_per_tree": 1.0
+  },
+  "rebirth": {
+    "seed_divisor": 600,
+    "required_restoration": 100,
+    "min_seeds": 1,
+    "seed_exponent": 0.25
+  },
+  "photo": {
+    "range": 45.0,
+    "flash_seconds": 0.25
+  },
+  "simulation_targets": {
+    "first_rebirth_min_minutes": 45.0,
+    "first_rebirth_max_minutes": 60.0,
+    "p95_purchase_wait_seconds": 120.0,
+    "max_purchase_wait_seconds": 180.0,
+    "max_multiplier_share": 0.6
+  }
+}

@@ -1,10 +1,135 @@
 {
+  "pricing": "base_cost * growth ^ level",
   "upgrades": [
-    {"id": "speed", "name": "Velocidad", "base_cost": 40, "effect": "Aumenta la velocidad al caminar y correr."},
-    {"id": "capacity", "name": "Capacidad de bolsa", "base_cost": 55, "effect": "Aumenta la bolsa en 2 unidades por nivel."},
-    {"id": "value", "name": "Valor de reciclaje", "base_cost": 70, "effect": "Aumenta el ingreso por residuo."},
-    {"id": "range", "name": "Alcance de recolección", "base_cost": 45, "effect": "Aumenta la distancia de interacción."},
-    {"id": "day", "name": "Duración del turno", "base_cost": 60, "effect": "Añade 30 segundos al turno diurno por nivel."}
-  ],
-  "pricing": "base_cost * (level + 1)"
+    {
+      "id": "speed",
+      "name": "Velocidad",
+      "description": "Caminás y corrés más rápido.",
+      "base_cost": 40,
+      "growth": 1.15,
+      "max_level": 15,
+      "effects": [
+        {
+          "stat": "walk_speed",
+          "op": "add",
+          "value": 0.7
+        },
+        {
+          "stat": "sprint_speed",
+          "op": "add",
+          "value": 0.9
+        }
+      ],
+      "display": {
+        "stat": "walk_speed",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m/s"
+      }
+    },
+    {
+      "id": "capacity",
+      "name": "Capacidad de bolsa",
+      "description": "La bolsa carga 2 residuos más por nivel.",
+      "base_cost": 55,
+      "growth": 1.17,
+      "effects": [
+        {
+          "stat": "bag_capacity",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "display": {
+        "stat": "bag_capacity",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " residuos"
+      },
+      "max_level": 20
+    },
+    {
+      "id": "value",
+      "name": "Valor de reciclaje",
+      "description": "Cada depósito vale un 8% más por nivel (multiplicativo).",
+      "base_cost": 70,
+      "growth": 1.16,
+      "effects": [
+        {
+          "stat": "value_multiplier",
+          "op": "mult",
+          "value": 1.08
+        }
+      ],
+      "display": {
+        "stat": "value_multiplier",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "range",
+      "name": "Alcance de recolección",
+      "description": "Recogés residuos desde más lejos.",
+      "base_cost": 45,
+      "growth": 1.14,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "interaction_range",
+          "op": "add",
+          "value": 1.0
+        }
+      ],
+      "display": {
+        "stat": "interaction_range",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "day",
+      "name": "Duración del turno",
+      "description": "Añade 30 segundos al día por nivel.",
+      "base_cost": 60,
+      "growth": 1.16,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "day_duration",
+          "op": "add",
+          "value": 30
+        }
+      ],
+      "display": {
+        "stat": "day_duration",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s"
+      }
+    },
+    {
+      "id": "offline",
+      "name": "Bitácora de campo",
+      "description": "La automatización trabaja 1 hora más mientras no estás.",
+      "base_cost": 300,
+      "growth": 1.18,
+      "max_level": 16,
+      "effects": [
+        {
+          "stat": "offline_cap_hours",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "display": {
+        "stat": "offline_cap_hours",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " h"
+      }
+    }
+  ]
 }

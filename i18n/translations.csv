@@ -1,0 +1,559 @@
+keys,es,en
+En el menú,En el menú,In the menu
+Restaurando %s (%d%%),Restaurando %s (%d%%),Restoring %s (%d%%)
+Se desbloquea al %d%% de restauración,Se desbloquea al %d%% de restauración,Unlocks at %d%% restoration
+Se desbloquea al recoger %d residuos,Se desbloquea al recoger %d residuos,Unlocks after collecting %d pieces of waste
+Se desbloquea al ganar %s en total,Se desbloquea al ganar %s en total,Unlocks after earning %s in total
+Se desbloquea tras renacer %d veces,Se desbloquea tras renacer %d veces,Unlocks after %d rebirths
+Se desbloquea al restaurar %s,Se desbloquea al restaurar %s,Unlocks when %s is restored
+Bloqueado,Bloqueado,Locked
+Talento desconocido,Talento desconocido,Unknown talent
+Al máximo,Al máximo,Maxed out
+Requiere: %s,Requiere: %s,Requires: %s
+Necesitás %d Semillas,Necesitás %d Semillas,You need %d Seeds
+Subió la marea: %d residuos llegaron a la orilla.,Subió la marea: %d residuos llegaron a la orilla.,The tide rose: %d pieces of waste washed ashore.
+Ráfaga de viento hacia el %s: %d residuos livianos se movieron.,Ráfaga de viento hacia el %s: %d residuos livianos se movieron.,Gust of wind to the %s: %d light pieces of waste moved.
+este,este,east
+oeste,oeste,west
+sur,sur,south
+norte,norte,north
+%s · %d%% DE RESTAURACIÓN · RESIDUOS ×%s,%s · %d%% DE RESTAURACIÓN · RESIDUOS ×%s,%s · %d%% RESTORED · WASTE ×%s
+RECICLAJE,RECICLAJE,RECYCLING
+Amanece: buen momento para salir a recolectar.,Amanece: buen momento para salir a recolectar.,Dawn breaks: a good time to go collecting.
+Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Night has fallen: glowing waste and nocturnal wildlife appear. Plant trees with T.
+Seguí restaurando y completá el bestiario.,Seguí restaurando y completá el bestiario.,Keep restoring and complete the bestiary.
+¡Residuo raro! %s vale %s,¡Residuo raro! %s vale %s,Rare find! %s is worth %s
+¡Crítico! ×%s en %s,¡Crítico! ×%s en %s,Critical! ×%s on %s
+¡Reciclaje completado! +%s,¡Reciclaje completado! +%s,Recycling complete! +%s
+No hay ningún animal en la mira. Acercate y apuntá con la mira.,No hay ningún animal en la mira. Acercate y apuntá con la mira.,No animal in your sights. Get closer and aim with the crosshair.
+Ya tenés la ficha completa de %s.,Ya tenés la ficha completa de %s.,You already have the full entry for %s.
+¡Ficha completa: %s! Bonus permanente: %s,¡Ficha completa: %s! Bonus permanente: %s,Entry complete: %s! Permanent bonus: %s
+Estuviste fuera %s.,Estuviste fuera %s.,You were away for %s.
+(Se contaron %s: mejorá la Bitácora de campo para más.),(Se contaron %s: mejorá la Bitácora de campo para más.),(%s counted: upgrade the Field logbook for more.)
+Eficiencia offline: %d%%,Eficiencia offline: %d%%,Offline efficiency: %d%%
+Ecoturismo y bonos de carbono: %s,Ecoturismo y bonos de carbono: %s,Ecotourism and carbon credits: %s
+Voluntarios y drones: %s,Voluntarios y drones: %s,Volunteers and drones: %s
+Compostadora: %s,Compostadora: %s,Composter: %s
+Total: %s,Total: %s,Total: %s
+"Los árboles se plantan de noche, cuando el suelo está fresco.","Los árboles se plantan de noche, cuando el suelo está fresco.","Trees are planted at night, when the soil is cool."
+Ya plantaste todos los árboles que admite este bioma.,Ya plantaste todos los árboles que admite este bioma.,You have planted every tree this biome can hold.
+Demasiado cerca de la estación de reciclaje.,Demasiado cerca de la estación de reciclaje.,Too close to the recycling station.
+No se puede plantar en el agua.,No se puede plantar en el agua.,You cannot plant in water.
+Ya hay un árbol plantado muy cerca.,Ya hay un árbol plantado muy cerca.,There is already a tree planted nearby.
+Plantar un árbol cuesta %s.,Plantar un árbol cuesta %s.,Planting a tree costs %s.
+Plantaste un árbol nativo (-%s). Ingreso por restauración +%d%%.,Plantaste un árbol nativo (-%s). Ingreso por restauración +%d%%.,You planted a native tree (-%s). Restoration income +%d%%.
+Nueva zona abierta: %s. Sus residuos valen ×%s.,Nueva zona abierta: %s. Sus residuos valen ×%s.,New zone opened: %s. Its waste is worth ×%s.
+Logro desbloqueado: %s,Logro desbloqueado: %s,Achievement unlocked: %s
+Misión cumplida: %s%s,Misión cumplida: %s%s,Mission complete: %s%s
+Nuevo bioma disponible para renacer: %s,Nuevo bioma disponible para renacer: %s,New biome available for rebirth: %s
+¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.,¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.,%s is 100%% restored! You can now be reborn and earn Seeds.
+Fondos: %s,Fondos: %s,Funds: %s
+Ganado en total: %s,Ganado en total: %s,Total earned: %s
+Residuos recuperados: %d,Residuos recuperados: %d,Waste recovered: %d
+Renaceres: %d · Semillas ganadas: %d,Renaceres: %d · Semillas ganadas: %d,Rebirths: %d · Seeds earned: %d
+Especies avistadas: %d · fichas completas: %d de %d,Especies avistadas: %d · fichas completas: %d de %d,Species spotted: %d · full entries: %d of %d
+Biomas restaurados: %d de %d,Biomas restaurados: %d de %d,Biomes restored: %d of %d
+Logros: %d / %d,Logros: %d / %d,Achievements: %d / %d
+Combo máximo: %d · críticos: %d · raros: %d,Combo máximo: %d · críticos: %d · raros: %d,Best combo: %d · criticals: %d · rares: %d
+Árboles plantados: %d · depósitos: %d,Árboles plantados: %d · depósitos: %d,Trees planted: %d · deposits: %d
+Tiempo de sesión: %02d:%02d,Tiempo de sesión: %02d:%02d,Session time: %02d:%02d
+Talento: %s (rango %d),Talento: %s (rango %d),Talent: %s (rank %d)
+Necesitás restaurar el bioma al 100% para renacer.,Necesitás restaurar el bioma al 100% para renacer.,You need to restore the biome to 100% to be reborn.
+¡Renaciste en %s! +%d Semillas. Gastalas en TALENTOS.,¡Renaciste en %s! +%d Semillas. Gastalas en TALENTOS.,Reborn in %s! +%d Seeds. Spend them in TALENTS.
+%s ya está al máximo.,%s ya está al máximo.,%s is already maxed out.
+Fondos insuficientes. Necesitás %s.,Fondos insuficientes. Necesitás %s.,Not enough funds. You need %s.
+Mejora adquirida: %s (Nv. %d) · -%s,Mejora adquirida: %s (Nv. %d) · -%s,Upgrade bought: %s (Lv. %d) · -%s
+MEJORAS,MEJORAS,UPGRADES
+AUTOMATIZACIÓN,AUTOMATIZACIÓN,AUTOMATION
+"Comprá en cualquier momento, de día o de noche","Comprá en cualquier momento, de día o de noche","Buy at any time, day or night"
+Comprar:,Comprar:,Buy:
+Máx.,Máx.,Max
+🌱  RENACER DEL BIOMA,🌱  RENACER DEL BIOMA,🌱  BIOME REBIRTH
+BESTIARIO,BESTIARIO,BESTIARY
+LOGROS,LOGROS,ACHIEVEMENTS
+TALENTOS,TALENTOS,TALENTS
+ESTADÍST.,ESTADÍST.,STATS
+MENÚ,MENÚ,MENU
+TRush · RESTAURACIÓN,TRush · RESTAURACIÓN,TRush · RESTORATION
+"Explorá, recuperá residuos y devolvele la vida al bosque.","Explorá, recuperá residuos y devolvele la vida al bosque.","Explore, recover waste and bring the forest back to life."
+CONTINUAR JUGANDO,CONTINUAR JUGANDO,KEEP PLAYING
+VER ESTADÍSTICAS,VER ESTADÍSTICAS,VIEW STATISTICS
+WASD mover · Shift correr · Clic recoger · E reciclar · F foto,WASD mover · Shift correr · Clic recoger · E reciclar · F foto,WASD move · Shift run · Click collect · E recycle · F photo
+ÁRBOL DE TALENTOS,ÁRBOL DE TALENTOS,TALENT TREE
+RENACER DEL BIOMA,RENACER DEL BIOMA,BIOME REBIRTH
+RESUMEN DE PARTIDA,RESUMEN DE PARTIDA,GAME SUMMARY
+Todavía no hay estadísticas.,Todavía no hay estadísticas.,No statistics yet.
+WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   F foto   ·   T plantar (noche)   ·   Tab mouse   ·   Esc pausa,WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   F foto   ·   T plantar (noche)   ·   Tab mouse   ·   Esc pausa,WASD move   ·   Shift run   ·   Click collect   ·   E recycle   ·   F photo   ·   T plant (night)   ·   Tab mouse   ·   Esc pause
+Saltar tutorial,Saltar tutorial,Skip tutorial
+MIENTRAS NO ESTABAS…,MIENTRAS NO ESTABAS…,WHILE YOU WERE AWAY…
+¡A SEGUIR RESTAURANDO!,¡A SEGUIR RESTAURANDO!,BACK TO RESTORING!
+Nv.,Nv.,Lv.
+MÁX.,MÁX.,MAX
+Bolsa,Bolsa,Bag
+Producción: %s,Producción: %s,Production: %s
+Combo ×%d  ·  recompensa ×%.1f,Combo ×%d  ·  recompensa ×%.1f,Combo ×%d  ·  reward ×%.1f
+Material en la compostadora: %d / %d,Material en la compostadora: %d / %d,Material in the composter: %d / %d
+%s: %d%% restaurado,%s: %d%% restaurado,%s: %d%% restored
+Bioma,Bioma,Biome
+%s · ciclo %d,%s · ciclo %d,%s · cycle %d
+🌱 Semillas: %d,🌱 Semillas: %d,🌱 Seeds: %d
+DÍA,DÍA,DAY
+NOCHE,NOCHE,NIGHT
+MISIÓN,MISIÓN,MISSION
+🌱  RENACER DEL BIOMA · +%d Semillas,🌱  RENACER DEL BIOMA · +%d Semillas,🌱  BIOME REBIRTH · +%d Seeds
+🌱  Renacer del bioma al 100%% (ahora %d%%),🌱  Renacer del bioma al 100%% (ahora %d%%),🌱  Biome rebirth at 100%% (now %d%%)
+%s · %d avistadas · %d fichas completas de %d,%s · %d avistadas · %d fichas completas de %d,%s · %d spotted · %d full entries of %d
+Aparece al %d%% de restauración de este bioma.,Aparece al %d%% de restauración de este bioma.,Appears at %d%% restoration of this biome.
+📷 Fotografiala con F para completar la ficha y ganar: %s,📷 Fotografiala con F para completar la ficha y ganar: %s,📷 Photograph it with F to complete the entry and earn: %s
+Hábitat: %s,Hábitat: %s,Habitat: %s
+Rol ecológico: %s,Rol ecológico: %s,Ecological role: %s
+Bonus permanente: %s,Bonus permanente: %s,Permanent bonus: %s
+%d de %d desbloqueados,%d de %d desbloqueados,%d of %d unlocked
+🌱 Semillas disponibles: %d. Los talentos son permanentes: se conservan al renacer.,🌱 Semillas disponibles: %d. Los talentos son permanentes: se conservan al renacer.,🌱 Seeds available: %d. Talents are permanent: they are kept when you are reborn.
+%d 🌱,%d 🌱,%d 🌱
+¡Bioma restaurado! Si renacés ganás %d Semillas.,¡Bioma restaurado! Si renacés ganás %d Semillas.,Biome restored! If you are reborn you earn %d Seeds.
+Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.,Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.,Restore the biome to 100%% to be reborn (now %d%%). Seeds come from the money earned this cycle: right now you would get %d.
+"Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados.","Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados.","Resets: money, upgrades, automation, waste, zones, compost and planted trees."
+"Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas.","Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas.","Kept: Seeds, talents, bestiary and photos, achievements, unlocked biomes and statistics."
+ELEGÍ DÓNDE RENACER,ELEGÍ DÓNDE RENACER,CHOOSE WHERE TO BE REBORN
+  (actual),  (actual),  (current)
+valor,valor,value
+Semillas,Semillas,Seeds
+¿Renacer en %s? No se puede deshacer.,¿Renacer en %s? No se puede deshacer.,Be reborn in %s? This cannot be undone.
+CONFIRMAR,CONFIRMAR,CONFIRM
+CANCELAR,CANCELAR,CANCEL
+Cargando…,Cargando…,Loading…
+Restaurá los ecosistemas de Uruguay,Restaurá los ecosistemas de Uruguay,Restore Uruguay's ecosystems
+CONTINUAR,CONTINUAR,CONTINUE
+NUEVA PARTIDA,NUEVA PARTIDA,NEW GAME
+OPCIONES,OPCIONES,OPTIONS
+CRÉDITOS,CRÉDITOS,CREDITS
+SALIR,SALIR,QUIT
+%s · ciclo %d · %s,%s · ciclo %d · %s,%s · cycle %d · %s
+VOLVER,VOLVER,BACK
+"¿Empezar una partida nueva? Se borra la partida guardada (Semillas, talentos y bestiario incluidos).","¿Empezar una partida nueva? Se borra la partida guardada (Semillas, talentos y bestiario incluidos).","Start a new game? Your saved game will be deleted (Seeds, talents and bestiary included)."
+"SÍ, EMPEZAR DE CERO","SÍ, EMPEZAR DE CERO","YES, START OVER"
+RESTABLECER,RESTABLECER,RESET
+Sensibilidad del mouse,Sensibilidad del mouse,Mouse sensitivity
+Invertir eje Y,Invertir eje Y,Invert Y axis
+Campo de visión,Campo de visión,Field of view
+Volumen general,Volumen general,Master volume
+Música,Música,Music
+Efectos,Efectos,Effects
+Ambiente,Ambiente,Ambience
+Calidad gráfica,Calidad gráfica,Graphics quality
+Pantalla completa,Pantalla completa,Fullscreen
+Idioma,Idioma,Language
+La calidad gráfica cambia el detalle del mundo al volver a cargar el bioma.,La calidad gráfica cambia el detalle del mundo al volver a cargar el bioma.,Graphics quality changes world detail the next time the biome loads.
+PAUSA,PAUSA,PAUSED
+GUARDAR Y VOLVER AL MENÚ,GUARDAR Y VOLVER AL MENÚ,SAVE AND RETURN TO MENU
+GUARDAR Y SALIR DEL JUEGO,GUARDAR Y SALIR DEL JUEGO,SAVE AND QUIT GAME
+Primeros brotes,Primeros brotes,First sprouts
+Restaurá el 25% de un bioma.,Restaurá el 25% de un bioma.,Restore 25% of a biome.
+Manos a la tierra,Manos a la tierra,Hands in the soil
+Restaurá el 50% de un bioma.,Restaurá el 50% de un bioma.,Restore 50% of a biome.
+Guardián del bosque,Guardián del bosque,Forest guardian
+Restaurá el 75% de un bioma.,Restaurá el 75% de un bioma.,Restore 75% of a biome.
+Ecosistema restaurado,Ecosistema restaurado,Ecosystem restored
+Restaurá el 100% de un bioma.,Restaurá el 100% de un bioma.,Restore 100% of a biome.
+Primer residuo,Primer residuo,First piece of waste
+Recogé 1 residuos en total.,Recogé 1 residuos en total.,Collect 1 piece of waste in total.
+Cien menos,Cien menos,A hundred fewer
+Recogé 100 residuos en total.,Recogé 100 residuos en total.,Collect 100 pieces of waste in total.
+Mil residuos,Mil residuos,A thousand pieces
+Recogé 1000 residuos en total.,Recogé 1000 residuos en total.,Collect 1000 pieces of waste in total.
+Barrendero legendario,Barrendero legendario,Legendary sweeper
+Recogé 10000 residuos en total.,Recogé 10000 residuos en total.,Collect 10000 pieces of waste in total.
+Primer capital,Primer capital,First capital
+Ganá $1.000 en total.,Ganá $1.000 en total.,"Earn $1,000 in total."
+Fondo verde,Fondo verde,Green fund
+Ganá $100.000 en total.,Ganá $100.000 en total.,"Earn $100,000 in total."
+Banco verde,Banco verde,Green bank
+Ganá $10.000.000 en total.,Ganá $10.000.000 en total.,"Earn $10,000,000 in total."
+Economía circular,Economía circular,Circular economy
+Ganá $1.000.000.000 en total.,Ganá $1.000.000.000 en total.,"Earn $1,000,000,000 in total."
+Renacer,Renacer,Rebirth
+Renacé un bioma 1 vez.,Renacé un bioma 1 vez.,Rebirth a biome once.
+Ciclo de la vida,Ciclo de la vida,Circle of life
+Renacé un bioma 5 veces.,Renacé un bioma 5 veces.,Rebirth a biome 5 times.
+Eterno retorno,Eterno retorno,Eternal return
+Renacé un bioma 20 veces.,Renacé un bioma 20 veces.,Rebirth a biome 20 times.
+Primer avistaje,Primer avistaje,First sighting
+Avistá 1 especies.,Avistá 1 especies.,Spot 1 species.
+Observador,Observador,Observer
+Avistá 10 especies.,Avistá 10 especies.,Spot 10 species.
+Naturalista,Naturalista,Naturalist
+Avistá 25 especies.,Avistá 25 especies.,Spot 25 species.
+Fauna completa,Fauna completa,Complete wildlife
+Avistá 40 especies.,Avistá 40 especies.,Spot 40 species.
+Primera foto,Primera foto,First photo
+Completá 1 fichas del bestiario con la cámara.,Completá 1 fichas del bestiario con la cámara.,Complete 1 bestiary entry with the camera.
+Fotógrafo de campo,Fotógrafo de campo,Field photographer
+Completá 10 fichas del bestiario con la cámara.,Completá 10 fichas del bestiario con la cámara.,Complete 10 bestiary entries with the camera.
+Álbum completo,Álbum completo,Complete album
+Completá 40 fichas del bestiario con la cámara.,Completá 40 fichas del bestiario con la cámara.,Complete 40 bestiary entries with the camera.
+Primer árbol,Primer árbol,First tree
+Plantá 1 árboles en total.,Plantá 1 árboles en total.,Plant 1 tree in total.
+Vivero propio,Vivero propio,Your own nursery
+Plantá 20 árboles en total.,Plantá 20 árboles en total.,Plant 20 trees in total.
+Reforestación,Reforestación,Reforestation
+Plantá 100 árboles en total.,Plantá 100 árboles en total.,Plant 100 trees in total.
+En racha,En racha,On a roll
+Lográ un combo de 5 recogidas.,Lográ un combo de 5 recogidas.,Reach a combo of 5 pickups.
+Imparable,Imparable,Unstoppable
+Lográ un combo de 15 recogidas.,Lográ un combo de 15 recogidas.,Reach a combo of 15 pickups.
+Torbellino,Torbellino,Whirlwind
+Lográ un combo de 30 recogidas.,Lográ un combo de 30 recogidas.,Reach a combo of 30 pickups.
+¡Brilla!,¡Brilla!,It shines!
+Recogé un residuo raro.,Recogé un residuo raro.,Collect a rare piece of waste.
+Buscador de tesoros,Buscador de tesoros,Treasure hunter
+Recogé 25 residuos raros.,Recogé 25 residuos raros.,Collect 25 rare pieces of waste.
+Golpe certero,Golpe certero,Clean hit
+Conseguí 50 recogidas críticas.,Conseguí 50 recogidas críticas.,Land 50 critical pickups.
+Turno noche,Turno noche,Night shift
+Recogé 25 residuos nocturnos.,Recogé 25 residuos nocturnos.,Collect 25 pieces of night waste.
+Manos que ayudan,Manos que ayudan,Helping hands
+Sumá tu primer voluntario.,Sumá tu primer voluntario.,Recruit your first volunteer.
+Comunidad movilizada,Comunidad movilizada,Community on the move
+Llegá a 20 voluntarios.,Llegá a 20 voluntarios.,Reach 20 volunteers.
+Desde el aire,Desde el aire,From the air
+Comprá tu primer dron.,Comprá tu primer dron.,Buy your first drone.
+Tierra negra,Tierra negra,Black earth
+Llevá la compostadora a nivel 10.,Llevá la compostadora a nivel 10.,Bring the composter to level 10.
+Primer talento,Primer talento,First talent
+Desbloqueá un talento.,Desbloqueá un talento.,Unlock a talent.
+Árbol frondoso,Árbol frondoso,Leafy tree
+Desbloqueá 20 rangos de talentos.,Desbloqueá 20 rangos de talentos.,Unlock 20 talent ranks.
+Al bañado,Al bañado,To the marsh
+Desbloqueá el Humedal.,Desbloqueá el Humedal.,Unlock the Wetland.
+Olor a mar,Olor a mar,Smell of the sea
+Desbloqueá la Costa atlántica.,Desbloqueá la Costa atlántica.,Unlock the Atlantic coast.
+Campo abierto,Campo abierto,Open country
+Desbloqueá el Pastizal y quebradas.,Desbloqueá el Pastizal y quebradas.,Unlock the Grasslands and ravines.
+Uruguay natural,Uruguay natural,Natural Uruguay
+Restaurá los cuatro biomas.,Restaurá los cuatro biomas.,Restore all four biomes.
+Cliente frecuente,Cliente frecuente,Regular customer
+Hacé 100 depósitos en la estación.,Hacé 100 depósitos en la estación.,Make 100 deposits at the station.
+Voluntarios,Voluntarios,Volunteers
+"Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Neighbours who walk the forest, pick up waste and bring it to the station."
+Drones de recolección,Drones de recolección,Collection drones
+Vuelan rápido entre los árboles y cargan más residuos por viaje.,Vuelan rápido entre los árboles y cargan más residuos por viaje.,They fly fast between the trees and carry more waste per trip.
+Compostadora,Compostadora,Composter
+Transforma lo que se recicla en abono que se vende solo. Cada residuo depositado suma material.,Transforma lo que se recicla en abono que se vende solo. Cada residuo depositado suma material.,Turns what gets recycled into compost that sells itself. Every deposited piece adds material.
+Costa atlántica,Costa atlántica,Atlantic coast
+"Playas, dunas y puntas rocosas donde la marea trae residuos por oleadas.","Playas, dunas y puntas rocosas donde la marea trae residuos por oleadas.","Beaches, dunes and rocky points where the tide brings waste in waves."
+Cada marea alta deja una línea de residuos en la orilla.,Cada marea alta deja una línea de residuos en la orilla.,Every high tide leaves a line of waste on the shore.
+Playa,Playa,Beach
+Puntas rocosas,Puntas rocosas,Rocky points
+Dunas del palmar,Dunas del palmar,Palm grove dunes
+Pastizal y quebradas,Pastizal y quebradas,Grasslands and ravines
+"Campo abierto y quebradas del norte, donde el viento arrastra lo liviano.","Campo abierto y quebradas del norte, donde el viento arrastra lo liviano.","Open country and northern ravines, where the wind carries off anything light."
+Ráfagas de viento empujan los residuos livianos.,Ráfagas de viento empujan los residuos livianos.,Gusts of wind push light waste around.
+Llanura,Llanura,Plain
+Cañada,Cañada,Gully
+Quebrada,Quebrada,Ravine
+Bosque templado,Bosque templado,Temperate forest
+Un bosque afectado por residuos humanos que recupera su biodiversidad a medida que se limpia.,Un bosque afectado por residuos humanos que recupera su biodiversidad a medida que se limpia.,A forest harmed by human waste that regains its biodiversity as it is cleaned up.
+Bosque base: residuos que reaparecen y fauna diurna y nocturna.,Bosque base: residuos que reaparecen y fauna diurna y nocturna.,Starting forest: respawning waste and day and night wildlife.
+Claro del bosque,Claro del bosque,Forest clearing
+Arroyo,Arroyo,Stream
+Borde salvaje,Borde salvaje,Wild edge
+Humedal · Bañados del Este,Humedal · Bañados del Este,Wetland · Eastern marshes
+Bañados y lagunas donde la basura flota y la corriente la arrastra.,Bañados y lagunas donde la basura flota y la corriente la arrastra.,Marshes and lagoons where rubbish floats and the current carries it away.
+Los residuos flotan y la corriente los mueve: hay que alcanzarlos.,Los residuos flotan y la corriente los mueve: hay que alcanzarlos.,Waste floats and drifts with the current: you have to catch it.
+Orilla del bañado,Orilla del bañado,Marsh shore
+Isla de juncos,Isla de juncos,Reed island
+Monte de ombúes,Monte de ombúes,Ombú grove
+TRush,TRush,TRush
+Un juego de restauración ecológica con fauna nativa de Uruguay.,Un juego de restauración ecológica con fauna nativa de Uruguay.,An ecological restoration game with native wildlife from Uruguay.
+Diseño y desarrollo,Diseño y desarrollo,Design and development
+Tomardosama,Tomardosama,Tomardosama
+Motor,Motor,Engine
+Godot Engine 4.7 (licencia MIT) · godotengine.org,Godot Engine 4.7 (licencia MIT) · godotengine.org,Godot Engine 4.7 (MIT licence) · godotengine.org
+Física Jolt (licencia MIT),Física Jolt (licencia MIT),Jolt Physics (MIT licence)
+"GodotSteam (licencia MIT) · godotsteam.com, solo en la versión de Steam","GodotSteam (licencia MIT) · godotsteam.com, solo en la versión de Steam","GodotSteam (MIT license) · godotsteam.com, Steam version only"
+Steamworks SDK © Valve Corporation,Steamworks SDK © Valve Corporation,Steamworks SDK © Valve Corporation
+Fauna y contenido educativo,Fauna y contenido educativo,Wildlife and educational content
+Fichas basadas en especies nativas de Uruguay y la región.,Fichas basadas en especies nativas de Uruguay y la región.,Entries based on species native to Uruguay and the region.
+"Las ilustraciones, la música y los sonidos finales están pendientes (ver docs/ASSETS_NEEDED.md).","Las ilustraciones, la música y los sonidos finales están pendientes (ver docs/ASSETS_NEEDED.md).","Final illustrations, music and sounds are still pending (see docs/ASSETS_NEEDED.md)."
+Gracias,Gracias,Thanks
+"A quienes limpian playas, bañados y montes de verdad.","A quienes limpian playas, bañados y montes de verdad.","To everyone who cleans up real beaches, marshes and forests."
+Apretá E cerca de la estación para reciclar todo lo que llevás en la bolsa.,Apretá E cerca de la estación para reciclar todo lo que llevás en la bolsa.,Press E near the station to recycle everything in your bag.
+Recoger residuos seguidos sube el combo: cada uno vale un poco más.,Recoger residuos seguidos sube el combo: cada uno vale un poco más.,Picking up waste in a row raises your combo: each piece is worth a bit more.
+De noche aparecen residuos distintos y conviene plantar árboles.,De noche aparecen residuos distintos y conviene plantar árboles.,"Different waste shows up at night, and it is the best time to plant trees."
+Los voluntarios y los drones juntan basura aunque no estés mirando.,Los voluntarios y los drones juntan basura aunque no estés mirando.,Volunteers and drones pick up waste even when you are not looking.
+Fotografiá cada especie nueva con F: suma a tu colección y da bonificaciones.,Fotografiá cada especie nueva con F: suma a tu colección y da bonificaciones.,Photograph every new species with F: it fills your collection and grants bonuses.
+"Renacer reinicia el bioma, pero las Semillas que ganás compran talentos permanentes.","Renacer reinicia el bioma, pero las Semillas que ganás compran talentos permanentes.","Rebirth resets the biome, but the Seeds you earn buy permanent talents."
+El hornero construye su nido de barro y paja; los nidos viejos los aprovechan otras aves.,El hornero construye su nido de barro y paja; los nidos viejos los aprovechan otras aves.,The rufous hornero builds its nest from mud and straw; other birds reuse the old nests.
+Los bañados filtran el agua y son refugio del carpincho y de cientos de aves.,Los bañados filtran el agua y son refugio del carpincho y de cientos de aves.,Marshes filter water and shelter capybaras and hundreds of bird species.
+Un plástico en la playa puede tardar siglos en degradarse; en el mar lo confunden con comida.,Un plástico en la playa puede tardar siglos en degradarse; en el mar lo confunden con comida.,"Plastic on a beach can take centuries to break down; at sea, animals mistake it for food."
+El pastizal natural es uno de los ecosistemas más amenazados de Uruguay.,El pastizal natural es uno de los ecosistemas más amenazados de Uruguay.,Native grassland is one of the most threatened ecosystems in Uruguay.
+Recogé 5 residuos,Recogé 5 residuos,Collect 5 pieces of waste
+Llevá la bolsa a la estación y reciclá (E),Llevá la bolsa a la estación y reciclá (E),Take the bag to the station and recycle (E)
+Comprá tu primera mejora (Tab libera el mouse para la tienda),Comprá tu primera mejora (Tab libera el mouse para la tienda),Buy your first upgrade (Tab frees the mouse for the shop)
+Hacé un combo de 4 recogidas seguidas,Hacé un combo de 4 recogidas seguidas,Make a combo of 4 pickups in a row
+Sumá un voluntario en Automatización,Sumá un voluntario en Automatización,Recruit a volunteer in Automation
+Restaurá el 20% del bioma,Restaurá el 20% del bioma,Restore 20% of the biome
+Fotografiá una especie con F,Fotografiá una especie con F,Photograph a species with F
+"De noche, plantá un árbol con T","De noche, plantá un árbol con T","At night, plant a tree with T"
+Comprá la compostadora,Comprá la compostadora,Buy the composter
+Llegá al 35% y abrí una nueva zona,Llegá al 35% y abrí una nueva zona,Reach 35% and open a new zone
+Restaurá el 100% del bioma,Restaurá el 100% del bioma,Restore 100% of the biome
+Renacé el bioma para ganar Semillas,Renacé el bioma para ganar Semillas,Rebirth the biome to earn Seeds
+Gastá Semillas en tu primer talento,Gastá Semillas en tu primer talento,Spend Seeds on your first talent
+Baja,Baja,Low
+Media,Media,Medium
+Alta,Alta,High
+Español,Español,Español
+English,English,English
+Gaviota cocinera,Gaviota cocinera,Kelp gull
+"Gaviota grande de dorso negro, habitual en playas y puertos.","Gaviota grande de dorso negro, habitual en playas y puertos.","Large black-backed gull, common on beaches and in harbours."
+"Costas, playas y desembocaduras.","Costas, playas y desembocaduras.","Coasts, beaches and river mouths."
++0.2 m/s al caminar,+0.2 m/s al caminar,+0.2 m/s walking speed
+Se avistó: Gaviota cocinera. Fotografiala con F para completar su ficha.,Se avistó: Gaviota cocinera. Fotografiala con F para completar su ficha.,Spotted: Kelp gull. Photograph it with F to complete its entry.
+Ostrero común,Ostrero común,American oystercatcher
+Ave costera de pico rojo largo que abre moluscos.,Ave costera de pico rojo largo que abre moluscos.,Shorebird with a long red bill that opens shellfish.
+Playas arenosas y puntas rocosas.,Playas arenosas y puntas rocosas.,Sandy beaches and rocky points.
++0.3 m de alcance,+0.3 m de alcance,+0.3 m reach
+Se avistó: Ostrero común. Fotografiala con F para completar su ficha.,Se avistó: Ostrero común. Fotografiala con F para completar su ficha.,Spotted: American oystercatcher. Photograph it with F to complete its entry.
+Lagartija de la arena,Lagartija de la arena,Sand lizard
+Pequeña lagartija que se entierra en la arena de las dunas.,Pequeña lagartija que se entierra en la arena de las dunas.,Small lizard that burrows into the dune sand.
+Dunas costeras con vegetación.,Dunas costeras con vegetación.,Vegetated coastal dunes.
++1% probabilidad de crítico,+1% probabilidad de crítico,+1% critical chance
+Se avistó: Lagartija de la arena. Fotografiala con F para completar su ficha.,Se avistó: Lagartija de la arena. Fotografiala con F para completar su ficha.,Spotted: Sand lizard. Photograph it with F to complete its entry.
+Cangrejo sirí,Cangrejo sirí,Blue crab
+"Cangrejo nadador de patas azules, activo en la noche.","Cangrejo nadador de patas azules, activo en la noche.","Blue-legged swimming crab, active at night."
+"Estuarios, lagunas costeras y playas.","Estuarios, lagunas costeras y playas.","Estuaries, coastal lagoons and beaches."
++10% residuos nocturnos,+10% residuos nocturnos,+10% night waste
+Se avistó: Cangrejo sirí. Fotografiala con F para completar su ficha.,Se avistó: Cangrejo sirí. Fotografiala con F para completar su ficha.,Spotted: Blue crab. Photograph it with F to complete its entry.
+Lobo marino de un pelo,Lobo marino de un pelo,South American sea lion
+Lobo marino de gran melena que descansa en islas y puntas.,Lobo marino de gran melena que descansa en islas y puntas.,Sea lion with a large mane that rests on islands and points.
+Costas rocosas e islas del Atlántico.,Costas rocosas e islas del Atlántico.,Rocky coasts and Atlantic islands.
++5% ingreso por restauración,+5% ingreso por restauración,+5% restoration income
+Se avistó: Lobo marino de un pelo. Fotografiala con F para completar su ficha.,Se avistó: Lobo marino de un pelo. Fotografiala con F para completar su ficha.,Spotted: South American sea lion. Photograph it with F to complete its entry.
+Pingüino de Magallanes,Pingüino de Magallanes,Magellanic penguin
+Llega a nuestras costas en invierno arrastrado por las corrientes.,Llega a nuestras costas en invierno arrastrado por las corrientes.,"Reaches our coasts in winter, carried by the currents."
+Mar abierto; visitante invernal de playas.,Mar abierto; visitante invernal de playas.,Open sea; winter visitor to the beaches.
++10% residuos raros,+10% residuos raros,+10% rare waste
+Se avistó: Pingüino de Magallanes. Fotografiala con F para completar su ficha.,Se avistó: Pingüino de Magallanes. Fotografiala con F para completar su ficha.,Spotted: Magellanic penguin. Photograph it with F to complete its entry.
+Tortuga verde,Tortuga verde,Green sea turtle
+Tortuga marina que se alimenta de algas en aguas costeras.,Tortuga marina que se alimenta de algas en aguas costeras.,Sea turtle that feeds on seaweed in coastal waters.
+Aguas costeras con praderas de algas.,Aguas costeras con praderas de algas.,Coastal waters with seaweed meadows.
++10% valor del compost,+10% valor del compost,+10% compost value
+Se avistó: Tortuga verde. Fotografiala con F para completar su ficha.,Se avistó: Tortuga verde. Fotografiala con F para completar su ficha.,Spotted: Green sea turtle. Photograph it with F to complete its entry.
+Lobo fino sudamericano,Lobo fino sudamericano,South American fur seal
+"Lobo marino de pelaje denso, más pequeño que el de un pelo.","Lobo marino de pelaje denso, más pequeño que el de un pelo.","Thick-furred seal, smaller than the sea lion."
+Islas rocosas frente a la costa.,Islas rocosas frente a la costa.,Rocky islands off the coast.
++2% eficiencia offline,+2% eficiencia offline,+2% offline efficiency
+Se avistó: Lobo fino sudamericano. Fotografiala con F para completar su ficha.,Se avistó: Lobo fino sudamericano. Fotografiala con F para completar su ficha.,Spotted: South American fur seal. Photograph it with F to complete its entry.
+Franciscana,Franciscana,Franciscana dolphin
+"Pequeño delfín de pico largo, amenazado por las redes de pesca.","Pequeño delfín de pico largo, amenazado por las redes de pesca.","Small long-beaked dolphin, threatened by fishing nets."
+Aguas costeras turbias del Río de la Plata y el Atlántico.,Aguas costeras turbias del Río de la Plata y el Atlántico.,Murky coastal waters of the Río de la Plata and the Atlantic.
++5% semillas al renacer,+5% semillas al renacer,+5% seeds on rebirth
+Se avistó: Franciscana. Fotografiala con F para completar su ficha.,Se avistó: Franciscana. Fotografiala con F para completar su ficha.,Spotted: Franciscana dolphin. Photograph it with F to complete its entry.
+Ballena franca austral,Ballena franca austral,Southern right whale
+Gigante que visita la costa uruguaya en invierno para criar.,Gigante que visita la costa uruguaya en invierno para criar.,A giant that visits the Uruguayan coast in winter to breed.
+Aguas costeras del Atlántico sur.,Aguas costeras del Atlántico sur.,Coastal waters of the South Atlantic.
++6% ingresos por reciclaje,+6% ingresos por reciclaje,+6% recycling income
+Se avistó: Ballena franca austral. Fotografiala con F para completar su ficha.,Se avistó: Ballena franca austral. Fotografiala con F para completar su ficha.,Spotted: Southern right whale. Photograph it with F to complete its entry.
+Tero,Tero,Southern lapwing
+Ave de campo que grita y defiende su nido a los picotazos.,Ave de campo que grita y defiende su nido a los picotazos.,Grassland bird that shrieks and defends its nest by pecking.
+"Pastizales, campos y bordes de bañados.","Pastizales, campos y bordes de bañados.","Grasslands, fields and marsh edges."
+Se avistó: Tero. Fotografiala con F para completar su ficha.,Se avistó: Tero. Fotografiala con F para completar su ficha.,Spotted: Southern lapwing. Photograph it with F to complete its entry.
+Perdiz chica,Perdiz chica,Spotted nothura
+Ave terrestre que se esconde en el pasto y vuela de golpe.,Ave terrestre que se esconde en el pasto y vuela de golpe.,Ground bird that hides in the grass and bursts into flight.
+Pastizales naturales.,Pastizales naturales.,Natural grasslands.
+Se avistó: Perdiz chica. Fotografiala con F para completar su ficha.,Se avistó: Perdiz chica. Fotografiala con F para completar su ficha.,Spotted: Spotted nothura. Photograph it with F to complete its entry.
+Lechucita de campo,Lechucita de campo,Burrowing owl
+Pequeña lechuza que vive en cuevas y se ve de día en los postes.,Pequeña lechuza que vive en cuevas y se ve de día en los postes.,Small owl that lives in burrows and is seen by day on fence posts.
+Campos abiertos y pastizales.,Campos abiertos y pastizales.,Open fields and grasslands.
+Se avistó: Lechucita de campo. Fotografiala con F para completar su ficha.,Se avistó: Lechucita de campo. Fotografiala con F para completar su ficha.,Spotted: Burrowing owl. Photograph it with F to complete its entry.
+Carancho,Carancho,Southern caracara
+Rapaz de cara roja muy común en el campo uruguayo.,Rapaz de cara roja muy común en el campo uruguayo.,"Red-faced raptor, very common in the Uruguayan countryside."
+"Campos, bordes de monte y rutas.","Campos, bordes de monte y rutas.","Fields, woodland edges and roadsides."
+Se avistó: Carancho. Fotografiala con F para completar su ficha.,Se avistó: Carancho. Fotografiala con F para completar su ficha.,Spotted: Southern caracara. Photograph it with F to complete its entry.
+Mulita,Mulita,Southern long-nosed armadillo
+"Armadillo pequeño de caparazón con bandas, de hábitos nocturnos.","Armadillo pequeño de caparazón con bandas, de hábitos nocturnos.",Small banded armadillo with nocturnal habits.
+Pastizales y campos con suelos blandos.,Pastizales y campos con suelos blandos.,Grasslands and fields with soft soil.
+Se avistó: Mulita. Fotografiala con F para completar su ficha.,Se avistó: Mulita. Fotografiala con F para completar su ficha.,Spotted: Southern long-nosed armadillo. Photograph it with F to complete its entry.
+Cardenal amarillo,Cardenal amarillo,Yellow cardinal
+"Ave amarilla con copete negro, en peligro por la captura ilegal.","Ave amarilla con copete negro, en peligro por la captura ilegal.","Yellow bird with a black crest, endangered by illegal trapping."
+Montes de parque y espinillares.,Montes de parque y espinillares.,Parkland woods and espinillo scrub.
+Se avistó: Cardenal amarillo. Fotografiala con F para completar su ficha.,Se avistó: Cardenal amarillo. Fotografiala con F para completar su ficha.,Spotted: Yellow cardinal. Photograph it with F to complete its entry.
+Hurón menor,Hurón menor,Lesser grison
+"Pequeño carnívoro ágil, de cuerpo largo y cara negra.","Pequeño carnívoro ágil, de cuerpo largo y cara negra.","Small, agile long-bodied carnivore with a black face."
+"Pastizales, quebradas y bordes de monte.","Pastizales, quebradas y bordes de monte.","Grasslands, ravines and woodland edges."
++8% velocidad de los ayudantes,+8% velocidad de los ayudantes,+8% helper speed
+Se avistó: Hurón menor. Fotografiala con F para completar su ficha.,Se avistó: Hurón menor. Fotografiala con F para completar su ficha.,Spotted: Lesser grison. Photograph it with F to complete its entry.
+Pava de monte,Pava de monte,Dusky-legged guan
+Ave grande y oscura de las quebradas del norte.,Ave grande y oscura de las quebradas del norte.,Large dark bird of the northern ravines.
+Montes de quebrada y serranías.,Montes de quebrada y serranías.,Ravine woods and hill country.
+Se avistó: Pava de monte. Fotografiala con F para completar su ficha.,Se avistó: Pava de monte. Fotografiala con F para completar su ficha.,Spotted: Dusky-legged guan. Photograph it with F to complete its entry.
+Gato de pajonal,Gato de pajonal,Pampas cat
+"Felino pequeño y escaso, de pelaje rayado.","Felino pequeño y escaso, de pelaje rayado.","Small, rare striped wild cat."
+Pastizales y pajonales del este y norte.,Pastizales y pajonales del este y norte.,Grasslands and tall-grass marshes of the east and north.
+Se avistó: Gato de pajonal. Fotografiala con F para completar su ficha.,Se avistó: Gato de pajonal. Fotografiala con F para completar su ficha.,Spotted: Pampas cat. Photograph it with F to complete its entry.
+Ñandú,Ñandú,Greater rhea
+"La mayor ave de América: corre, no vuela, y el macho cuida los huevos.","La mayor ave de América: corre, no vuela, y el macho cuida los huevos.","The largest bird in the Americas: it runs, cannot fly, and the male guards the eggs."
+Pastizales abiertos.,Pastizales abiertos.,Open grasslands.
+Se avistó: Ñandú. Fotografiala con F para completar su ficha.,Se avistó: Ñandú. Fotografiala con F para completar su ficha.,Spotted: Greater rhea. Photograph it with F to complete its entry.
+Hornero,Hornero,Rufous hornero
+Ave nativa que construye nidos de barro y ayuda a mantener el equilibrio del ecosistema.,Ave nativa que construye nidos de barro y ayuda a mantener el equilibrio del ecosistema.,Native bird that builds mud nests and helps keep the ecosystem in balance.
+"Bosques abiertos, parques y áreas rurales de Sudamérica.","Bosques abiertos, parques y áreas rurales de Sudamérica.","Open woodland, parks and rural areas of South America."
++5% ingresos por reciclaje,+5% ingresos por reciclaje,+5% recycling income
+¡Regresó el hornero al bosque!,¡Regresó el hornero al bosque!,The hornero is back in the forest!
+Benteveo,Benteveo,Great kiskadee
+Ave ruidosa de pecho amarillo que canta su propio nombre.,Ave ruidosa de pecho amarillo que canta su propio nombre.,Noisy yellow-breasted bird that calls its own name.
+"Montes, parques, orillas de arroyos y ciudades.","Montes, parques, orillas de arroyos y ciudades.","Woods, parks, stream banks and cities."
+Se avistó: Benteveo. Fotografiala con F para completar su ficha.,Se avistó: Benteveo. Fotografiala con F para completar su ficha.,Spotted: Great kiskadee. Photograph it with F to complete its entry.
+Lechuza de campanario,Lechuza de campanario,Barn owl
+Rapaz nocturna silenciosa; controla roedores y es aliada del campo.,Rapaz nocturna silenciosa; controla roedores y es aliada del campo.,Silent night raptor; it controls rodents and is a friend of farmers.
+"Montes, galpones y aleros cerca de pastizales.","Montes, galpones y aleros cerca de pastizales.","Woods, barns and eaves near grasslands."
+"De noche, una lechuza de campanario vigila el claro.","De noche, una lechuza de campanario vigila el claro.","At night, a barn owl watches over the clearing."
+Zorzal colorado,Zorzal colorado,Rufous-bellied thrush
+"Ave cantora de vientre anaranjado, símbolo del monte nativo.","Ave cantora de vientre anaranjado, símbolo del monte nativo.","Orange-bellied songbird, a symbol of the native woods."
+Montes ribereños y jardines arbolados.,Montes ribereños y jardines arbolados.,Riverside woods and wooded gardens.
+Se avistó: Zorzal colorado. Fotografiala con F para completar su ficha.,Se avistó: Zorzal colorado. Fotografiala con F para completar su ficha.,Spotted: Rufous-bellied thrush. Photograph it with F to complete its entry.
+Comadreja overa,Comadreja overa,White-eared opossum
+Marsupial nocturno que lleva a sus crías en el marsupio.,Marsupial nocturno que lleva a sus crías en el marsupio.,Nocturnal marsupial that carries its young in a pouch.
+"Montes, quebradas y zonas rurales.","Montes, quebradas y zonas rurales.","Woods, ravines and rural areas."
+Se avistó: Comadreja overa. Fotografiala con F para completar su ficha.,Se avistó: Comadreja overa. Fotografiala con F para completar su ficha.,Spotted: White-eared opossum. Photograph it with F to complete its entry.
+Gato montés,Gato montés,Geoffroy's cat
+"Felino silvestre manchado, del tamaño de un gato doméstico.","Felino silvestre manchado, del tamaño de un gato doméstico.",Spotted wild cat the size of a house cat.
+"Montes nativos, pajonales y bordes de humedales.","Montes nativos, pajonales y bordes de humedales.","Native woods, tall grass and wetland edges."
+Se avistó: Gato montés. Fotografiala con F para completar su ficha.,Se avistó: Gato montés. Fotografiala con F para completar su ficha.,Spotted: Geoffroy's cat. Photograph it with F to complete its entry.
+Zorrillo,Zorrillo,Molina's hog-nosed skunk
+Mamífero nocturno que excava en busca de larvas e insectos.,Mamífero nocturno que excava en busca de larvas e insectos.,Nocturnal mammal that digs for grubs and insects.
+"Pastizales, bordes de monte y campos abiertos.","Pastizales, bordes de monte y campos abiertos.","Grasslands, woodland edges and open fields."
+¡Apareció un zorrillo buscando insectos en la noche!,¡Apareció un zorrillo buscando insectos en la noche!,"A skunk appeared, hunting insects in the night!"
+Zorro gris,Zorro gris,Pampas fox
+Mamífero omnívoro que dispersa semillas y contribuye al control de pequeños animales.,Mamífero omnívoro que dispersa semillas y contribuye al control de pequeños animales.,Omnivorous mammal that spreads seeds and helps keep small animals in check.
+"Pastizales, matorrales y ambientes abiertos.","Pastizales, matorrales y ambientes abiertos.","Grasslands, scrub and open habitats."
++5% velocidad de los ayudantes,+5% velocidad de los ayudantes,+5% helper speed
+¡Se observó un zorro gris en el bioma!,¡Se observó un zorro gris en el bioma!,A pampas fox was seen in the biome!
+Moloso común,Moloso común,Velvety free-tailed bat
+Murciélago insectívoro: una colonia come toneladas de insectos por temporada.,Murciélago insectívoro: una colonia come toneladas de insectos por temporada.,Insect-eating bat: one colony eats tonnes of insects per season.
+"Aleros, puentes y cuevas; caza sobre montes y cultivos.","Aleros, puentes y cuevas; caza sobre montes y cultivos.","Eaves, bridges and caves; hunts over woods and crops."
+Murciélagos sobrevuelan el bosque recuperado.,Murciélagos sobrevuelan el bosque recuperado.,Bats fly over the restored forest.
+Venado de campo,Venado de campo,Pampas deer
+Herbívoro nativo de pastizales y ambientes abiertos; su presencia indica un hábitat más saludable.,Herbívoro nativo de pastizales y ambientes abiertos; su presencia indica un hábitat más saludable.,Native grazer of grasslands and open habitats; its presence signals a healthier habitat.
+Pastizales naturales y sabanas abiertas.,Pastizales naturales y sabanas abiertas.,Natural grasslands and open savannas.
+¡El venado de campo volvió al ecosistema! Bioma restaurado.,¡El venado de campo volvió al ecosistema! Bioma restaurado.,The pampas deer is back in the ecosystem! Biome restored.
+Carpincho,Carpincho,Capybara
+El roedor más grande del mundo; vive en grupos junto al agua.,El roedor más grande del mundo; vive en grupos junto al agua.,The world's largest rodent; it lives in groups by the water.
+"Bañados, lagunas y arroyos con pastizales.","Bañados, lagunas y arroyos con pastizales.","Marshes, lagoons and streams with grassland."
+Se avistó: Carpincho. Fotografiala con F para completar su ficha.,Se avistó: Carpincho. Fotografiala con F para completar su ficha.,Spotted: Capybara. Photograph it with F to complete its entry.
+Garza blanca,Garza blanca,Great egret
+Garza grande y elegante que pesca inmóvil en aguas bajas.,Garza grande y elegante que pesca inmóvil en aguas bajas.,"Large, elegant heron that fishes standing still in shallow water."
+"Bañados, lagunas y costas.","Bañados, lagunas y costas.","Marshes, lagoons and coasts."
+Se avistó: Garza blanca. Fotografiala con F para completar su ficha.,Se avistó: Garza blanca. Fotografiala con F para completar su ficha.,Spotted: Great egret. Photograph it with F to complete its entry.
+Chajá,Chajá,Southern screamer
+Ave grande de grito potente que avisa de cualquier intruso.,Ave grande de grito potente que avisa de cualquier intruso.,Large bird with a powerful call that warns of any intruder.
+Bañados y pastizales inundables.,Bañados y pastizales inundables.,Marshes and flooded grasslands.
++4% ingresos por reciclaje,+4% ingresos por reciclaje,+4% recycling income
+Se avistó: Chajá. Fotografiala con F para completar su ficha.,Se avistó: Chajá. Fotografiala con F para completar su ficha.,Spotted: Southern screamer. Photograph it with F to complete its entry.
+Coipo,Coipo,Coypu
+Roedor semiacuático de grandes dientes anaranjados.,Roedor semiacuático de grandes dientes anaranjados.,Semi-aquatic rodent with big orange teeth.
+"Bañados, arroyos y canales con vegetación.","Bañados, arroyos y canales con vegetación.","Marshes, streams and vegetated channels."
+Se avistó: Coipo. Fotografiala con F para completar su ficha.,Se avistó: Coipo. Fotografiala con F para completar su ficha.,Spotted: Coypu. Photograph it with F to complete its entry.
+Cisne de cuello negro,Cisne de cuello negro,Black-necked swan
+"Cisne de cuerpo blanco y cuello negro, emblema de los bañados.","Cisne de cuerpo blanco y cuello negro, emblema de los bañados.","White-bodied swan with a black neck, emblem of the marshes."
+Lagunas costeras y bañados del Este.,Lagunas costeras y bañados del Este.,Coastal lagoons and eastern marshes.
+Se avistó: Cisne de cuello negro. Fotografiala con F para completar su ficha.,Se avistó: Cisne de cuello negro. Fotografiala con F para completar su ficha.,Spotted: Black-necked swan. Photograph it with F to complete its entry.
+Espátula rosada,Espátula rosada,Roseate spoonbill
+Ave rosada que filtra el barro con su pico en forma de cuchara.,Ave rosada que filtra el barro con su pico en forma de cuchara.,Pink bird that sifts the mud with its spoon-shaped bill.
+Bañados y lagunas poco profundas.,Bañados y lagunas poco profundas.,Marshes and shallow lagoons.
+Se avistó: Espátula rosada. Fotografiala con F para completar su ficha.,Se avistó: Espátula rosada. Fotografiala con F para completar su ficha.,Spotted: Roseate spoonbill. Photograph it with F to complete its entry.
+Rana criolla,Rana criolla,Creole frog
+Rana grande que canta de noche en charcos y bañados.,Rana grande que canta de noche en charcos y bañados.,Large frog that sings at night in ponds and marshes.
+"Bañados, charcas y pastizales húmedos.","Bañados, charcas y pastizales húmedos.","Marshes, ponds and wet grasslands."
+Se avistó: Rana criolla. Fotografiala con F para completar su ficha.,Se avistó: Rana criolla. Fotografiala con F para completar su ficha.,Spotted: Creole frog. Photograph it with F to complete its entry.
+Tortuga morrocoyo,Tortuga morrocoyo,D'Orbigny's slider
+Tortuga de agua dulce con manchas anaranjadas en la cabeza.,Tortuga de agua dulce con manchas anaranjadas en la cabeza.,Freshwater turtle with orange markings on its head.
+"Arroyos, lagunas y bañados.","Arroyos, lagunas y bañados.","Streams, lagoons and marshes."
+Se avistó: Tortuga morrocoyo. Fotografiala con F para completar su ficha.,Se avistó: Tortuga morrocoyo. Fotografiala con F para completar su ficha.,Spotted: D'Orbigny's slider. Photograph it with F to complete its entry.
+Lobito de río,Lobito de río,Neotropical otter
+"Nutria de río, ágil y escurridiza, muy sensible a la contaminación.","Nutria de río, ágil y escurridiza, muy sensible a la contaminación.","Agile, elusive river otter, very sensitive to pollution."
+Ríos y arroyos con monte ribereño.,Ríos y arroyos con monte ribereño.,Rivers and streams with riverside woods.
+Se avistó: Lobito de río. Fotografiala con F para completar su ficha.,Se avistó: Lobito de río. Fotografiala con F para completar su ficha.,Spotted: Neotropical otter. Photograph it with F to complete its entry.
+Yacaré overo,Yacaré overo,Broad-snouted caiman
+Caimán de hocico ancho que toma sol en las orillas.,Caimán de hocico ancho que toma sol en las orillas.,Broad-snouted caiman that basks on the banks.
+Bañados y lagunas con vegetación densa.,Bañados y lagunas con vegetación densa.,Marshes and lagoons with dense vegetation.
+Se avistó: Yacaré overo. Fotografiala con F para completar su ficha.,Se avistó: Yacaré overo. Fotografiala con F para completar su ficha.,Spotted: Broad-snouted caiman. Photograph it with F to complete its entry.
+Recolección,Recolección,Collection
+Comunidad,Comunidad,Community
+Ecosistema,Ecosistema,Ecosystem
+Manos ágiles,Manos ágiles,Nimble hands
++10% de ingresos por reciclaje por rango.,+10% de ingresos por reciclaje por rango.,+10% recycling income per rank.
+Zancadas,Zancadas,Long strides
++0.8 m/s al caminar y +1 m/s al correr por rango.,+0.8 m/s al caminar y +1 m/s al correr por rango.,+0.8 m/s walking and +1 m/s running per rank.
+Mochila de lona,Mochila de lona,Canvas backpack
++3 de capacidad de bolsa por rango.,+3 de capacidad de bolsa por rango.,+3 bag capacity per rank.
+Brazo largo,Brazo largo,Long reach
++2 m de alcance de recolección.,+2 m de alcance de recolección.,+2 m collection reach.
+Ojo entrenado,Ojo entrenado,Trained eye
+Residuos raros un 50% más frecuentes.,Residuos raros un 50% más frecuentes.,Rare waste 50% more frequent.
+Racha,Racha,Streak
+El tope del combo sube ×0.5 por rango.,El tope del combo sube ×0.5 por rango.,The combo cap rises by ×0.5 per rank.
+Golpe de suerte,Golpe de suerte,Stroke of luck
++4% de probabilidad de crítico por rango.,+4% de probabilidad de crítico por rango.,+4% critical chance per rank.
+Convocatoria,Convocatoria,Call to action
+Empezás cada ciclo con 2 voluntarios más por rango.,Empezás cada ciclo con 2 voluntarios más por rango.,Start each cycle with 2 more volunteers per rank.
+Capital semilla,Capital semilla,Seed capital
+Empezás cada ciclo con $250 más por rango.,Empezás cada ciclo con $250 más por rango.,Start each cycle with $250 more per rank.
+Botas de trabajo,Botas de trabajo,Work boots
+Ayudantes un 20% más rápidos por rango.,Ayudantes un 20% más rápidos por rango.,Helpers 20% faster per rank.
+Abono rico,Abono rico,Rich compost
+El compost vale un 50% más por rango.,El compost vale un 50% más por rango.,Compost is worth 50% more per rank.
+Bolsas grandes,Bolsas grandes,Big bags
+Cada ayudante carga 1 residuo más por rango.,Cada ayudante carga 1 residuo más por rango.,Each helper carries 1 more piece of waste per rank.
+Turnos nocturnos,Turnos nocturnos,Night shifts
++10% de eficiencia offline por rango.,+10% de eficiencia offline por rango.,+10% offline efficiency per rank.
+Bitácora compartida,Bitácora compartida,Shared logbook
++4 h de tope offline por rango.,+4 h de tope offline por rango.,+4 h offline cap per rank.
+Ecoturismo,Ecoturismo,Ecotourism
++25% de ingreso por restauración por rango.,+25% de ingreso por restauración por rango.,+25% restoration income per rank.
+Semillero,Semillero,Seedbed
++20% de Semillas al renacer por rango.,+20% de Semillas al renacer por rango.,+20% Seeds on rebirth per rank.
+Vivero,Vivero,Nursery
+Plantar árboles cuesta un 20% menos por rango.,Plantar árboles cuesta un 20% menos por rango.,Planting trees costs 20% less per rank.
+Patrulla nocturna,Patrulla nocturna,Night patrol
+Residuos nocturnos un 50% más frecuentes.,Residuos nocturnos un 50% más frecuentes.,Night waste 50% more frequent.
+Corredor biológico,Corredor biológico,Wildlife corridor
+Empezás cada ciclo con todas las zonas abiertas.,Empezás cada ciclo con todas las zonas abiertas.,Start each cycle with every zone open.
+Red de guardaparques,Red de guardaparques,Ranger network
+Los bonos de las especies fotografiadas valen un 50% más.,Los bonos de las especies fotografiadas valen un 50% más.,Bonuses from photographed species are worth 50% more.
+Mové el mouse para mirar y caminá con WASD (Shift para correr).,Mové el mouse para mirar y caminá con WASD (Shift para correr).,Move the mouse to look around and walk with WASD (Shift to run).
+Apuntá con la mira a un residuo y hacé clic para meterlo en la bolsa.,Apuntá con la mira a un residuo y hacé clic para meterlo en la bolsa.,Aim the crosshair at a piece of waste and click to put it in the bag.
+Volvé a la estación del centro y apretá E para reciclar y cobrar.,Volvé a la estación del centro y apretá E para reciclar y cobrar.,Go back to the station in the centre and press E to recycle and get paid.
+Apretá Tab (o clic derecho) para usar el mouse y comprá una mejora en la tienda.,Apretá Tab (o clic derecho) para usar el mouse y comprá una mejora en la tienda.,Press Tab (or right click) to use the mouse and buy an upgrade in the shop.
+¡Listo! Seguí las misiones de arriba a la izquierda. Con F sacás fotos a la fauna.,¡Listo! Seguí las misiones de arriba a la izquierda. Con F sacás fotos a la fauna.,All set! Follow the missions at the top left. Press F to photograph wildlife.
+Velocidad,Velocidad,Speed
+Caminás y corrés más rápido.,Caminás y corrés más rápido.,You walk and run faster.
+ m/s, m/s, m/s
+Capacidad de bolsa,Capacidad de bolsa,Bag capacity
+La bolsa carga 2 residuos más por nivel.,La bolsa carga 2 residuos más por nivel.,The bag holds 2 more pieces of waste per level.
+ residuos, residuos, pieces
+Valor de reciclaje,Valor de reciclaje,Recycling value
+Cada depósito vale un 8% más por nivel (multiplicativo).,Cada depósito vale un 8% más por nivel (multiplicativo).,Each deposit is worth 8% more per level (multiplicative).
+Alcance de recolección,Alcance de recolección,Collection reach
+Recogés residuos desde más lejos.,Recogés residuos desde más lejos.,You pick up waste from further away.
+ m, m, m
+Duración del turno,Duración del turno,Shift length
+Añade 30 segundos al día por nivel.,Añade 30 segundos al día por nivel.,Adds 30 seconds to the day per level.
+ s, s, s
+Bitácora de campo,Bitácora de campo,Field logbook
+La automatización trabaja 1 hora más mientras no estás.,La automatización trabaja 1 hora más mientras no estás.,Automation works 1 more hour while you are away.
+ h, h, h
+Botella plástica,Botella plástica,Plastic bottle
+Lata de aluminio,Lata de aluminio,Aluminium can
+Papel y cartón,Papel y cartón,Paper and cardboard
+Envase de vidrio,Envase de vidrio,Glass jar
+Pila usada,Pila usada,Used battery
+Bidón de aceite,Bidón de aceite,Oil drum
+Bolsa de nailon,Bolsa de nailon,Plastic bag
+Red de pesca,Red de pesca,Fishing net
+Cabo de nailon,Cabo de nailon,Nylon rope
+Colillas de cigarro,Colillas de cigarro,Cigarette butts
+Alambre oxidado,Alambre oxidado,Rusty wire
+Neumático,Neumático,Tyre

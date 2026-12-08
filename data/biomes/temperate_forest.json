@@ -2,10 +2,217 @@
   "id": "temperate_forest",
   "display_name": "Bosque templado",
   "description": "Un bosque afectado por residuos humanos que recupera su biodiversidad a medida que se limpia.",
-  "trash_target": 24,
-  "restoration_milestones": [
-    {"percent": 25, "species_group": "birds", "display_name": "Aves del bosque"},
-    {"percent": 60, "species_group": "small_mammals", "display_name": "Pequeños mamíferos"},
-    {"percent": 100, "species_group": "full_ecosystem", "display_name": "Bosque restaurado"}
-  ]
+  "order": 1,
+  "species_file": "res://data/species/temperate_forest.json",
+  "music": "res://assets/audio/music/temperate_forest.ogg",
+  "initial_trash": 48,
+  "trash_target": 860,
+  "trash_seed": 90317,
+  "trash_spawn_half_extent": 49.0,
+  "trash_min_distance_from_center": 7.0,
+  "value_multiplier": 1.0,
+  "seed_multiplier": 1.0,
+  "waste_types": [
+    "plastic_bottle",
+    "aluminum_can",
+    "paper",
+    "glass",
+    "battery",
+    "oil_drum"
+  ],
+  "mechanic": {
+    "type": "none",
+    "description": "Bosque base: residuos que reaparecen y fauna diurna y nocturna."
+  },
+  "visuals": {
+    "ground_color": [
+      0.2,
+      0.32,
+      0.19
+    ],
+    "sky_top": [
+      0.16,
+      0.3,
+      0.43
+    ],
+    "sky_horizon": [
+      0.65,
+      0.73,
+      0.68
+    ],
+    "ambient": [
+      0.55,
+      0.62,
+      0.52
+    ],
+    "grass_colors": [
+      [
+        0.24,
+        0.39,
+        0.18
+      ],
+      [
+        0.34,
+        0.43,
+        0.2
+      ],
+      [
+        0.43,
+        0.42,
+        0.22
+      ]
+    ],
+    "vegetation": "broadleaf",
+    "rock_color": [
+      0.34,
+      0.36,
+      0.32
+    ],
+    "degraded_ground_color": [
+      0.33,
+      0.29,
+      0.2
+    ],
+    "degraded_grass_tint": [
+      0.75,
+      0.68,
+      0.5
+    ],
+    "fog_color": [
+      0.55,
+      0.55,
+      0.5
+    ],
+    "fog_density": 0.018,
+    "flower_count": 420,
+    "flower_colors": [
+      [
+        0.95,
+        0.85,
+        0.25
+      ],
+      [
+        0.85,
+        0.35,
+        0.55
+      ],
+      [
+        0.95,
+        0.95,
+        0.95
+      ]
+    ]
+  },
+  "water_areas": [
+    {
+      "id": "stream",
+      "center": [
+        0,
+        -50
+      ],
+      "size": [
+        34,
+        5
+      ],
+      "color": [
+        0.25,
+        0.45,
+        0.55,
+        0.85
+      ]
+    }
+  ],
+  "world": {
+    "size": 120,
+    "seed": 74129,
+    "tree_count": 64,
+    "tree_min_radius": 19.0,
+    "tree_max_radius": 54.0,
+    "grass_tufts": 360,
+    "rocks": 95,
+    "detail_half_extent": 57.0
+  },
+  "zones": [
+    {
+      "id": "claro",
+      "name": "Claro del bosque",
+      "unlock_percent": 0,
+      "position": [
+        0,
+        0,
+        -29
+      ],
+      "color": [
+        0.45,
+        0.75,
+        0.48
+      ],
+      "spawn_center": [
+        0,
+        0,
+        0
+      ],
+      "spawn_radius": 48,
+      "spawn_weight": 3,
+      "reward_multiplier": 1.0,
+      "barrier": "none"
+    },
+    {
+      "id": "arroyo",
+      "name": "Arroyo",
+      "unlock_percent": 35,
+      "position": [
+        0,
+        0,
+        -48
+      ],
+      "color": [
+        0.35,
+        0.68,
+        0.82
+      ],
+      "spawn_center": [
+        0,
+        0,
+        -46
+      ],
+      "spawn_radius": 9,
+      "spawn_weight": 1,
+      "reward_multiplier": 1.5,
+      "barrier": "logs"
+    },
+    {
+      "id": "borde",
+      "name": "Borde salvaje",
+      "unlock_percent": 70,
+      "position": [
+        43,
+        0,
+        0
+      ],
+      "color": [
+        0.78,
+        0.68,
+        0.36
+      ],
+      "spawn_center": [
+        44,
+        0,
+        0
+      ],
+      "spawn_radius": 9,
+      "spawn_weight": 1,
+      "reward_multiplier": 2.0,
+      "barrier": "wire"
+    }
+  ],
+  "respawn": {
+    "interval_at_0": 2.0,
+    "interval_at_100": 6.0,
+    "max_active": 60,
+    "rare_chance": 0.04,
+    "rare_reward_multiplier": 5.0,
+    "night_waste_chance": 0.35,
+    "map_half_extent": 57.0
+  }
 }

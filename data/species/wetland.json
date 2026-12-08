@@ -1,0 +1,318 @@
+{
+  "species": [
+    {
+      "id": "carpincho",
+      "name": "Carpincho",
+      "scientific_name": "Hydrochoerus hydrochaeris",
+      "description": "El roedor más grande del mundo; vive en grupos junto al agua.",
+      "habitat": "Bañados, lagunas y arroyos con pastizales.",
+      "ecological_role": "Herbívoro que modela la vegetación de las orillas.",
+      "unlock_percent": 10,
+      "nocturnal": false,
+      "model": "quadruped",
+      "scale": 1.4,
+      "colors": [
+        [
+          0.55,
+          0.4,
+          0.26
+        ],
+        [
+          0.4,
+          0.28,
+          0.18
+        ]
+      ],
+      "bonus": {
+        "stat": "passive_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% ingreso por restauración"
+      },
+      "unlock_message": "Se avistó: Carpincho. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "garza_blanca",
+      "name": "Garza blanca",
+      "scientific_name": "Ardea alba",
+      "description": "Garza grande y elegante que pesca inmóvil en aguas bajas.",
+      "habitat": "Bañados, lagunas y costas.",
+      "ecological_role": "Depredador de peces, anfibios e insectos acuáticos.",
+      "unlock_percent": 5,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.96,
+          0.96,
+          0.94
+        ],
+        [
+          0.95,
+          0.75,
+          0.15
+        ]
+      ],
+      "bonus": {
+        "stat": "interaction_range",
+        "op": "add",
+        "value": 0.3,
+        "text": "+0.3 m de alcance"
+      },
+      "unlock_message": "Se avistó: Garza blanca. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "chaja",
+      "name": "Chajá",
+      "scientific_name": "Chauna torquata",
+      "description": "Ave grande de grito potente que avisa de cualquier intruso.",
+      "habitat": "Bañados y pastizales inundables.",
+      "ecological_role": "Herbívoro de plantas acuáticas; 'centinela' del humedal.",
+      "unlock_percent": 18,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 1.3,
+      "colors": [
+        [
+          0.45,
+          0.47,
+          0.5
+        ],
+        [
+          0.85,
+          0.2,
+          0.15
+        ]
+      ],
+      "bonus": {
+        "stat": "value_multiplier",
+        "op": "percent",
+        "value": 0.04,
+        "text": "+4% ingresos por reciclaje"
+      },
+      "unlock_message": "Se avistó: Chajá. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "coipo",
+      "name": "Coipo",
+      "scientific_name": "Myocastor coypus",
+      "description": "Roedor semiacuático de grandes dientes anaranjados.",
+      "habitat": "Bañados, arroyos y canales con vegetación.",
+      "ecological_role": "Come plantas acuáticas y mantiene canales abiertos.",
+      "unlock_percent": 25,
+      "nocturnal": false,
+      "model": "quadruped",
+      "scale": 0.8,
+      "colors": [
+        [
+          0.4,
+          0.3,
+          0.2
+        ],
+        [
+          0.85,
+          0.45,
+          0.1
+        ]
+      ],
+      "bonus": {
+        "stat": "compost_value_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% valor del compost"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Coipo. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "cisne_cuello_negro",
+      "name": "Cisne de cuello negro",
+      "scientific_name": "Cygnus melancoryphus",
+      "description": "Cisne de cuerpo blanco y cuello negro, emblema de los bañados.",
+      "habitat": "Lagunas costeras y bañados del Este.",
+      "ecological_role": "Herbívoro acuático; indicador de humedales sanos.",
+      "unlock_percent": 35,
+      "nocturnal": false,
+      "model": "swan",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.97,
+          0.97,
+          0.96
+        ],
+        [
+          0.05,
+          0.05,
+          0.06
+        ]
+      ],
+      "bonus": {
+        "stat": "seed_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% semillas al renacer"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Cisne de cuello negro. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "espatula",
+      "name": "Espátula rosada",
+      "scientific_name": "Platalea ajaja",
+      "description": "Ave rosada que filtra el barro con su pico en forma de cuchara.",
+      "habitat": "Bañados y lagunas poco profundas.",
+      "ecological_role": "Come pequeños crustáceos y peces del fondo.",
+      "unlock_percent": 45,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.95,
+          0.6,
+          0.7
+        ],
+        [
+          0.8,
+          0.35,
+          0.45
+        ]
+      ],
+      "bonus": {
+        "stat": "rare_chance_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos raros"
+      },
+      "unlock_message": "Se avistó: Espátula rosada. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "rana_criolla",
+      "name": "Rana criolla",
+      "scientific_name": "Leptodactylus latrans",
+      "description": "Rana grande que canta de noche en charcos y bañados.",
+      "habitat": "Bañados, charcas y pastizales húmedos.",
+      "ecological_role": "Controla insectos; alimento de aves y serpientes.",
+      "unlock_percent": 55,
+      "nocturnal": true,
+      "model": "frog",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.45,
+          0.5,
+          0.3
+        ],
+        [
+          0.3,
+          0.25,
+          0.18
+        ]
+      ],
+      "bonus": {
+        "stat": "night_waste_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos nocturnos"
+      },
+      "unlock_message": "Se avistó: Rana criolla. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "morrocoyo",
+      "name": "Tortuga morrocoyo",
+      "scientific_name": "Trachemys dorbigni",
+      "description": "Tortuga de agua dulce con manchas anaranjadas en la cabeza.",
+      "habitat": "Arroyos, lagunas y bañados.",
+      "ecological_role": "Omnívora; limpia restos orgánicos del agua.",
+      "unlock_percent": 65,
+      "nocturnal": false,
+      "model": "turtle",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.28,
+          0.35,
+          0.22
+        ],
+        [
+          0.9,
+          0.55,
+          0.15
+        ]
+      ],
+      "bonus": {
+        "stat": "offline_efficiency",
+        "op": "add",
+        "value": 0.02,
+        "text": "+2% eficiencia offline"
+      },
+      "unlock_message": "Se avistó: Tortuga morrocoyo. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "lobito_rio",
+      "name": "Lobito de río",
+      "scientific_name": "Lontra longicaudis",
+      "description": "Nutria de río, ágil y escurridiza, muy sensible a la contaminación.",
+      "habitat": "Ríos y arroyos con monte ribereño.",
+      "ecological_role": "Depredador de peces y cangrejos; indicador de agua limpia.",
+      "unlock_percent": 80,
+      "nocturnal": true,
+      "model": "quadruped",
+      "scale": 0.9,
+      "colors": [
+        [
+          0.35,
+          0.25,
+          0.16
+        ],
+        [
+          0.75,
+          0.68,
+          0.55
+        ]
+      ],
+      "bonus": {
+        "stat": "helper_speed_multiplier",
+        "op": "percent",
+        "value": 0.08,
+        "text": "+8% velocidad de los ayudantes"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Lobito de río. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "yacare",
+      "name": "Yacaré overo",
+      "scientific_name": "Caiman latirostris",
+      "description": "Caimán de hocico ancho que toma sol en las orillas.",
+      "habitat": "Bañados y lagunas con vegetación densa.",
+      "ecological_role": "Depredador tope del humedal; regula poblaciones.",
+      "unlock_percent": 100,
+      "nocturnal": false,
+      "model": "reptile",
+      "scale": 1.6,
+      "colors": [
+        [
+          0.32,
+          0.36,
+          0.24
+        ],
+        [
+          0.62,
+          0.6,
+          0.42
+        ]
+      ],
+      "bonus": {
+        "stat": "value_multiplier",
+        "op": "percent",
+        "value": 0.06,
+        "text": "+6% ingresos por reciclaje"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Yacaré overo. Fotografiala con F para completar su ficha."
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "species": [
+    {
+      "id": "gaviota_cocinera",
+      "name": "Gaviota cocinera",
+      "scientific_name": "Larus dominicanus",
+      "description": "Gaviota grande de dorso negro, habitual en playas y puertos.",
+      "habitat": "Costas, playas y desembocaduras.",
+      "ecological_role": "Carroñera y oportunista; limpia restos en la costa.",
+      "unlock_percent": 5,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.4,
+      "colors": [
+        [
+          0.95,
+          0.95,
+          0.95
+        ],
+        [
+          0.1,
+          0.1,
+          0.12
+        ]
+      ],
+      "bonus": {
+        "stat": "walk_speed",
+        "op": "add",
+        "value": 0.2,
+        "text": "+0.2 m/s al caminar"
+      },
+      "unlock_message": "Se avistó: Gaviota cocinera. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "ostrero",
+      "name": "Ostrero común",
+      "scientific_name": "Haematopus palliatus",
+      "description": "Ave costera de pico rojo largo que abre moluscos.",
+      "habitat": "Playas arenosas y puntas rocosas.",
+      "ecological_role": "Controla poblaciones de almejas y mejillones.",
+      "unlock_percent": 12,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 0.7,
+      "colors": [
+        [
+          0.1,
+          0.1,
+          0.12
+        ],
+        [
+          0.92,
+          0.3,
+          0.12
+        ]
+      ],
+      "bonus": {
+        "stat": "interaction_range",
+        "op": "add",
+        "value": 0.3,
+        "text": "+0.3 m de alcance"
+      },
+      "unlock_message": "Se avistó: Ostrero común. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "lagartija_arena",
+      "name": "Lagartija de la arena",
+      "scientific_name": "Liolaemus wiegmannii",
+      "description": "Pequeña lagartija que se entierra en la arena de las dunas.",
+      "habitat": "Dunas costeras con vegetación.",
+      "ecological_role": "Come insectos; depende de dunas bien conservadas.",
+      "unlock_percent": 20,
+      "nocturnal": false,
+      "model": "reptile",
+      "scale": 0.35,
+      "colors": [
+        [
+          0.85,
+          0.78,
+          0.6
+        ],
+        [
+          0.55,
+          0.45,
+          0.3
+        ]
+      ],
+      "bonus": {
+        "stat": "critical_chance",
+        "op": "add",
+        "value": 0.01,
+        "text": "+1% probabilidad de crítico"
+      },
+      "unlock_message": "Se avistó: Lagartija de la arena. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "cangrejo_siri",
+      "name": "Cangrejo sirí",
+      "scientific_name": "Callinectes sapidus",
+      "description": "Cangrejo nadador de patas azules, activo en la noche.",
+      "habitat": "Estuarios, lagunas costeras y playas.",
+      "ecological_role": "Carroñero y depredador del fondo.",
+      "unlock_percent": 28,
+      "nocturnal": true,
+      "model": "crab",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.25,
+          0.45,
+          0.7
+        ],
+        [
+          0.85,
+          0.4,
+          0.2
+        ]
+      ],
+      "bonus": {
+        "stat": "night_waste_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos nocturnos"
+      },
+      "unlock_message": "Se avistó: Cangrejo sirí. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "lobo_un_pelo",
+      "name": "Lobo marino de un pelo",
+      "scientific_name": "Otaria flavescens",
+      "description": "Lobo marino de gran melena que descansa en islas y puntas.",
+      "habitat": "Costas rocosas e islas del Atlántico.",
+      "ecological_role": "Depredador de peces y calamares.",
+      "unlock_percent": 38,
+      "nocturnal": false,
+      "model": "seal",
+      "scale": 1.4,
+      "colors": [
+        [
+          0.55,
+          0.38,
+          0.22
+        ],
+        [
+          0.4,
+          0.28,
+          0.16
+        ]
+      ],
+      "bonus": {
+        "stat": "passive_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% ingreso por restauración"
+      },
+      "unlock_message": "Se avistó: Lobo marino de un pelo. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "pinguino",
+      "name": "Pingüino de Magallanes",
+      "scientific_name": "Spheniscus magellanicus",
+      "description": "Llega a nuestras costas en invierno arrastrado por las corrientes.",
+      "habitat": "Mar abierto; visitante invernal de playas.",
+      "ecological_role": "Come peces pequeños; sufre por plásticos y petróleo.",
+      "unlock_percent": 48,
+      "nocturnal": false,
+      "model": "penguin",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.08,
+          0.08,
+          0.1
+        ],
+        [
+          0.96,
+          0.96,
+          0.95
+        ]
+      ],
+      "bonus": {
+        "stat": "rare_chance_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos raros"
+      },
+      "unlock_message": "Se avistó: Pingüino de Magallanes. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "tortuga_verde",
+      "name": "Tortuga verde",
+      "scientific_name": "Chelonia mydas",
+      "description": "Tortuga marina que se alimenta de algas en aguas costeras.",
+      "habitat": "Aguas costeras con praderas de algas.",
+      "ecological_role": "Herbívora marina; ingiere plásticos confundidos con algas.",
+      "unlock_percent": 58,
+      "nocturnal": false,
+      "model": "turtle",
+      "scale": 1.5,
+      "colors": [
+        [
+          0.3,
+          0.42,
+          0.3
+        ],
+        [
+          0.6,
+          0.55,
+          0.4
+        ]
+      ],
+      "bonus": {
+        "stat": "compost_value_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% valor del compost"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Tortuga verde. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "lobo_fino",
+      "name": "Lobo fino sudamericano",
+      "scientific_name": "Arctocephalus australis",
+      "description": "Lobo marino de pelaje denso, más pequeño que el de un pelo.",
+      "habitat": "Islas rocosas frente a la costa.",
+      "ecological_role": "Depredador de peces pelágicos.",
+      "unlock_percent": 68,
+      "nocturnal": false,
+      "model": "seal",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.3,
+          0.26,
+          0.22
+        ],
+        [
+          0.55,
+          0.48,
+          0.4
+        ]
+      ],
+      "bonus": {
+        "stat": "offline_efficiency",
+        "op": "add",
+        "value": 0.02,
+        "text": "+2% eficiencia offline"
+      },
+      "unlock_message": "Se avistó: Lobo fino sudamericano. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "franciscana",
+      "name": "Franciscana",
+      "scientific_name": "Pontoporia blainvillei",
+      "description": "Pequeño delfín de pico largo, amenazado por las redes de pesca.",
+      "habitat": "Aguas costeras turbias del Río de la Plata y el Atlántico.",
+      "ecological_role": "Depredador de peces y camarones costeros.",
+      "unlock_percent": 82,
+      "nocturnal": false,
+      "model": "cetacean",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.62,
+          0.55,
+          0.48
+        ],
+        [
+          0.8,
+          0.75,
+          0.68
+        ]
+      ],
+      "bonus": {
+        "stat": "seed_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% semillas al renacer"
+      },
+      "spawn_area": "water",
+      "unlock_message": "Se avistó: Franciscana. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "ballena_franca",
+      "name": "Ballena franca austral",
+      "scientific_name": "Eubalaena australis",
+      "description": "Gigante que visita la costa uruguaya en invierno para criar.",
+      "habitat": "Aguas costeras del Atlántico sur.",
+      "ecological_role": "Filtra krill y zooplancton; fertiliza el océano.",
+      "unlock_percent": 100,
+      "nocturnal": false,
+      "model": "cetacean",
+      "scale": 5.0,
+      "colors": [
+        [
+          0.1,
+          0.1,
+          0.12
+        ],
+        [
+          0.85,
+          0.85,
+          0.8
+        ]
+      ],
+      "bonus": {
+        "stat": "value_multiplier",
+        "op": "percent",
+        "value": 0.06,
+        "text": "+6% ingresos por reciclaje"
+      },
+      "spawn_area": "deep_water",
+      "unlock_message": "Se avistó: Ballena franca austral. Fotografiala con F para completar su ficha."
+    }
+  ]
+}

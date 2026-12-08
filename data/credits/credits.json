@@ -1,0 +1,9 @@
+{
+  "sections": [
+    {"title": "TRush", "lines": ["Un juego de restauración ecológica con fauna nativa de Uruguay."]},
+    {"title": "Diseño y desarrollo", "lines": ["Tomardosama"]},
+    {"title": "Motor", "lines": ["Godot Engine 4.7 (licencia MIT) · godotengine.org", "Física Jolt (licencia MIT)", "GodotSteam (licencia MIT) · godotsteam.com, solo en la versión de Steam", "Steamworks SDK © Valve Corporation"]},
+    {"title": "Fauna y contenido educativo", "lines": ["Fichas basadas en especies nativas de Uruguay y la región.", "Las ilustraciones, la música y los sonidos finales están pendientes (ver docs/ASSETS_NEEDED.md)."]},
+    {"title": "Gracias", "lines": ["A quienes limpian playas, bañados y montes de verdad."]}
+  ]
+}

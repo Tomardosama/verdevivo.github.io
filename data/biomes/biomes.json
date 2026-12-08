@@ -1,0 +1,36 @@
+{
+  "biomes": [
+    {
+      "id": "temperate_forest",
+      "file": "res://data/biomes/temperate_forest.json",
+      "unlock": {}
+    },
+    {
+      "id": "wetland",
+      "file": "res://data/biomes/wetland.json",
+      "unlock": {
+        "type": "biome_restored",
+        "biome": "temperate_forest",
+        "value": 1
+      }
+    },
+    {
+      "id": "atlantic_coast",
+      "file": "res://data/biomes/atlantic_coast.json",
+      "unlock": {
+        "type": "biome_restored",
+        "biome": "wetland",
+        "value": 1
+      }
+    },
+    {
+      "id": "grassland",
+      "file": "res://data/biomes/grassland.json",
+      "unlock": {
+        "type": "biome_restored",
+        "biome": "atlantic_coast",
+        "value": 1
+      }
+    }
+  ]
+}
