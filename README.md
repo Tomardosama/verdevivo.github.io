@@ -6,10 +6,10 @@
 
 ## Cómo se juega
 
-1. Recogé residuos con clic. La bolsa tiene un límite.
+1. Recogé residuos con clic. El mapa arranca lleno de basura (300+ residuos) y sigue apareciendo. La bolsa tiene un límite: la ves abajo a la derecha, se va llenando y al 100% se ata y se pone naranja.
 2. Llevalos a la estación de reciclaje y apretá **E** para cobrar.
 3. Comprá mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
-4. Comprá la **aspiradora**: manteniendo el clic absorbe todo lo que tenés adelante. Mejorá su alcance y su fuerza de succión.
+4. Comprá la **aspiradora**: mientras mantenés el clic arrastra todo lo que tenés adelante y lo va tragando (hasta 8 residuos a la vez). Mejorá su alcance y su fuerza de succión. Si la bolsa se llena, te avisa.
 5. Contratá voluntarios y drones, y armá la compostadora: trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
 6. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
 7. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivás saltando. Vencela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.

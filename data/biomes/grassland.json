@@ -5,8 +5,8 @@
   "order": 4,
   "species_file": "res://data/species/grassland.json",
   "music": "res://assets/audio/music/grassland.ogg",
-  "initial_trash": 64,
-  "trash_target": 1550,
+  "initial_trash": 380,
+  "trash_target": 3900,
   "trash_seed": 88301,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -224,9 +224,9 @@
     }
   ],
   "respawn": {
-    "interval_at_0": 1.2,
-    "interval_at_100": 2.94,
-    "max_active": 105,
+    "interval_at_0": 0.75,
+    "interval_at_100": 0.95,
+    "max_active": 440,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,

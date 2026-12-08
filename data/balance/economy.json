@@ -5,7 +5,7 @@
     "jump_velocity": 5.0,
     "air_jumps": 0,
     "vacuum_unlocked": 0,
-    "vacuum_radius": 3.0,
+    "vacuum_radius": 4.5,
     "vacuum_power": 1.0,
     "bag_capacity": 5,
     "interaction_range": 5.0,
@@ -63,7 +63,7 @@
     "grow_seconds": 45,
     "restoration_per_tree": 1.0
   },
-  "waste_reward_scale": 0.6,
+  "waste_reward_scale": 0.5,
   "rebirth": {
     "required_restoration": 100,
     "min_seeds": 1,
@@ -85,11 +85,11 @@
     "max_multiplier_share": 0.6
   },
   "vacuum": {
-    "pulls_per_second": 1.5,
-    "pull_seconds": 0.35,
-    "cone_dot": 0.55,
+    "pulls_per_second": 3.5,
+    "pull_seconds": 0.25,
+    "cone_dot": 0.35,
     "hold_seconds": 0.18,
-    "max_pulls": 4,
+    "max_pulls": 8,
     "value_factor": 0.8,
     "sound_interval": 0.32,
     "boss_damage_per_second": 18.0,

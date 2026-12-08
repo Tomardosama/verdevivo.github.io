@@ -5,8 +5,8 @@
   "order": 3,
   "species_file": "res://data/species/atlantic_coast.json",
   "music": "res://assets/audio/music/atlantic_coast.ogg",
-  "initial_trash": 60,
-  "trash_target": 1700,
+  "initial_trash": 360,
+  "trash_target": 3500,
   "trash_seed": 77011,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -227,9 +227,9 @@
     }
   ],
   "respawn": {
-    "interval_at_0": 1.1,
-    "interval_at_100": 2.77,
-    "max_active": 99,
+    "interval_at_0": 0.85,
+    "interval_at_100": 1.1,
+    "max_active": 420,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,
