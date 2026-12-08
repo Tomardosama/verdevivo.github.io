@@ -102,4 +102,5 @@ func _to_menu() -> void:
 
 func _quit() -> void:
 	GameState.save_game()
+	Platform.flush()
 	get_tree().quit()

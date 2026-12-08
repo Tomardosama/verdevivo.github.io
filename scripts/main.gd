@@ -199,6 +199,7 @@ func _update_restoration_visuals() -> void:
 	var percent := ProgressionManager.restoration_percent()
 	hud.update_progress(percent, _biome_name())
 	world.set_restoration(percent / 100.0)
+	Platform.set_presence("playing", GameState.current_biome, int(percent))
 
 
 func _on_mechanic_event(message: String) -> void:

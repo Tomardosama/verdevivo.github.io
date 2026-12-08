@@ -27,7 +27,7 @@ JSON_KEYS = {
     "lines", "mechanic", "mechanic_text", "hint",
 }
 # Carpetas de data/ que no contienen texto visible.
-JSON_SKIP = {"art", "audio"}
+JSON_SKIP = {"art", "audio", "platform"}
 
 TR_LITERAL = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"')
 

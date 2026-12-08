@@ -56,6 +56,10 @@ func _run() -> void:
 	_test_audio_catalog()
 	await _test_world_batches_and_restoration()
 	await _test_menus()
+	_test_platform_achievements_and_presence()
+	_test_platform_cloud()
+	await _test_loading_screen()
+	_test_export_and_version()
 
 	_cleanup()
 	print("")
@@ -90,7 +94,7 @@ func _autoload(autoload_name: String) -> Node:
 
 
 func _cleanup() -> void:
-	for path in [TEST_SAVE, TEST_SAVE + ".tmp", TEST_SAVE + ".corrupt", TEST_LEGACY]:
+	for path in [TEST_SAVE, TEST_SAVE + ".tmp", TEST_SAVE + ".corrupt", TEST_SAVE + ".before_cloud", TEST_LEGACY]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_autoload("GameState").call("reset_to_defaults")
@@ -820,6 +824,8 @@ func _test_menus() -> void:
 	root.add_child(with_save)
 	await process_frame
 	_check(not (with_save.get("continue_button") as Button).disabled, "con partida guardada se puede continuar")
+	var version_label := with_save.get("version_label") as Label
+	_check(version_label != null and version_label.text.begins_with("v0."), "el menú muestra la versión del juego")
 	with_save.queue_free()
 	var pause := (load("res://scripts/ui/pause_menu.gd") as GDScript).new() as Node
 	root.add_child(pause)
@@ -831,3 +837,107 @@ func _test_menus() -> void:
 	pause.queue_free()
 	await process_frame
 	_cleanup()
+
+
+func _test_platform_achievements_and_presence() -> void:
+	_begin("Platform: logros y Rich Presence sin Steam")
+	var platform := _autoload("Platform")
+	var game_data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	_check(not TRushSteamBackend.is_supported(), "en los tests no hay GodotSteam")
+	_check(str(platform.call("backend_name")) == "offline" and not bool(platform.call("is_steam")), "sin Steam se usa el backend sin conexión")
+	var names: Dictionary = {}
+	var pattern := RegEx.create_from_string("^ACH_[A-Z0-9_]+$")
+	for achievement: Dictionary in game_data.get("achievements"):
+		var api_name := str(achievement.get("steam_api_name", ""))
+		_check(pattern.search(api_name) != null, "%s tiene un steam_api_name válido" % achievement.get("id", "?"))
+		_check(not names.has(api_name), "steam_api_name único: %s" % api_name)
+		names[api_name] = true
+	var backend := TRushPlatformBackend.new()
+	platform.call("set_backend", backend)
+	var achievements: Array = game_data.get("achievements")
+	var first: Dictionary = achievements[0]
+	var second: Dictionary = achievements[1]
+	(_autoload("ProgressionManager")).emit_signal("achievement_unlocked", first)
+	_check(backend.unlocked.has(str(first["steam_api_name"])), "un logro desbloqueado llega a la plataforma")
+	(game_state.get("achievements") as Array).append(str(second["id"]))
+	platform.call("sync_achievements")
+	_check(backend.unlocked.has(str(second["steam_api_name"])), "los logros del guardado se sincronizan al cargar")
+	platform.call("set_presence", "playing", "wetland", 42)
+	_check(str(backend.presence.get("steam_display", "")) == "#Status_Playing", "Rich Presence usa el token de jugando")
+	_check(str(backend.presence.get("biome", "")) == "wetland" and str(backend.presence.get("percent", "")) == "42", "Rich Presence lleva bioma y porcentaje")
+	_check(str(backend.presence.get("status", "")).contains("42"), "el estado en texto incluye el porcentaje")
+	platform.call("set_presence", "menu")
+	_check(str(backend.presence.get("steam_display", "")) == "#Status_Menu" and not backend.presence.has("biome"), "en el menú no se informa bioma")
+	platform.call("set_backend", TRushPlatformBackend.new())
+	_cleanup()
+
+
+func _test_platform_cloud() -> void:
+	_begin("Platform: Steam Cloud del guardado")
+	var platform := _autoload("Platform")
+	var game_state := _autoload("GameState")
+	var backend := TRushPlatformBackend.new()
+	platform.call("set_backend", backend)
+	_check(not bool(platform.call("pull_cloud_save", TEST_SAVE)), "sin nube no se baja nada")
+	game_state.call("save_game")
+	_check(backend.cloud_files.is_empty(), "sin nube no se sube nada")
+	backend.cloud_enabled = true
+	var file_name := str(platform.call("cloud_file_name"))
+	game_state.set("money", 77.0)
+	game_state.call("save_game")
+	_check(backend.cloud_files.has(file_name), "guardar sube el archivo a la nube")
+	var local_time := int(game_state.get("last_saved_unix"))
+	var newer: Dictionary = game_state.call("to_dict")
+	newer["saved_at_unix"] = local_time + 100
+	(newer["economy"] as Dictionary)["money"] = 12345.0
+	backend.cloud_files[file_name] = JSON.stringify(newer).to_utf8_buffer()
+	_check(bool(platform.call("pull_cloud_save", TEST_SAVE)), "la copia más nueva de la nube reemplaza la local")
+	_check(FileAccess.file_exists(TEST_SAVE + ".before_cloud"), "la copia local queda como respaldo")
+	game_state.call("load_game")
+	_check(_near(float(game_state.get("money")), 12345.0), "se carga la partida bajada de la nube")
+	_check(not bool(platform.call("pull_cloud_save", TEST_SAVE)), "si la nube no es más nueva no se toca nada")
+	var older := newer.duplicate(true)
+	older["saved_at_unix"] = local_time - 1000
+	backend.cloud_files[file_name] = JSON.stringify(older).to_utf8_buffer()
+	_check(not bool(platform.call("pull_cloud_save", TEST_SAVE)), "una copia vieja de la nube no pisa la local")
+	backend.cloud_files[file_name] = "no es json".to_utf8_buffer()
+	_check(not bool(platform.call("pull_cloud_save", TEST_SAVE)), "una copia dañada de la nube se ignora")
+	platform.call("set_backend", TRushPlatformBackend.new())
+	_cleanup()
+
+
+func _test_loading_screen() -> void:
+	_begin("Pantalla de carga")
+	# Por ruta y no por class_name: la clase depende de TRushUI, que usa autoloads.
+	var screen := (load("res://scenes/menu/loading_screen.tscn") as PackedScene).instantiate()
+	screen.set("target", "res://scenes/menu/main_menu.tscn")
+	root.add_child(screen)
+	screen.set("_min_seconds", 9999.0)
+	var label := screen.get("tip_label") as Label
+	_check(label != null and not label.text.is_empty(), "muestra un consejo de data/loading")
+	var frames := 0
+	while screen.get("_loaded") == null and frames < 600:
+		await process_frame
+		frames += 1
+	_check(screen.get("_loaded") is PackedScene, "carga la escena en segundo plano")
+	_check(_near((screen.get("progress_bar") as ProgressBar).value, 100.0), "la barra llega al 100%")
+	screen.queue_free()
+	await process_frame
+
+
+func _test_export_and_version() -> void:
+	_begin("Exportación y versión")
+	var version := str(ProjectSettings.get_setting("application/config/version", ""))
+	_check(RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$").search(version) != null, "project.godot tiene versión semántica (%s)" % version)
+	_check(ProjectSettings.has_setting("autoload/Platform"), "Platform está registrado como autoload")
+	var presets := ConfigFile.new()
+	_check(presets.load("res://export_presets.cfg") == OK, "existe export_presets.cfg")
+	var platforms: Array[String] = []
+	for section in presets.get_sections():
+		if not section.ends_with(".options"):
+			platforms.append(str(presets.get_value(section, "platform", "")))
+			var exclude := str(presets.get_value(section, "exclude_filter", ""))
+			_check(exclude.contains("tests/*") and exclude.contains("tools/*"), "%s no exporta tests ni herramientas" % section)
+			_check(str(presets.get_value(section, "include_filter", "")).contains("data/*.json"), "%s incluye los JSON de data/" % section)
+	_check(platforms.has("Windows Desktop") and platforms.has("Linux"), "presets para Windows y Linux")

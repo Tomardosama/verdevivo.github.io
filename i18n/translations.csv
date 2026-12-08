@@ -1,4 +1,6 @@
 keys,es,en
+En el menú,En el menú,In the menu
+Restaurando %s (%d%%),Restaurando %s (%d%%),Restoring %s (%d%%)
 Se desbloquea al %d%% de restauración,Se desbloquea al %d%% de restauración,Unlocks at %d%% restoration
 Se desbloquea al recoger %d residuos,Se desbloquea al recoger %d residuos,Unlocks after collecting %d pieces of waste
 Se desbloquea al ganar %s en total,Se desbloquea al ganar %s en total,Unlocks after earning %s in total
@@ -120,6 +122,7 @@ Semillas,Semillas,Seeds
 ¿Renacer en %s? No se puede deshacer.,¿Renacer en %s? No se puede deshacer.,Be reborn in %s? This cannot be undone.
 CONFIRMAR,CONFIRMAR,CONFIRM
 CANCELAR,CANCELAR,CANCEL
+Cargando…,Cargando…,Loading…
 Restaurá los ecosistemas de Uruguay,Restaurá los ecosistemas de Uruguay,Restore Uruguay's ecosystems
 CONTINUAR,CONTINUAR,CONTINUE
 NUEVA PARTIDA,NUEVA PARTIDA,NEW GAME
@@ -268,11 +271,23 @@ Tomardosama,Tomardosama,Tomardosama
 Motor,Motor,Engine
 Godot Engine 4.7 (licencia MIT) · godotengine.org,Godot Engine 4.7 (licencia MIT) · godotengine.org,Godot Engine 4.7 (MIT licence) · godotengine.org
 Física Jolt (licencia MIT),Física Jolt (licencia MIT),Jolt Physics (MIT licence)
+"GodotSteam (licencia MIT) · godotsteam.com, solo en la versión de Steam","GodotSteam (licencia MIT) · godotsteam.com, solo en la versión de Steam","GodotSteam (MIT license) · godotsteam.com, Steam version only"
+Steamworks SDK © Valve Corporation,Steamworks SDK © Valve Corporation,Steamworks SDK © Valve Corporation
 Fauna y contenido educativo,Fauna y contenido educativo,Wildlife and educational content
 Fichas basadas en especies nativas de Uruguay y la región.,Fichas basadas en especies nativas de Uruguay y la región.,Entries based on species native to Uruguay and the region.
 "Las ilustraciones, la música y los sonidos finales están pendientes (ver docs/ASSETS_NEEDED.md).","Las ilustraciones, la música y los sonidos finales están pendientes (ver docs/ASSETS_NEEDED.md).","Final illustrations, music and sounds are still pending (see docs/ASSETS_NEEDED.md)."
 Gracias,Gracias,Thanks
 "A quienes limpian playas, bañados y montes de verdad.","A quienes limpian playas, bañados y montes de verdad.","To everyone who cleans up real beaches, marshes and forests."
+Apretá E cerca de la estación para reciclar todo lo que llevás en la bolsa.,Apretá E cerca de la estación para reciclar todo lo que llevás en la bolsa.,Press E near the station to recycle everything in your bag.
+Recoger residuos seguidos sube el combo: cada uno vale un poco más.,Recoger residuos seguidos sube el combo: cada uno vale un poco más.,Picking up waste in a row raises your combo: each piece is worth a bit more.
+De noche aparecen residuos distintos y conviene plantar árboles.,De noche aparecen residuos distintos y conviene plantar árboles.,"Different waste shows up at night, and it is the best time to plant trees."
+Los voluntarios y los drones juntan basura aunque no estés mirando.,Los voluntarios y los drones juntan basura aunque no estés mirando.,Volunteers and drones pick up waste even when you are not looking.
+Fotografiá cada especie nueva con F: suma a tu colección y da bonificaciones.,Fotografiá cada especie nueva con F: suma a tu colección y da bonificaciones.,Photograph every new species with F: it fills your collection and grants bonuses.
+"Renacer reinicia el bioma, pero las Semillas que ganás compran talentos permanentes.","Renacer reinicia el bioma, pero las Semillas que ganás compran talentos permanentes.","Rebirth resets the biome, but the Seeds you earn buy permanent talents."
+El hornero construye su nido de barro y paja; los nidos viejos los aprovechan otras aves.,El hornero construye su nido de barro y paja; los nidos viejos los aprovechan otras aves.,The rufous hornero builds its nest from mud and straw; other birds reuse the old nests.
+Los bañados filtran el agua y son refugio del carpincho y de cientos de aves.,Los bañados filtran el agua y son refugio del carpincho y de cientos de aves.,Marshes filter water and shelter capybaras and hundreds of bird species.
+Un plástico en la playa puede tardar siglos en degradarse; en el mar lo confunden con comida.,Un plástico en la playa puede tardar siglos en degradarse; en el mar lo confunden con comida.,"Plastic on a beach can take centuries to break down; at sea, animals mistake it for food."
+El pastizal natural es uno de los ecosistemas más amenazados de Uruguay.,El pastizal natural es uno de los ecosistemas más amenazados de Uruguay.,Native grassland is one of the most threatened ecosystems in Uruguay.
 Recogé 5 residuos,Recogé 5 residuos,Collect 5 pieces of waste
 Llevá la bolsa a la estación y reciclá (E),Llevá la bolsa a la estación y reciclá (E),Take the bag to the station and recycle (E)
 Comprá tu primera mejora (Tab libera el mouse para la tienda),Comprá tu primera mejora (Tab libera el mouse para la tienda),Buy your first upgrade (Tab frees the mouse for the shop)

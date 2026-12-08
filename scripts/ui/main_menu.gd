@@ -12,6 +12,7 @@ var summary_label: Label
 var options_panel: TRushOptionsPanel
 var credits_panel: PanelContainer
 var confirm_panel: PanelContainer
+var version_label: Label
 
 
 func _ready() -> void:
@@ -37,7 +38,7 @@ func _ready() -> void:
 	new_game_button = _menu_button(tr("NUEVA PARTIDA"), _on_new_game)
 	_menu_button(tr("OPCIONES"), _on_options)
 	_menu_button(tr("CRÉDITOS"), _on_credits)
-	_menu_button(tr("SALIR"), func() -> void: get_tree().quit())
+	_menu_button(tr("SALIR"), _on_quit)
 	options_panel = TRushOptionsPanel.new()
 	options_panel.visible = false
 	TRushUI.center(options_panel, 560, 120)
@@ -47,6 +48,8 @@ func _ready() -> void:
 	_build_confirm()
 	_refresh_save_summary()
 	AudioManager.play_menu_music()
+	Platform.set_presence("menu")
+	_build_version_label()
 	Settings.settings_changed.connect(_on_settings_changed)
 	_show_main()
 
@@ -79,6 +82,24 @@ func _refresh_save_summary() -> void:
 	summary_label.text = tr("%s · ciclo %d · %s") % [tr(str(GameData.get_biome(biome_id).get("display_name", ""))), cycle, Economy.format_money(money)]
 
 
+func _build_version_label() -> void:
+	var version := str(ProjectSettings.get_setting("application/config/version", ""))
+	var text := "v%s" % version
+	if Platform.is_steam():
+		text += " · Steam"
+	version_label = TRushUI.label(text, 12, TRushUI.MUTED_COLOR)
+	version_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	version_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	version_label.position -= Vector2(12, 8)
+	add_child(version_label)
+
+
+func _on_quit() -> void:
+	Platform.flush()
+	get_tree().quit()
+
+
 func _show_main() -> void:
 	main_box.visible = true
 	options_panel.visible = false
@@ -88,7 +109,7 @@ func _show_main() -> void:
 
 
 func _on_continue() -> void:
-	get_tree().change_scene_to_file(GAME_SCENE)
+	TRushLoadingScreen.go_to(get_tree(), GAME_SCENE)
 
 
 func _on_new_game() -> void:
@@ -103,7 +124,7 @@ func _on_new_game() -> void:
 func _start_new_game() -> void:
 	GameState.delete_save()
 	GameState.reset_to_defaults()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	TRushLoadingScreen.go_to(get_tree(), GAME_SCENE)
 
 
 func _on_options() -> void:

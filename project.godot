@@ -3,9 +3,13 @@ config_version=5
 
 [application]
 config/name="TRush"
+config/description="Juego incremental de restauración ecológica con fauna nativa de Uruguay."
+config/version="0.5.0"
 run/main_scene="res://scenes/menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.03, 0.06, 0.05, 1)
+boot_splash/show_image=false
 
 [display]
 window/size/viewport_width=1600
@@ -30,6 +34,7 @@ ProgressionManager="*res://scripts/autoload/progression_manager.gd"
 AutomationManager="*res://scripts/autoload/automation_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Settings="*res://scripts/autoload/settings.gd"
+Platform="*res://scripts/autoload/platform.gd"
 
 [input]
 

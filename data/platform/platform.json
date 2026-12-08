@@ -1,0 +1,18 @@
+{
+  "steam": {
+    "enabled": true,
+    "app_id": 0,
+    "app_id_note": "0 = el App ID lo da Steam al lanzar desde la biblioteca o steam_appid.txt; 480 (Spacewar) sirve para probar.",
+    "cloud_file": "trush_save.json",
+    "cloud_push_min_interval_seconds": 120.0
+  },
+  "rich_presence": {
+    "menu": {
+      "steam_display": "#Status_Menu"
+    },
+    "playing": {
+      "steam_display": "#Status_Playing"
+    }
+  },
+  "disable_argument": "--no-steam"
+}

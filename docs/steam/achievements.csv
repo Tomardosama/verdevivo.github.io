@@ -1,0 +1,44 @@
+api_name,name_es,description_es,name_en,description_en,hidden
+ACH_RESTORE_25,Primeros brotes,Restaurá el 25% de un bioma.,First sprouts,Restore 25% of a biome.,0
+ACH_RESTORE_50,Manos a la tierra,Restaurá el 50% de un bioma.,Hands in the soil,Restore 50% of a biome.,0
+ACH_RESTORE_75,Guardián del bosque,Restaurá el 75% de un bioma.,Forest guardian,Restore 75% of a biome.,0
+ACH_RESTORE_100,Ecosistema restaurado,Restaurá el 100% de un bioma.,Ecosystem restored,Restore 100% of a biome.,0
+ACH_TRASH_1,Primer residuo,Recogé 1 residuos en total.,First piece of waste,Collect 1 piece of waste in total.,0
+ACH_TRASH_100,Cien menos,Recogé 100 residuos en total.,A hundred fewer,Collect 100 pieces of waste in total.,0
+ACH_TRASH_1000,Mil residuos,Recogé 1000 residuos en total.,A thousand pieces,Collect 1000 pieces of waste in total.,0
+ACH_TRASH_10000,Barrendero legendario,Recogé 10000 residuos en total.,Legendary sweeper,Collect 10000 pieces of waste in total.,0
+ACH_MONEY_1000,Primer capital,Ganá $1.000 en total.,First capital,"Earn $1,000 in total.",0
+ACH_MONEY_100000,Fondo verde,Ganá $100.000 en total.,Green fund,"Earn $100,000 in total.",0
+ACH_MONEY_10000000,Banco verde,Ganá $10.000.000 en total.,Green bank,"Earn $10,000,000 in total.",0
+ACH_MONEY_1000000000,Economía circular,Ganá $1.000.000.000 en total.,Circular economy,"Earn $1,000,000,000 in total.",0
+ACH_REBIRTH_1,Renacer,Renacé un bioma 1 vez.,Rebirth,Rebirth a biome once.,0
+ACH_REBIRTH_5,Ciclo de la vida,Renacé un bioma 5 veces.,Circle of life,Rebirth a biome 5 times.,0
+ACH_REBIRTH_20,Eterno retorno,Renacé un bioma 20 veces.,Eternal return,Rebirth a biome 20 times.,0
+ACH_SPECIES_1,Primer avistaje,Avistá 1 especies.,First sighting,Spot 1 species.,0
+ACH_SPECIES_10,Observador,Avistá 10 especies.,Observer,Spot 10 species.,0
+ACH_SPECIES_25,Naturalista,Avistá 25 especies.,Naturalist,Spot 25 species.,0
+ACH_SPECIES_40,Fauna completa,Avistá 40 especies.,Complete wildlife,Spot 40 species.,0
+ACH_PHOTOS_1,Primera foto,Completá 1 fichas del bestiario con la cámara.,First photo,Complete 1 bestiary entry with the camera.,0
+ACH_PHOTOS_10,Fotógrafo de campo,Completá 10 fichas del bestiario con la cámara.,Field photographer,Complete 10 bestiary entries with the camera.,0
+ACH_PHOTOS_40,Álbum completo,Completá 40 fichas del bestiario con la cámara.,Complete album,Complete 40 bestiary entries with the camera.,0
+ACH_TREES_1,Primer árbol,Plantá 1 árboles en total.,First tree,Plant 1 tree in total.,0
+ACH_TREES_20,Vivero propio,Plantá 20 árboles en total.,Your own nursery,Plant 20 trees in total.,0
+ACH_TREES_100,Reforestación,Plantá 100 árboles en total.,Reforestation,Plant 100 trees in total.,0
+ACH_COMBO_5,En racha,Lográ un combo de 5 recogidas.,On a roll,Reach a combo of 5 pickups.,0
+ACH_COMBO_15,Imparable,Lográ un combo de 15 recogidas.,Unstoppable,Reach a combo of 15 pickups.,0
+ACH_COMBO_30,Torbellino,Lográ un combo de 30 recogidas.,Whirlwind,Reach a combo of 30 pickups.,0
+ACH_RARE_1,¡Brilla!,Recogé un residuo raro.,It shines!,Collect a rare piece of waste.,0
+ACH_RARE_25,Buscador de tesoros,Recogé 25 residuos raros.,Treasure hunter,Collect 25 rare pieces of waste.,0
+ACH_CRIT_50,Golpe certero,Conseguí 50 recogidas críticas.,Clean hit,Land 50 critical pickups.,0
+ACH_NIGHT_25,Turno noche,Recogé 25 residuos nocturnos.,Night shift,Collect 25 pieces of night waste.,0
+ACH_VOLUNTEER_1,Manos que ayudan,Sumá tu primer voluntario.,Helping hands,Recruit your first volunteer.,0
+ACH_VOLUNTEER_20,Comunidad movilizada,Llegá a 20 voluntarios.,Community on the move,Reach 20 volunteers.,0
+ACH_DRONE_1,Desde el aire,Comprá tu primer dron.,From the air,Buy your first drone.,0
+ACH_COMPOST_10,Tierra negra,Llevá la compostadora a nivel 10.,Black earth,Bring the composter to level 10.,0
+ACH_TALENT_1,Primer talento,Desbloqueá un talento.,First talent,Unlock a talent.,0
+ACH_TALENT_20,Árbol frondoso,Desbloqueá 20 rangos de talentos.,Leafy tree,Unlock 20 talent ranks.,0
+ACH_BIOME_WETLAND,Al bañado,Desbloqueá el Humedal.,To the marsh,Unlock the Wetland.,0
+ACH_BIOME_COAST,Olor a mar,Desbloqueá la Costa atlántica.,Smell of the sea,Unlock the Atlantic coast.,0
+ACH_BIOME_GRASSLAND,Campo abierto,Desbloqueá el Pastizal y quebradas.,Open country,Unlock the Grasslands and ravines.,0
+ACH_BIOMES_ALL,Uruguay natural,Restaurá los cuatro biomas.,Natural Uruguay,Restore all four biomes.,0
+ACH_DEPOSITS_100,Cliente frecuente,Hacé 100 depósitos en la estación.,Regular customer,Make 100 deposits at the station.,0
