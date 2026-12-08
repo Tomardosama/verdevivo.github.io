@@ -80,6 +80,8 @@ var game_camera: Camera3D
 ## FOV de las opciones; el efecto de recoger lo achica un instante y vuelve a este valor.
 var base_fov: float = 80.0
 var vacuum_active: bool = false
+## Modo construir activo: el clic coloca la construcción, no recoge ni aspira.
+var build_mode: bool = false
 var _collect_held: float = 0.0
 var _bag_full_cooldown: float = 0.0
 var _pull_budget: float = 0.0
@@ -89,6 +91,9 @@ var _vacuum_particles: CPUParticles3D
 
 
 func _ready() -> void:
+	# Pendientes de hasta 52° se caminan: así se suben las rocas chicas sin frenar.
+	floor_max_angle = deg_to_rad(52.0)
+	floor_snap_length = 0.35
 	camera_pivot = get_node_or_null("CameraPivot")
 	game_camera = get_node_or_null("CameraPivot/Camera3D")
 	if camera_pivot == null or game_camera == null:
@@ -119,6 +124,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		cursor_toggled.emit(captured)
 		return
 	if event.is_action_pressed("collect"):
+		if build_mode:
+			return
 		if event is InputEventMouseButton and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
@@ -213,7 +220,7 @@ func _regenerate(delta: float) -> void:
 ## Manteniendo apretado recoger (clic izquierdo / RT) con la aspiradora comprada,
 ## absorbe los residuos que hay en un cono delante del jugador.
 func _update_vacuum(delta: float) -> void:
-	var holding := Input.is_action_pressed("collect") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var holding := Input.is_action_pressed("collect") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not build_mode
 	_collect_held = _collect_held + delta if holding else 0.0
 	var should_run := vacuum_enabled and holding and _collect_held >= vacuum_hold_seconds
 	if should_run != vacuum_active:
@@ -249,7 +256,7 @@ func _drag_toward_nozzle(delta: float) -> void:
 	var radius_squared := vacuum_radius * vacuum_radius
 	for node in get_tree().get_nodes_in_group("garbage"):
 		var trash := node as TrashPickup
-		if trash == null or trash.is_claimed():
+		if trash == null or trash.claimed_by == self:
 			continue
 		var offset := global_position - trash.global_position
 		offset.y = 0.0
@@ -282,7 +289,8 @@ func vacuum_target() -> TrashPickup:
 	var best_distance := vacuum_radius * vacuum_radius
 	for node in get_tree().get_nodes_in_group("garbage"):
 		var trash := node as TrashPickup
-		if trash == null or trash.is_claimed() or not can_carry(trash.trash_value + _pulls_in_flight):
+		# Lo que va a buscar un voluntario también se puede aspirar («robárselo»).
+		if trash == null or trash.claimed_by == self or not can_carry(trash.trash_value + _pulls_in_flight):
 			continue
 		var offset := trash.global_position - origin
 		offset.y = 0.0

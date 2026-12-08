@@ -22,6 +22,9 @@ const GRASS_SHADER := preload("res://shaders/grass.gdshader")
 const EDGE_WALL_HEIGHT: float = 10.0
 ## Franja de árboles que cierra el mapa (metros desde el borde hacia afuera).
 const TREELINE_DEPTH: float = 24.0
+## Rocas: alto máximo del montículo de colisión (se suben caminando, no frenan).
+const ROCK_STEP_HEIGHT: float = 0.32
+const COMPOST_BIN_POSITION := Vector3(-4.6, 0.0, -1.6)
 ## Niebla mínima que siempre queda (perspectiva aérea para cerros y montañas).
 const HAZE_DENSITY: float = 0.0016
 
@@ -44,6 +47,13 @@ var _materials: Dictionary = {}
 var _batches: Dictionary = {}
 var _station_ring: Node3D
 var _meshes: Dictionary = {}
+## Cuerpo estático con los troncos (bloquean) y las rocas (montículos que se pisan).
+var obstacles: StaticBody3D
+## Compostera junto a la estación: el montón crece con el material y el cartel lo explica.
+var compost_bin: Node3D
+var _compost_pile: MeshInstance3D
+var _compost_label: Label3D
+var _compost_lid: MeshInstance3D
 
 
 func build() -> void:
@@ -62,6 +72,9 @@ func build() -> void:
 	var look_rng := RandomNumberGenerator.new()
 	look_rng.seed = world_seed + 1
 	_batches.clear()
+	obstacles = StaticBody3D.new()
+	obstacles.name = "Obstacles"
+	add_child(obstacles)
 	_populate_vegetation(rng, look_rng, vegetation)
 	_populate_ground_detail(rng)
 	_populate_treeline(look_rng)
@@ -72,6 +85,7 @@ func build() -> void:
 	_create_zone_markers()
 	_build_barriers()
 	_build_station()
+	_build_compost_bin()
 	planted_root = Node3D.new()
 	planted_root.name = "PlantedTrees"
 	add_child(planted_root)
@@ -132,10 +146,14 @@ func _populate_vegetation(rng: RandomNumberGenerator, look_rng: RandomNumberGene
 				_batch_reeds(base, shade, look_rng)
 			"palms":
 				_batch_palm(base, shade)
+				_add_trunk_collider(location, 0.4, 3.4)
 			"shrubs":
 				_batch_shrub(base, shade, i % 4 == 0)
+				if i % 4 == 0:
+					_add_trunk_collider(location, 0.2, 1.9)
 			_:
 				_batch_tree(base, Color(0.10 + shade * 0.08, 0.27 + shade * 0.12, 0.12 + shade * 0.07))
+				_add_trunk_collider(location, 0.38, 3.0)
 
 
 ## Árbol de copa redondeada: tronco con base ensanchada, dos ramas y una copa de
@@ -187,6 +205,38 @@ func _batch_shrub(base: Transform3D, shade: float, is_tree: bool) -> void:
 		_add_instance("shrub_small", _sphere(0.6, 0.8), foliage, base * Transform3D(Basis(), Vector3(0.6, 0.35, 0.2)), leaves)
 
 
+## Tronco que bloquea el paso (cilindro desde el suelo).
+func _add_trunk_collider(location: Vector3, radius: float, height: float) -> void:
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = radius
+	cylinder.height = height
+	shape.shape = cylinder
+	shape.position = Vector3(location.x, height * 0.5, location.z)
+	obstacles.add_child(shape)
+
+
+## Roca: un montículo bajo y de pendiente suave con la huella de la roca. La cápsula del
+## jugador se sube por encima (camina un poco más alto) en vez de chocar.
+func _add_rock_collider(rock: Transform3D) -> void:
+	var extent_x := rock.basis.x.length()
+	var extent_z := rock.basis.z.length()
+	var height := clampf(rock.origin.y + rock.basis.y.length(), 0.05, ROCK_STEP_HEIGHT)
+	var flat := Basis(rock.basis.x.normalized(), Vector3.UP, rock.basis.z.normalized())
+	var points := PackedVector3Array()
+	for i in range(10):
+		var angle := TAU * float(i) / 10.0
+		var edge := Vector3(cos(angle) * extent_x * 1.25, 0.0, sin(angle) * extent_z * 1.25)
+		points.append(flat * edge + Vector3(0, -0.05, 0))
+		points.append(flat * (edge * 0.3) + Vector3(0, height, 0))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = points
+	var shape := CollisionShape3D.new()
+	shape.shape = hull
+	shape.position = Vector3(rock.origin.x, 0.0, rock.origin.z)
+	obstacles.add_child(shape)
+
+
 ## Árbol individual (para los árboles que planta el jugador, que crecen con un tween).
 func create_tree(location: Vector3, leaves: Material) -> Node3D:
 	var tree := Node3D.new()
@@ -201,6 +251,15 @@ func create_tree(location: Vector3, leaves: Material) -> Node3D:
 func add_planted_tree(location: Vector2, grow_seconds: float) -> Node3D:
 	var tree := create_tree(Vector3(location.x, 0.0, location.y), _planted_leaves)
 	tree.add_to_group("planted_tree")
+	var trunk := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 0.3
+	cylinder.height = 2.6
+	shape.shape = cylinder
+	shape.position.y = 1.3
+	trunk.add_child(shape)
+	tree.add_child(trunk)
 	planted_root.add_child(tree)
 	if grow_seconds > 0.0:
 		tree.scale = Vector3.ONE * 0.15
@@ -354,6 +413,7 @@ func _populate_ground_detail(rng: RandomNumberGenerator) -> void:
 		rock_basis = rock_basis.scaled(Vector3(radius * stretch.x, radius * height_ratio * 2.0 * stretch.y, radius * stretch.z))
 		if not GameData.is_deep_water(location.x, location.z):
 			_add_instance("rock", rock_mesh, rock_material, Transform3D(rock_basis, location))
+			_add_rock_collider(Transform3D(rock_basis, location))
 
 
 ## Textura de manchas para el suelo (ruido generado: no hace falta un archivo de imagen).
@@ -799,6 +859,60 @@ func _build_station() -> void:
 	station_label.font_size = 48
 	station_label.modulate = Color(0.85, 1.0, 0.88)
 	station.add_child(station_label)
+
+
+## Cajón de madera con abono adentro, a un costado de la estación.
+func _build_compost_bin() -> void:
+	compost_bin = Node3D.new()
+	compost_bin.name = "CompostBin"
+	compost_bin.position = COMPOST_BIN_POSITION
+	compost_bin.rotation.y = 0.5
+	add_child(compost_bin)
+	_add_trunk_collider(COMPOST_BIN_POSITION, 0.95, 1.1)
+	var custom := GameData.model_scene("props", "compost_bin")
+	if custom != null:
+		compost_bin.add_child(custom.instantiate())
+	else:
+		var wood := _material("compost_wood", Color(0.45, 0.30, 0.16))
+		var dark_wood := _material("compost_wood_dark", Color(0.33, 0.21, 0.11))
+		# Cuatro paredes de tablas con separaciones (se ve el abono entre las tablas).
+		for side in range(4):
+			var wall := Node3D.new()
+			wall.rotation.y = side * PI * 0.5
+			compost_bin.add_child(wall)
+			for plank in range(3):
+				_mesh(wall, _box(Vector3(1.5, 0.22, 0.07)), Vector3(0, 0.16 + plank * 0.3, 0.72), wood if plank % 2 == 0 else dark_wood)
+		for corner in range(4):
+			var angle := corner * PI * 0.5 + PI * 0.25
+			_mesh(compost_bin, _box(Vector3(0.12, 0.95, 0.12)), Vector3(cos(angle) * 1.02, 0.47, sin(angle) * 1.02), dark_wood)
+		_compost_pile = _mesh(compost_bin, _sphere(0.7, 0.9), Vector3(0, 0.1, 0), _material("compost_soil", Color(0.24, 0.16, 0.09)))
+		_compost_lid = _mesh(compost_bin, _box(Vector3(1.55, 0.06, 0.8)), Vector3(0, 0.98, -0.4), wood)
+		_compost_lid.rotation.x = -0.9
+		# Brotes encima: el abono "vivo".
+		for sprout in range(4):
+			var angle := TAU * sprout / 4.0 + 0.4
+			_mesh(_compost_pile, _box(Vector3(0.05, 0.22, 0.05)), Vector3(cos(angle) * 0.28, 0.4, sin(angle) * 0.28), _material("compost_sprout", Color(0.35, 0.68, 0.25)))
+	_compost_label = Label3D.new()
+	_compost_label.position.y = 2.1
+	_compost_label.font_size = 44
+	_compost_label.outline_size = 8
+	_compost_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_compost_label.modulate = Color(0.95, 0.88, 0.7)
+	compost_bin.add_child(_compost_label)
+	update_compost_bin(tr("COMPOSTERA"), 0.0, false)
+
+
+## `fill` 0..1: el montón sube; `working`: la tapa se abre cuando la compostadora funciona.
+func update_compost_bin(text: String, fill: float, working: bool) -> void:
+	if _compost_label:
+		_compost_label.text = text
+	if _compost_pile:
+		var ratio := clampf(fill, 0.0, 1.0)
+		_compost_pile.scale = Vector3(1.0, 0.4 + ratio * 1.2, 1.0)
+		_compost_pile.position.y = 0.1 + ratio * 0.45
+	if _compost_lid:
+		_compost_lid.rotation.x = -0.9 if working else 0.0
+		_compost_lid.position = Vector3(0, 0.98, -0.4) if working else Vector3(0, 0.96, 0)
 
 
 # --- Utilidades ----------------------------------------------------------

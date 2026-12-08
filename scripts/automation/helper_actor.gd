@@ -139,7 +139,8 @@ func _pick_target() -> void:
 
 
 func _target_is_valid() -> bool:
-	return _target != null and is_instance_valid(_target) and _target.is_in_group("garbage") and not _target.is_queued_for_deletion()
+	# Si el jugador se lo aspiró (lo reclamó otro), el voluntario busca otro.
+	return _target != null and is_instance_valid(_target) and _target.is_in_group("garbage") and not _target.is_queued_for_deletion() and _target.claimed_by == self
 
 
 func _release_target() -> void:
