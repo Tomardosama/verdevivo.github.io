@@ -1,0 +1,314 @@
+{
+  "species": [
+    {
+      "id": "tero",
+      "name": "Tero",
+      "scientific_name": "Vanellus chilensis",
+      "description": "Ave de campo que grita y defiende su nido a los picotazos.",
+      "habitat": "Pastizales, campos y bordes de bañados.",
+      "ecological_role": "Controla insectos; alerta a otras especies.",
+      "unlock_percent": 5,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 0.6,
+      "colors": [
+        [
+          0.55,
+          0.55,
+          0.55
+        ],
+        [
+          0.1,
+          0.1,
+          0.1
+        ]
+      ],
+      "bonus": {
+        "stat": "walk_speed",
+        "op": "add",
+        "value": 0.2,
+        "text": "+0.2 m/s al caminar"
+      },
+      "unlock_message": "Se avistó: Tero. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "perdiz_chica",
+      "name": "Perdiz chica",
+      "scientific_name": "Nothura maculosa",
+      "description": "Ave terrestre que se esconde en el pasto y vuela de golpe.",
+      "habitat": "Pastizales naturales.",
+      "ecological_role": "Come semillas e insectos del suelo.",
+      "unlock_percent": 12,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.62,
+          0.5,
+          0.32
+        ],
+        [
+          0.4,
+          0.3,
+          0.2
+        ]
+      ],
+      "bonus": {
+        "stat": "rare_chance_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos raros"
+      },
+      "unlock_message": "Se avistó: Perdiz chica. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "lechucita",
+      "name": "Lechucita de campo",
+      "scientific_name": "Athene cunicularia",
+      "description": "Pequeña lechuza que vive en cuevas y se ve de día en los postes.",
+      "habitat": "Campos abiertos y pastizales.",
+      "ecological_role": "Controla roedores e insectos.",
+      "unlock_percent": 20,
+      "nocturnal": false,
+      "model": "owl",
+      "scale": 0.7,
+      "colors": [
+        [
+          0.62,
+          0.48,
+          0.32
+        ],
+        [
+          0.9,
+          0.85,
+          0.72
+        ]
+      ],
+      "bonus": {
+        "stat": "night_waste_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos nocturnos"
+      },
+      "unlock_message": "Se avistó: Lechucita de campo. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "carancho",
+      "name": "Carancho",
+      "scientific_name": "Caracara plancus",
+      "description": "Rapaz de cara roja muy común en el campo uruguayo.",
+      "habitat": "Campos, bordes de monte y rutas.",
+      "ecological_role": "Carroñero y depredador oportunista.",
+      "unlock_percent": 28,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.6,
+      "colors": [
+        [
+          0.2,
+          0.18,
+          0.15
+        ],
+        [
+          0.92,
+          0.45,
+          0.25
+        ]
+      ],
+      "bonus": {
+        "stat": "critical_chance",
+        "op": "add",
+        "value": 0.01,
+        "text": "+1% probabilidad de crítico"
+      },
+      "unlock_message": "Se avistó: Carancho. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "mulita",
+      "name": "Mulita",
+      "scientific_name": "Dasypus hybridus",
+      "description": "Armadillo pequeño de caparazón con bandas, de hábitos nocturnos.",
+      "habitat": "Pastizales y campos con suelos blandos.",
+      "ecological_role": "Excava y airea el suelo; come insectos y larvas.",
+      "unlock_percent": 36,
+      "nocturnal": true,
+      "model": "armadillo",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.6,
+          0.52,
+          0.4
+        ],
+        [
+          0.45,
+          0.38,
+          0.28
+        ]
+      ],
+      "bonus": {
+        "stat": "compost_value_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% valor del compost"
+      },
+      "unlock_message": "Se avistó: Mulita. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "cardenal_amarillo",
+      "name": "Cardenal amarillo",
+      "scientific_name": "Gubernatrix cristata",
+      "description": "Ave amarilla con copete negro, en peligro por la captura ilegal.",
+      "habitat": "Montes de parque y espinillares.",
+      "ecological_role": "Dispersa semillas; especie amenazada y protegida.",
+      "unlock_percent": 46,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.95,
+          0.85,
+          0.15
+        ],
+        [
+          0.08,
+          0.08,
+          0.08
+        ]
+      ],
+      "bonus": {
+        "stat": "seed_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% semillas al renacer"
+      },
+      "unlock_message": "Se avistó: Cardenal amarillo. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "huron",
+      "name": "Hurón menor",
+      "scientific_name": "Galictis cuja",
+      "description": "Pequeño carnívoro ágil, de cuerpo largo y cara negra.",
+      "habitat": "Pastizales, quebradas y bordes de monte.",
+      "ecological_role": "Depredador de roedores.",
+      "unlock_percent": 56,
+      "nocturnal": false,
+      "model": "quadruped",
+      "scale": 0.6,
+      "colors": [
+        [
+          0.62,
+          0.6,
+          0.55
+        ],
+        [
+          0.08,
+          0.08,
+          0.08
+        ]
+      ],
+      "bonus": {
+        "stat": "helper_speed_multiplier",
+        "op": "percent",
+        "value": 0.08,
+        "text": "+8% velocidad de los ayudantes"
+      },
+      "unlock_message": "Se avistó: Hurón menor. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "pava_monte",
+      "name": "Pava de monte",
+      "scientific_name": "Penelope obscura",
+      "description": "Ave grande y oscura de las quebradas del norte.",
+      "habitat": "Montes de quebrada y serranías.",
+      "ecological_role": "Dispersa semillas grandes de árboles nativos.",
+      "unlock_percent": 66,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.7,
+      "colors": [
+        [
+          0.25,
+          0.22,
+          0.18
+        ],
+        [
+          0.8,
+          0.2,
+          0.15
+        ]
+      ],
+      "bonus": {
+        "stat": "passive_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% ingreso por restauración"
+      },
+      "unlock_message": "Se avistó: Pava de monte. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "gato_pajonal",
+      "name": "Gato de pajonal",
+      "scientific_name": "Leopardus munoai",
+      "description": "Felino pequeño y escaso, de pelaje rayado.",
+      "habitat": "Pastizales y pajonales del este y norte.",
+      "ecological_role": "Depredador de roedores y aves de pastizal.",
+      "unlock_percent": 80,
+      "nocturnal": true,
+      "model": "quadruped",
+      "scale": 0.8,
+      "colors": [
+        [
+          0.7,
+          0.6,
+          0.45
+        ],
+        [
+          0.45,
+          0.3,
+          0.2
+        ]
+      ],
+      "bonus": {
+        "stat": "offline_efficiency",
+        "op": "add",
+        "value": 0.02,
+        "text": "+2% eficiencia offline"
+      },
+      "unlock_message": "Se avistó: Gato de pajonal. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "nandu",
+      "name": "Ñandú",
+      "scientific_name": "Rhea americana",
+      "description": "La mayor ave de América: corre, no vuela, y el macho cuida los huevos.",
+      "habitat": "Pastizales abiertos.",
+      "ecological_role": "Dispersa semillas y controla insectos; símbolo del campo.",
+      "unlock_percent": 100,
+      "nocturnal": false,
+      "model": "wader",
+      "scale": 2.6,
+      "colors": [
+        [
+          0.55,
+          0.52,
+          0.48
+        ],
+        [
+          0.3,
+          0.28,
+          0.25
+        ]
+      ],
+      "bonus": {
+        "stat": "value_multiplier",
+        "op": "percent",
+        "value": 0.06,
+        "text": "+6% ingresos por reciclaje"
+      },
+      "unlock_message": "Se avistó: Ñandú. Fotografiala con F para completar su ficha."
+    }
+  ]
+}

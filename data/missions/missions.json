@@ -1,0 +1,128 @@
+{
+  "missions": [
+    {
+      "id": "m_collect_5",
+      "text": "Recogé 5 residuos",
+      "condition": {
+        "type": "lifetime_trash",
+        "value": 5
+      },
+      "reward_money": 20
+    },
+    {
+      "id": "m_deposit",
+      "text": "Llevá la bolsa a la estación y reciclá (E)",
+      "condition": {
+        "type": "stat",
+        "stat": "deposits",
+        "value": 1
+      },
+      "reward_money": 25
+    },
+    {
+      "id": "m_upgrade",
+      "text": "Comprá tu primera mejora (Esc abre la tienda)",
+      "condition": {
+        "type": "stat",
+        "stat": "upgrades_bought",
+        "value": 1
+      },
+      "reward_money": 30
+    },
+    {
+      "id": "m_combo",
+      "text": "Hacé un combo de 4 recogidas seguidas",
+      "condition": {
+        "type": "stat",
+        "stat": "max_combo",
+        "value": 4
+      },
+      "reward_money": 40
+    },
+    {
+      "id": "m_volunteer",
+      "text": "Sumá un voluntario en Automatización",
+      "condition": {
+        "type": "purchasable_level",
+        "id": "volunteers",
+        "value": 1
+      },
+      "reward_money": 60
+    },
+    {
+      "id": "m_restore_20",
+      "text": "Restaurá el 20% del bioma",
+      "condition": {
+        "type": "restoration_percent",
+        "value": 20
+      },
+      "reward_money": 80
+    },
+    {
+      "id": "m_photo",
+      "text": "Fotografiá una especie con F",
+      "condition": {
+        "type": "stat",
+        "stat": "photos_taken",
+        "value": 1
+      },
+      "reward_money": 100
+    },
+    {
+      "id": "m_tree",
+      "text": "De noche, plantá un árbol con T",
+      "condition": {
+        "type": "stat",
+        "stat": "trees_planted",
+        "value": 1
+      },
+      "reward_money": 120
+    },
+    {
+      "id": "m_compost",
+      "text": "Comprá la compostadora",
+      "condition": {
+        "type": "purchasable_level",
+        "id": "compost",
+        "value": 1
+      },
+      "reward_money": 150
+    },
+    {
+      "id": "m_zone",
+      "text": "Llegá al 35% y abrí una nueva zona",
+      "condition": {
+        "type": "restoration_percent",
+        "value": 35
+      },
+      "reward_money": 200
+    },
+    {
+      "id": "m_restore_100",
+      "text": "Restaurá el 100% del bioma",
+      "condition": {
+        "type": "restoration_percent",
+        "value": 100
+      },
+      "reward_money": 400
+    },
+    {
+      "id": "m_rebirth",
+      "text": "Renacé el bioma para ganar Semillas",
+      "condition": {
+        "type": "prestige_count",
+        "value": 1
+      },
+      "reward_money": 0
+    },
+    {
+      "id": "m_talent",
+      "text": "Gastá Semillas en tu primer talento",
+      "condition": {
+        "type": "talents_count",
+        "value": 1
+      },
+      "reward_money": 300
+    }
+  ]
+}

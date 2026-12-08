@@ -2,11 +2,91 @@
   "id": "temperate_forest",
   "display_name": "Bosque templado",
   "description": "Un bosque afectado por residuos humanos que recupera su biodiversidad a medida que se limpia.",
+  "order": 1,
   "species_file": "res://data/species/temperate_forest.json",
+  "music": "res://assets/audio/music/temperate_forest.ogg",
   "trash_target": 48,
   "trash_seed": 90317,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
+  "value_multiplier": 1.0,
+  "seed_multiplier": 1.0,
+  "waste_types": [
+    "plastic_bottle",
+    "aluminum_can",
+    "paper",
+    "glass",
+    "battery",
+    "oil_drum"
+  ],
+  "mechanic": {
+    "type": "none",
+    "description": "Bosque base: residuos que reaparecen y fauna diurna y nocturna."
+  },
+  "visuals": {
+    "ground_color": [
+      0.2,
+      0.32,
+      0.19
+    ],
+    "sky_top": [
+      0.16,
+      0.3,
+      0.43
+    ],
+    "sky_horizon": [
+      0.65,
+      0.73,
+      0.68
+    ],
+    "ambient": [
+      0.55,
+      0.62,
+      0.52
+    ],
+    "grass_colors": [
+      [
+        0.24,
+        0.39,
+        0.18
+      ],
+      [
+        0.34,
+        0.43,
+        0.2
+      ],
+      [
+        0.43,
+        0.42,
+        0.22
+      ]
+    ],
+    "vegetation": "broadleaf",
+    "rock_color": [
+      0.34,
+      0.36,
+      0.32
+    ]
+  },
+  "water_areas": [
+    {
+      "id": "stream",
+      "center": [
+        0,
+        -50
+      ],
+      "size": [
+        34,
+        5
+      ],
+      "color": [
+        0.25,
+        0.45,
+        0.55,
+        0.85
+      ]
+    }
+  ],
   "world": {
     "size": 120,
     "seed": 74129,
@@ -38,7 +118,9 @@
         0
       ],
       "spawn_radius": 48,
-      "spawn_weight": 3
+      "spawn_weight": 3,
+      "reward_multiplier": 1.0,
+      "barrier": "none"
     },
     {
       "id": "arroyo",
@@ -60,7 +142,9 @@
         -46
       ],
       "spawn_radius": 9,
-      "spawn_weight": 1
+      "spawn_weight": 1,
+      "reward_multiplier": 1.5,
+      "barrier": "logs"
     },
     {
       "id": "borde",
@@ -82,7 +166,9 @@
         0
       ],
       "spawn_radius": 9,
-      "spawn_weight": 1
+      "spawn_weight": 1,
+      "reward_multiplier": 2.0,
+      "barrier": "wire"
     }
   ],
   "respawn": {

@@ -1,0 +1,190 @@
+{
+  "id": "atlantic_coast",
+  "display_name": "Costa atlántica",
+  "description": "Playas, dunas y puntas rocosas donde la marea trae residuos por oleadas.",
+  "order": 3,
+  "species_file": "res://data/species/atlantic_coast.json",
+  "music": "res://assets/audio/music/atlantic_coast.ogg",
+  "trash_target": 60,
+  "trash_seed": 77011,
+  "trash_spawn_half_extent": 49.0,
+  "trash_min_distance_from_center": 7.0,
+  "value_multiplier": 3.0,
+  "seed_multiplier": 1.5,
+  "waste_types": [
+    "plastic_bottle",
+    "cigarette_butts",
+    "rope",
+    "fishing_net",
+    "aluminum_can",
+    "glass",
+    "battery",
+    "oil_drum"
+  ],
+  "mechanic": {
+    "type": "tides",
+    "interval": 45.0,
+    "amount": 8,
+    "shore_z": 26.0,
+    "spread_x": 48.0,
+    "description": "Cada marea alta deja una línea de residuos en la orilla."
+  },
+  "visuals": {
+    "ground_color": [
+      0.78,
+      0.72,
+      0.54
+    ],
+    "sky_top": [
+      0.2,
+      0.42,
+      0.62
+    ],
+    "sky_horizon": [
+      0.78,
+      0.86,
+      0.9
+    ],
+    "ambient": [
+      0.65,
+      0.66,
+      0.62
+    ],
+    "grass_colors": [
+      [
+        0.55,
+        0.58,
+        0.35
+      ],
+      [
+        0.62,
+        0.6,
+        0.4
+      ],
+      [
+        0.5,
+        0.52,
+        0.3
+      ]
+    ],
+    "vegetation": "palms",
+    "rock_color": [
+      0.42,
+      0.4,
+      0.38
+    ]
+  },
+  "water_areas": [
+    {
+      "id": "oceano",
+      "center": [
+        0,
+        70
+      ],
+      "size": [
+        200,
+        80
+      ],
+      "color": [
+        0.12,
+        0.32,
+        0.48,
+        0.9
+      ],
+      "deep": true
+    }
+  ],
+  "world": {
+    "size": 120,
+    "seed": 61733,
+    "tree_count": 36,
+    "tree_min_radius": 12.0,
+    "tree_max_radius": 55.0,
+    "grass_tufts": 220,
+    "rocks": 60,
+    "detail_half_extent": 57.0
+  },
+  "zones": [
+    {
+      "id": "playa",
+      "name": "Playa",
+      "unlock_percent": 0,
+      "position": [
+        0,
+        0,
+        -20
+      ],
+      "color": [
+        0.95,
+        0.85,
+        0.55
+      ],
+      "spawn_center": [
+        0,
+        0,
+        0
+      ],
+      "spawn_radius": 46,
+      "spawn_weight": 3,
+      "reward_multiplier": 1.0,
+      "barrier": "none"
+    },
+    {
+      "id": "puntas",
+      "name": "Puntas rocosas",
+      "unlock_percent": 35,
+      "position": [
+        -44,
+        0,
+        18
+      ],
+      "color": [
+        0.6,
+        0.7,
+        0.8
+      ],
+      "spawn_center": [
+        -44,
+        0,
+        16
+      ],
+      "spawn_radius": 10,
+      "spawn_weight": 1,
+      "reward_multiplier": 1.5,
+      "barrier": "logs"
+    },
+    {
+      "id": "palmar",
+      "name": "Dunas del palmar",
+      "unlock_percent": 70,
+      "position": [
+        40,
+        0,
+        -40
+      ],
+      "color": [
+        0.8,
+        0.75,
+        0.4
+      ],
+      "spawn_center": [
+        42,
+        0,
+        -40
+      ],
+      "spawn_radius": 10,
+      "spawn_weight": 1,
+      "reward_multiplier": 2.0,
+      "barrier": "wire"
+    }
+  ],
+  "respawn": {
+    "interval_at_0": 3.5,
+    "interval_at_100": 11.0,
+    "max_active": 66,
+    "rare_chance": 0.04,
+    "rare_reward_multiplier": 5.0,
+    "night_waste_chance": 0.35,
+    "map_half_extent": 57.0
+  }
+}

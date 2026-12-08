@@ -1,0 +1,202 @@
+{
+  "id": "wetland",
+  "display_name": "Humedal · Bañados del Este",
+  "description": "Bañados y lagunas donde la basura flota y la corriente la arrastra.",
+  "order": 2,
+  "species_file": "res://data/species/wetland.json",
+  "music": "res://assets/audio/music/wetland.ogg",
+  "trash_target": 56,
+  "trash_seed": 41723,
+  "trash_spawn_half_extent": 49.0,
+  "trash_min_distance_from_center": 7.0,
+  "value_multiplier": 1.8,
+  "seed_multiplier": 1.25,
+  "waste_types": [
+    "plastic_bottle",
+    "plastic_bag",
+    "glass",
+    "fishing_net",
+    "aluminum_can",
+    "battery",
+    "oil_drum"
+  ],
+  "mechanic": {
+    "type": "drift",
+    "speed": 0.45,
+    "description": "Los residuos flotan y la corriente los mueve: hay que alcanzarlos."
+  },
+  "visuals": {
+    "ground_color": [
+      0.22,
+      0.3,
+      0.2
+    ],
+    "sky_top": [
+      0.3,
+      0.42,
+      0.5
+    ],
+    "sky_horizon": [
+      0.75,
+      0.78,
+      0.7
+    ],
+    "ambient": [
+      0.55,
+      0.62,
+      0.55
+    ],
+    "grass_colors": [
+      [
+        0.3,
+        0.42,
+        0.22
+      ],
+      [
+        0.4,
+        0.45,
+        0.25
+      ],
+      [
+        0.28,
+        0.36,
+        0.2
+      ]
+    ],
+    "vegetation": "reeds",
+    "rock_color": [
+      0.3,
+      0.32,
+      0.28
+    ]
+  },
+  "water_areas": [
+    {
+      "id": "laguna",
+      "center": [
+        -22,
+        -14
+      ],
+      "size": [
+        32,
+        24
+      ],
+      "color": [
+        0.2,
+        0.38,
+        0.42,
+        0.85
+      ]
+    },
+    {
+      "id": "canal",
+      "center": [
+        22,
+        20
+      ],
+      "size": [
+        50,
+        8
+      ],
+      "color": [
+        0.22,
+        0.4,
+        0.44,
+        0.85
+      ]
+    }
+  ],
+  "world": {
+    "size": 120,
+    "seed": 51291,
+    "tree_count": 140,
+    "tree_min_radius": 9.0,
+    "tree_max_radius": 55.0,
+    "grass_tufts": 420,
+    "rocks": 30,
+    "detail_half_extent": 57.0
+  },
+  "zones": [
+    {
+      "id": "orilla",
+      "name": "Orilla del bañado",
+      "unlock_percent": 0,
+      "position": [
+        0,
+        0,
+        -24
+      ],
+      "color": [
+        0.5,
+        0.78,
+        0.6
+      ],
+      "spawn_center": [
+        0,
+        0,
+        0
+      ],
+      "spawn_radius": 48,
+      "spawn_weight": 3,
+      "reward_multiplier": 1.0,
+      "barrier": "none"
+    },
+    {
+      "id": "isla_juncos",
+      "name": "Isla de juncos",
+      "unlock_percent": 35,
+      "position": [
+        -40,
+        0,
+        30
+      ],
+      "color": [
+        0.55,
+        0.8,
+        0.45
+      ],
+      "spawn_center": [
+        -42,
+        0,
+        34
+      ],
+      "spawn_radius": 10,
+      "spawn_weight": 1,
+      "reward_multiplier": 1.5,
+      "barrier": "logs"
+    },
+    {
+      "id": "monte_ombues",
+      "name": "Monte de ombúes",
+      "unlock_percent": 70,
+      "position": [
+        40,
+        0,
+        -36
+      ],
+      "color": [
+        0.8,
+        0.7,
+        0.4
+      ],
+      "spawn_center": [
+        42,
+        0,
+        -38
+      ],
+      "spawn_radius": 10,
+      "spawn_weight": 1,
+      "reward_multiplier": 2.0,
+      "barrier": "wire"
+    }
+  ],
+  "respawn": {
+    "interval_at_0": 3.2,
+    "interval_at_100": 10.5,
+    "max_active": 64,
+    "rare_chance": 0.04,
+    "rare_reward_multiplier": 5.0,
+    "night_waste_chance": 0.35,
+    "map_half_extent": 57.0
+  }
+}

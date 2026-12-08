@@ -8,30 +8,59 @@
       "habitat": "Bosques abiertos, parques y áreas rurales de Sudamérica.",
       "ecological_role": "Consume pequeños invertebrados y construye nidos de barro.",
       "unlock_percent": 25,
-      "unlock_message": "¡Regresó el hornero al bosque!",
-      "nocturnal": false
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.62,
+          0.36,
+          0.18
+        ],
+        [
+          0.85,
+          0.7,
+          0.5
+        ]
+      ],
+      "bonus": {
+        "stat": "value_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% ingresos por reciclaje"
+      },
+      "unlock_message": "¡Regresó el hornero al bosque!"
     },
     {
-      "id": "fox",
-      "name": "Zorro gris",
-      "scientific_name": "Lycalopex gymnocercus",
-      "description": "Mamífero omnívoro que dispersa semillas y contribuye al control de pequeños animales.",
-      "habitat": "Pastizales, matorrales y ambientes abiertos.",
-      "ecological_role": "Omnívoro que participa en redes tróficas y dispersión de semillas.",
-      "unlock_percent": 60,
-      "unlock_message": "¡Se observó un zorro gris en el bioma!",
-      "nocturnal": false
-    },
-    {
-      "id": "deer",
-      "name": "Venado de campo",
-      "scientific_name": "Ozotoceros bezoarticus",
-      "description": "Herbívoro nativo de pastizales y ambientes abiertos; su presencia indica un hábitat más saludable.",
-      "habitat": "Pastizales naturales y sabanas abiertas.",
-      "ecological_role": "Herbívoro nativo cuya presencia depende de hábitats bien conservados.",
-      "unlock_percent": 100,
-      "unlock_message": "¡El venado de campo volvió al ecosistema! Bioma restaurado.",
-      "nocturnal": false
+      "id": "benteveo",
+      "name": "Benteveo",
+      "scientific_name": "Pitangus sulphuratus",
+      "description": "Ave ruidosa de pecho amarillo que canta su propio nombre.",
+      "habitat": "Montes, parques, orillas de arroyos y ciudades.",
+      "ecological_role": "Controla insectos y pequeños vertebrados; dispersa semillas.",
+      "unlock_percent": 8,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.45,
+          0.32,
+          0.2
+        ],
+        [
+          0.98,
+          0.85,
+          0.15
+        ]
+      ],
+      "bonus": {
+        "stat": "walk_speed",
+        "op": "add",
+        "value": 0.2,
+        "text": "+0.2 m/s al caminar"
+      },
+      "unlock_message": "Se avistó: Benteveo. Fotografiala con F para completar su ficha."
     },
     {
       "id": "owl",
@@ -42,7 +71,120 @@
       "ecological_role": "Depredador de roedores e insectos grandes.",
       "unlock_percent": 15,
       "nocturnal": true,
+      "model": "owl",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.8,
+          0.62,
+          0.38
+        ],
+        [
+          0.96,
+          0.92,
+          0.84
+        ]
+      ],
+      "bonus": {
+        "stat": "night_waste_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos nocturnos"
+      },
       "unlock_message": "De noche, una lechuza de campanario vigila el claro."
+    },
+    {
+      "id": "zorzal",
+      "name": "Zorzal colorado",
+      "scientific_name": "Turdus rufiventris",
+      "description": "Ave cantora de vientre anaranjado, símbolo del monte nativo.",
+      "habitat": "Montes ribereños y jardines arbolados.",
+      "ecological_role": "Dispersa semillas de árboles nativos al comer frutos.",
+      "unlock_percent": 20,
+      "nocturnal": false,
+      "model": "bird",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.42,
+          0.38,
+          0.32
+        ],
+        [
+          0.85,
+          0.48,
+          0.2
+        ]
+      ],
+      "bonus": {
+        "stat": "interaction_range",
+        "op": "add",
+        "value": 0.3,
+        "text": "+0.3 m de alcance"
+      },
+      "unlock_message": "Se avistó: Zorzal colorado. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "comadreja",
+      "name": "Comadreja overa",
+      "scientific_name": "Didelphis albiventris",
+      "description": "Marsupial nocturno que lleva a sus crías en el marsupio.",
+      "habitat": "Montes, quebradas y zonas rurales.",
+      "ecological_role": "Come insectos, frutos y carroña; controla roedores y garrapatas.",
+      "unlock_percent": 30,
+      "nocturnal": true,
+      "model": "quadruped",
+      "scale": 0.9,
+      "colors": [
+        [
+          0.78,
+          0.76,
+          0.72
+        ],
+        [
+          0.15,
+          0.12,
+          0.1
+        ]
+      ],
+      "bonus": {
+        "stat": "compost_value_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% valor del compost"
+      },
+      "unlock_message": "Se avistó: Comadreja overa. Fotografiala con F para completar su ficha."
+    },
+    {
+      "id": "gato_montes",
+      "name": "Gato montés",
+      "scientific_name": "Leopardus geoffroyi",
+      "description": "Felino silvestre manchado, del tamaño de un gato doméstico.",
+      "habitat": "Montes nativos, pajonales y bordes de humedales.",
+      "ecological_role": "Depredador de roedores, aves y reptiles.",
+      "unlock_percent": 40,
+      "nocturnal": false,
+      "model": "quadruped",
+      "scale": 0.9,
+      "colors": [
+        [
+          0.72,
+          0.62,
+          0.42
+        ],
+        [
+          0.2,
+          0.16,
+          0.12
+        ]
+      ],
+      "bonus": {
+        "stat": "critical_chance",
+        "op": "add",
+        "value": 0.01,
+        "text": "+1% probabilidad de crítico"
+      },
+      "unlock_message": "Se avistó: Gato montés. Fotografiala con F para completar su ficha."
     },
     {
       "id": "skunk",
@@ -53,7 +195,58 @@
       "ecological_role": "Controla insectos y airea el suelo al excavar.",
       "unlock_percent": 45,
       "nocturnal": true,
+      "model": "skunk",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.06,
+          0.06,
+          0.07
+        ],
+        [
+          0.93,
+          0.93,
+          0.9
+        ]
+      ],
+      "bonus": {
+        "stat": "rare_chance_multiplier",
+        "op": "percent",
+        "value": 0.1,
+        "text": "+10% residuos raros"
+      },
       "unlock_message": "¡Apareció un zorrillo buscando insectos en la noche!"
+    },
+    {
+      "id": "fox",
+      "name": "Zorro gris",
+      "scientific_name": "Lycalopex gymnocercus",
+      "description": "Mamífero omnívoro que dispersa semillas y contribuye al control de pequeños animales.",
+      "habitat": "Pastizales, matorrales y ambientes abiertos.",
+      "ecological_role": "Omnívoro que participa en redes tróficas y dispersión de semillas.",
+      "unlock_percent": 60,
+      "nocturnal": false,
+      "model": "fox",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.55,
+          0.52,
+          0.48
+        ],
+        [
+          0.92,
+          0.84,
+          0.68
+        ]
+      ],
+      "bonus": {
+        "stat": "helper_speed_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% velocidad de los ayudantes"
+      },
+      "unlock_message": "¡Se observó un zorro gris en el bioma!"
     },
     {
       "id": "bat",
@@ -64,7 +257,58 @@
       "ecological_role": "Controla plagas de insectos nocturnos.",
       "unlock_percent": 80,
       "nocturnal": true,
+      "model": "bat",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.22,
+          0.16,
+          0.12
+        ],
+        [
+          0.14,
+          0.1,
+          0.08
+        ]
+      ],
+      "bonus": {
+        "stat": "offline_efficiency",
+        "op": "add",
+        "value": 0.02,
+        "text": "+2% eficiencia offline"
+      },
       "unlock_message": "Murciélagos sobrevuelan el bosque recuperado."
+    },
+    {
+      "id": "deer",
+      "name": "Venado de campo",
+      "scientific_name": "Ozotoceros bezoarticus",
+      "description": "Herbívoro nativo de pastizales y ambientes abiertos; su presencia indica un hábitat más saludable.",
+      "habitat": "Pastizales naturales y sabanas abiertas.",
+      "ecological_role": "Herbívoro nativo cuya presencia depende de hábitats bien conservados.",
+      "unlock_percent": 100,
+      "nocturnal": false,
+      "model": "deer",
+      "scale": 1.0,
+      "colors": [
+        [
+          0.55,
+          0.36,
+          0.2
+        ],
+        [
+          0.25,
+          0.16,
+          0.1
+        ]
+      ],
+      "bonus": {
+        "stat": "passive_multiplier",
+        "op": "percent",
+        "value": 0.05,
+        "text": "+5% ingreso por restauración"
+      },
+      "unlock_message": "¡El venado de campo volvió al ecosistema! Bioma restaurado."
     }
   ]
 }
