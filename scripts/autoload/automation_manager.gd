@@ -55,9 +55,12 @@ func building_passive_bonus() -> float:
 	return bonus
 
 
-## Ingreso directo de una construcción a un nivel dado ($/s, ya con multiplicadores).
+## Ingreso directo de una construcción a un nivel dado ($/s). Escala como el ingreso por
+## restauración (bioma × multiplicador pasivo), no con el valor de reciclaje: si no,
+## en los ciclos tardíos taparía todo lo demás.
 func building_income_at(building_id: String, level: int) -> float:
-	return float(GameData.get_building(building_id).get("income_per_level", 0.0)) * level * Economy.income_multiplier()
+	var multiplier := Economy.current_stat("passive_multiplier") * Economy.biome_value_multiplier()
+	return float(GameData.get_building(building_id).get("income_per_level", 0.0)) * level * multiplier
 
 
 func buildings_income_per_second() -> float:

@@ -9,6 +9,7 @@ Todos los números de balance viven en `data/`. Este documento explica qué sign
 | `data/balance/economy.json` | Stats base (jugador, crítico, combo, ayudantes, offline, Semillas…), duración de día y noche, radio de la estación, Renacer, cámara de fotos, autoguardado, modos de compra. |
 | `data/upgrades/upgrades.json` | Mejoras: coste base, crecimiento, nivel máximo, efectos y cómo se muestran. |
 | `data/automation/automation.json` | Voluntarios, drones y compostadora: coste, crecimiento, condición de desbloqueo y parámetros de trabajo. |
+| `data/buildings/buildings.json` | Construcciones que se colocan en el mapa (depuradora del arroyo): máximo por bioma, coste de construir y de mejorar, reglas de colocación, ingreso y recolección automática. |
 | `data/waste/waste_types.json` | Tipos de residuo: recompensa, espacio en la bolsa y aspecto. |
 | `data/biomes/biomes.json` | Orden de los biomas y condición para desbloquear cada uno. |
 | `data/biomes/<bioma>.json` | Residuos del bioma, `trash_target`, multiplicadores de valor y de Semillas, mecánica, aspecto, agua, zonas (con barrera y multiplicador) y reaparición. |
@@ -90,12 +91,19 @@ ingreso/s = restauración% × per_restoration_percent × (1 + bonus_per_planted_
   Todos los ayudantes compiten por la misma basura, así que la oferta pone un techo.
 - **Compostadora:** tiene nivel máximo (20): más niveles que material no rinden. Cada residuo depositado (por el jugador o un ayudante) suma 1 unidad de material (tope `stock_cap`). Procesa `nivel × units_per_second_per_level` unidades/s y cada una vale `value_per_unit × value_multiplier`.
 
+- **Depuradora del arroyo (construcción):** se coloca a mano en la orilla del agua desde *Automatización → Construir* (fantasma verde = se puede, rojo = no, con el motivo). Hasta `max_per_biome` (4) por bioma.
+  - Construir la `n`-ésima cuesta `base_cost × cost_growth^n` ($2000 × 2.2^n); mejorarla del nivel `L` al siguiente, `upgrade_base_cost × upgrade_growth^(L−1)` ($1500 × 1.65^(L−1)), hasta el nivel 10.
+  - Ingreso directo: `income_per_level × nivel × passive_multiplier × multiplicador del bioma` ($3/s por nivel en el Bosque). Escala como el ecoturismo y no con el valor de reciclaje: con ese multiplicador (×200–700 al final) tapaba todo lo demás (en la simulación llegó al 69% del ingreso).
+  - Suma `passive_bonus_per_level` (2%) por nivel al ingreso por restauración, igual que los árboles.
+  - Cada `interval_seconds` (5 s) atrae `items_base + floor((nivel−1)/levels_per_extra_item)` residuos libres a menos de `radius` (9 m) y los recicla al `value_factor` (80%).
+  - Reglas de colocación: dentro del mapa, en una zona abierta, fuera del agua pero a menos de `max_water_distance` (7 m) de ella, lejos de la estación (9 m), de otra construcción (6 m) y de árboles; sin troncos ni barreras en la huella; y con la plata para pagarla.
+
 **Plantar árboles (noche, tecla T):** el árbol `n` cuesta `planting.base_cost × planting.growth^n`; cada uno sube el ingreso por restauración un `bonus_per_planted_tree` (3%) y suma `restoration_per_tree` (0.5%) de restauración.
 
 **Progreso offline:** al volver se cuentan como máximo `offline_cap_hours` (8 h + 1 h por nivel de *Bitácora de campo*):
 
 ```
-ganado = (ingreso por restauración + voluntarios/drones) × segundos × offline_efficiency (80% base, tope 100%)
+ganado = (ingreso por restauración + voluntarios/drones + depuradoras) × segundos × offline_efficiency (80% base, tope 100%)
        + material de compost procesable en ese tiempo × valor × offline_efficiency
 ```
 
@@ -118,7 +126,7 @@ Con `restore_seeds` 3, `first_restore_bonus` 2, `repeat_factor` 0.7, `repeat_flo
 
 **Jefes (montañas de basura):** `data/bosses/bosses.json`. Al `spawn_percent` (60%) aparece el jefe del bioma; persigue al jugador y cada `interval` s marca un cono rojo y lanza una onda (se esquiva saltando). La aspiradora le baja la vida (`boss_damage_per_second` × fuerza de succión, a `boss_range_factor` × su alcance); cada 10% suelta residuos y al vencerlo se parte en 2 pedazos. **Hasta vencerlos a todos la restauración no pasa del `gate_percent` (90%).** El jugador tiene 100 de vida, regenera 8/s tras 4 s sin daño; si se desmaya pierde la bolsa y vuelve a la estación.
 
-- **Se reinicia:** dinero (arranca en `starting_money`), mejoras y automatización (salvo los voluntarios de *Convocatoria*), residuos, zonas, compost y árboles plantados.
+- **Se reinicia:** dinero (arranca en `starting_money`), mejoras y automatización (salvo los voluntarios de *Convocatoria*), construcciones, residuos, zonas, compost y árboles plantados.
 - **Se conserva:** Semillas, talentos, especies avistadas y fotografiadas, logros, biomas y estadísticas.
 
 Restaurar un bioma desbloquea el siguiente (`biomes.json`).
@@ -164,6 +172,10 @@ Los biomas avanzados tienen metas más bajas: llegás a ellos con talentos y esp
 | Drones de recolección | 2500 | 1.18 | 12 | 50% de restauración · reciclan al 85% |
 | Compostadora | 400 | 1.20 | 20 | 20 residuos recogidos en total · 0.05 u/s por nivel, $3 por unidad |
 
+| Construcción | Construir | Mejorar | Máx. | Se desbloquea |
+|---|---|---|---|---|
+| Depuradora del arroyo | $2000 × 2.2^n (4 por bioma) | $1500 × 1.65^(nivel−1) | Nv. 10 | 35% de restauración · $3/s por nivel × bioma, +2% de ecoturismo por nivel, junta residuos a 9 m |
+
 | Otros | Valor |
 |---|---|
 | Árboles | $120 × 1.2^n, hasta 50 por ciclo, +1% de restauración y +3% de ecoturismo cada uno |
@@ -187,21 +199,22 @@ Usa las fórmulas reales (`Economy`, `AutomationManager`, `ProgressionManager`) 
 
 ### Resultado
 
-| Ciclo | Bioma | Duración | Dinero del ciclo | Semillas del Renacer | Semillas acumuladas | Nivel de «Valor» | Árboles |
-|---|---|---|---|---|---|---|---|
-| 1 | Bosque | **53 min** | $95K | 13 | 13 | 27 | 14 |
-| 2 | Humedal | 40 min | $350K | 15 | 28 | 38 | 22 |
-| 3 | Costa | 33 min | $1.1M | 17 | 45 | 52 | 30 |
-| 4 | Pastizal | 27 min | $4.5M | 22 | 67 | 64 | 40 |
-| 5+ | rotan los 4 | 25–40 min | $290K–$6.9M | 5–10 | +6–10 por ciclo | 36–67 | 23–43 |
+| Ciclo | Bioma | Duración | Dinero del ciclo | Semillas del Renacer | Semillas acumuladas | Nivel de «Valor» | Árboles | Depuradoras (niveles) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Bosque | **53 min** | $90K | 13 | 13 | 25 | 14 | 1 (2) |
+| 2 | Humedal | 39 min | $420K | 15 | 28 | 38 | 22 | 3 (18) |
+| 3 | Costa | 32 min | $1.5M | 17 | 45 | 49 | 32 | 4 (36) |
+| 4 | Pastizal | 27 min | $5.3M | 22 | 67 | 64 | 39 | 4 (40) |
+| 5+ | rotan los 4 | 27–40 min | $340K–$10M | 5–10 | +5–10 por ciclo | 36–70 | 24–41 | 3–4 (14–40) |
 
 - **Primer Renacer a los 53 minutos** (objetivo 45–60), con el jefe del Bosque vencido en ~1.5 min.
-- **Mucha basura y sin esperas:** el mapa arranca con 300+ residuos y nunca se vacía; la mayor espera entre compras es de 167 s (p95 41 s, mediana 2 s).
-- **Semillas escasas y sostenidas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (115 Semillas) se completa a las ~5 h 40 min** (ciclo 10).
-- **Los ciclos no colapsan:** 25–40 min según el bioma (el Pastizal, el más rico, es el más corto).
+- **Mucha basura y sin esperas:** el mapa arranca con 300+ residuos y nunca se vacía; la mayor espera entre compras es de 170 s (p95 33 s, mediana 2 s).
+- **Semillas escasas y sostenidas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (115 Semillas) se completa a las ~5 h 40 min** (minuto 338).
+- **Los ciclos no colapsan:** 27–40 min según el bioma (el Pastizal, el más rico, es el más corto).
+- **Depuradoras:** la primera se construye cerca del final del primer Bosque; desde la Costa hay 4 casi siempre al nivel máximo. En el Bosque y el Humedal compiten por la plata con las mejoras.
 - **Jefes:** el primero tarda ~1.5 min en caer; con la succión al máximo, ~1 min.
-- **De dónde sale el dinero (10 h, $53M en total):** jugador 25%, voluntarios y drones 36%, compostadora 35%, ecoturismo 4%.
-- **Ningún multiplicador domina:** al final (medido en el Humedal) el multiplicador de un residuo recogido es ×149, repartido (en escala logarítmica) en mejora de Valor 39%, combo y crítico 26%, bioma 12%, zonas/raros/noche 12%, talentos y especies 11%.
+- **De dónde sale el dinero (10 h, $64M en total):** jugador 20%, voluntarios, drones y recolección de las depuradoras 30%, compostadora 28%, ecoturismo + ingreso directo de las depuradoras 22%.
+- **Ningún multiplicador domina:** al final de la corrida el multiplicador de un residuo recogido es ×53, repartido (en escala logarítmica) en combo y crítico 32%, mejora de Valor 24%, bioma 15%, zonas/raros/noche 15%, talentos y especies 13%.
 
 ### Cómo se lee la curva
 

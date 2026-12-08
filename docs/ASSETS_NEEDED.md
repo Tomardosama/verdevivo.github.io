@@ -53,6 +53,8 @@ Formato: `.ogg` (Vorbis), mono para efectos, estéreo para música y ambiente. L
 | `boss_defeated.ogg` | Jefe o pedazo vencido | Derrumbe de basura + acorde positivo. |
 | `player_hurt.ogg` | Te alcanza una onda | Golpe sordo, sin gritos. |
 | `player_faint.ogg` | Te desmayás | Tono descendente suave. |
+| `build_place.ogg` | Colocar una construcción | Golpe de herramienta + "clunk" de máquina que arranca. |
+| `build_denied.ogg` | Clic en un lugar en rojo | "Bup" corto y grave, sin agresividad. |
 
 ### Ambiente por bioma (`assets/audio/ambient/`, en bucle, 1–3 min)
 
@@ -105,7 +107,14 @@ La vegetación de fondo se dibuja con `MultiMeshInstance3D`: con modelos finales
 | `recycling_station.glb` | Estación de reciclaje del centro (el anillo animado y las luces se mantienen). |
 | `volunteer.glb` | Voluntario con chaleco y bolsa. |
 | `drone.glb` | Dron de recolección (cuatro rotores). |
+| `compost_bin.glb` | Compostera de tablas junto a la estación (~1.5 × 1.5 × 1 m, tapa abierta). Va en `props.compost_bin`. Si se usa, el montón de abono que crece se pierde: dejar un nodo `Pile` o usar la primitiva. |
 | `vacuum.glb` | Aspiradora en primera persona (tubo + boquilla), ~60 cm, apuntando a −Z. Va en `data/art/models.json` → `props.vacuum`. |
+
+### Construcciones (`assets/models/buildings/`)
+
+| Archivo | Qué es |
+|---|---|
+| `stream_purifier.glb` | Depuradora del arroyo, ~3.5 × 3.5 m y ~2.2 m de alto: base de hormigón, pileta, dos tanques y un caño que sale hacia −Z (hacia el agua). Va en `data/art/models.json` → `buildings.purifier`. El fantasma verde/rojo del modo construir usa siempre la primitiva. |
 
 ### Jefes de basura (`assets/models/bosses/`)
 

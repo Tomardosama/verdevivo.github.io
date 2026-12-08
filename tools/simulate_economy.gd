@@ -192,7 +192,9 @@ func _refresh_cache() -> void:
 		"helpers": helper_rate,
 		"compost_units": automation.call("compost_units_per_second"),
 		"compost_value": automation.call("compost_value_per_unit"),
-		"passive": automation.call("passive_income_per_second"),
+		# Depuradoras: su ingreso directo va junto al pasivo (que ya trae su bonus).
+		"passive": float(automation.call("passive_income_per_second")) + float(automation.call("buildings_income_per_second")),
+		"buildings_collect": _buildings_collect_rate(),
 		"percent": progression.call("restoration_percent"),
 		"raw_percent": progression.call("raw_restoration_percent"),
 		"vacuum": economy.call("current_stat", "vacuum_unlocked") >= 1.0,
@@ -294,7 +296,8 @@ func _fight_boss(time: float) -> bool:
 ## Jugador y ayudantes compiten por los residuos activos.
 func _collect(_time: float, fighting: bool = false) -> void:
 	var player_rate := 0.0 if fighting else _player_items_per_second()
-	var helper_rate := float(_stats["helpers"])
+	var building_rate := float(_stats["buildings_collect"])
+	var helper_rate := float(_stats["helpers"]) + building_rate
 	var demand := (player_rate + helper_rate) * DT
 	if demand <= 0.0 or active_trash <= 0.0:
 		return
@@ -306,7 +309,12 @@ func _collect(_time: float, fighting: bool = false) -> void:
 	if bool(_stats["vacuum"]):
 		vacuum_value = lerpf(1.0, float(data.call("balance", "vacuum.value_factor", 1.0)), VACUUM_SHARE)
 	var player_money := player_items * _reward_cache * _bonus_cache * float(_stats["income"]) * vacuum_value
-	var helper_money := helper_items * _reward_cache * float(_stats["income"]) * float(_stats["helper_factor"])
+	# Lo de las depuradoras cuenta como automatización (columna de ayudantes).
+	var helper_factor := float(_stats["helper_factor"])
+	if helper_rate > 0.0 and building_rate > 0.0:
+		var building_factor := float(((data.call("get_building", "purifier") as Dictionary).get("collect", {}) as Dictionary).get("value_factor", 0.8))
+		helper_factor = (helper_factor * (helper_rate - building_rate) + building_factor * building_rate) / helper_rate
+	var helper_money := helper_items * _reward_cache * float(_stats["income"]) * helper_factor
 	state.call("add_money", player_money + helper_money)
 	collected_fraction += collected
 	var whole := int(collected_fraction)
@@ -318,6 +326,22 @@ func _collect(_time: float, fighting: bool = false) -> void:
 	minute_income["helpers"] += helper_money
 	total_income["player"] += player_money
 	total_income["helpers"] += helper_money
+
+
+## Residuos por segundo que juntan solas las depuradoras: lo que permite su intervalo,
+## pero nunca más que la basura nueva que cae dentro de su radio (parte del mapa).
+func _buildings_collect_rate() -> float:
+	var supply: float = automation.call("trash_supply_per_second")
+	var side := float(data.call("world_param", "size", 120.0))
+	var rate := 0.0
+	for entry: Dictionary in state.get("buildings"):
+		var building_id := str(entry.get("id", ""))
+		var collect: Dictionary = (data.call("get_building", building_id) as Dictionary).get("collect", {})
+		var radius := float(collect.get("radius", 9.0))
+		var items := float(automation.call("building_collect_items", building_id, int(entry.get("level", 1))))
+		var share := PI * radius * radius / (side * side)
+		rate += minf(items / maxf(0.5, float(collect.get("interval_seconds", 5.0))), supply * share)
+	return rate
 
 
 func _player_items_per_second() -> float:
@@ -405,6 +429,15 @@ func _buy(time: float) -> void:
 			state.call("spend_money", best_cost)
 			var trees: Array[Vector2] = state.get("planted_trees")
 			trees.append(Vector2(trees.size(), 0))
+		elif best_id.begins_with("build:"):
+			state.call("spend_money", best_cost)
+			var count := int(state.call("building_count", best_id.substr(6)))
+			state.call("add_building", best_id.substr(6), Vector2(count * 8.0, -44.0), 0.0)
+			state.call("increment_stat", "buildings_built")
+		elif best_id.begins_with("bup:"):
+			state.call("spend_money", best_cost)
+			var entry: Dictionary = (state.get("buildings") as Array)[int(best_id.substr(4))]
+			entry["level"] = int(entry.get("level", 1)) + 1
 		else:
 			state.call("spend_money", best_cost)
 			state.call("set_upgrade_level", best_id, int(state.call("upgrade_level", best_id)) + 1)
@@ -424,9 +457,23 @@ func _purchasables() -> Array[Dictionary]:
 			items.append(item)
 	if not is_day:
 		items.append({"id": "tree"})
+	# Construcciones: levantar otra (si hay lugar) y mejorar cada una.
+	for definition: Dictionary in data.get("buildings"):
+		var building_id := str(definition.get("id", ""))
+		if not bool(progression.call("condition_met", definition.get("unlock", {}))):
+			continue
+		if int(state.call("building_count", building_id)) < int(definition.get("max_per_biome", 1)):
+			items.append({"id": "build:" + building_id})
+	var built: Array = state.get("buildings")
+	for index in range(built.size()):
+		items.append({"id": "bup:%d" % index})
 	var available: Array[Dictionary] = []
 	for item in items:
 		var item_id := str(item.get("id", ""))
+		if item_id.begins_with("build:") or item_id.begins_with("bup:"):
+			if _next_cost(item_id) < INF:
+				available.append(item)
+			continue
 		if item_id == "tree" or not bool(economy.call("is_maxed", item_id, int(state.call("upgrade_level", item_id)))):
 			if _is_useful(item):
 				available.append(item)
@@ -455,6 +502,13 @@ func _next_cost(item_id: String) -> float:
 		if planted >= int(data.call("balance", "planting.max_trees", 0)):
 			return INF
 		return economy.call("tree_cost", planted)
+	if item_id.begins_with("build:"):
+		var building_id := item_id.substr(6)
+		return economy.call("building_cost", building_id, int(state.call("building_count", building_id)))
+	if item_id.begins_with("bup:"):
+		var entry: Dictionary = (state.get("buildings") as Array)[int(item_id.substr(4))]
+		var cost := float(economy.call("building_upgrade_cost", str(entry.get("id", "")), int(entry.get("level", 1))))
+		return cost if cost >= 0.0 else INF
 	return economy.call("upgrade_cost", item_id, int(state.call("upgrade_level", item_id)))
 
 
@@ -552,6 +606,8 @@ func _csv_header() -> String:
 		columns.append("lvl_" + str(item.get("id", "")))
 	for item: Dictionary in data.get("automation"):
 		columns.append("lvl_" + str(item.get("id", "")))
+	columns.append("buildings")
+	columns.append("building_levels")
 	return ",".join(columns)
 
 
@@ -583,6 +639,8 @@ func _csv_row(time: float) -> String:
 		values.append("%d" % int(state.call("upgrade_level", str(item.get("id", "")))))
 	for item: Dictionary in data.get("automation"):
 		values.append("%d" % int(state.call("upgrade_level", str(item.get("id", "")))))
+	values.append("%d" % (state.get("buildings") as Array).size())
+	values.append("%d" % int(automation.call("building_levels")))
 	return ",".join(values)
 
 

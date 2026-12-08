@@ -24,7 +24,7 @@
         "min_reach": 6.5,
         "max_reach": 16.0
       },
-      "income_per_level": 1.2,
+      "income_per_level": 3.0,
       "passive_bonus_per_level": 0.02,
       "collect": {
         "interval_seconds": 5.0,

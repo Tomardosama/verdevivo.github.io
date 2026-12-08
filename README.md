@@ -10,10 +10,11 @@
 2. Llevalos a la estación de reciclaje y apretá **E** para cobrar.
 3. Comprá mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
 4. Comprá la **aspiradora**: mientras mantenés el clic arrastra todo lo que tenés adelante y lo va tragando (hasta 8 residuos a la vez). Mejorá su alcance y su fuerza de succión. Si la bolsa se llena, te avisa.
-5. Contratá voluntarios y drones, y armá la compostadora: trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
-6. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
-7. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivás saltando. Vencela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
-8. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
+5. Contratá voluntarios y drones, y comprá la compostadora (la compostera está al lado de la estación y muestra cuánto material tiene): trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
+6. Desde el 35% de restauración, **construí depuradoras** en la orilla del agua (*Automatización → Construir*): un fantasma te sigue la mira, en verde se puede y en rojo te dice por qué no. Hasta 4 por bioma; mejoralas desde la misma lista. Dan ingreso, suben el ecoturismo y juntan solas la basura de alrededor.
+7. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
+8. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivás saltando. Vencela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
+9. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
 
 ## Contenido
 
@@ -28,6 +29,8 @@
   - de noche aparecen residuos raros que brillan y fauna nocturna;
   - es el momento de plantar árboles con **T**.
 - **Zonas**: dos sectores grandes del mapa cerrados por una línea de troncos o un alambrado. Se abren al 35% y al 70% de restauración y en ese momento se llenan de basura que vale más (×1.5 y ×2). Mientras están cerrados no aparece nada adentro.
+- **Construcciones**: depuradoras del arroyo que se colocan a mano (modo construir verde/rojo, girar con R o la rueda) y se mejoran hasta el nivel 10.
+- **Mundo sólido**: los árboles tienen tronco con colisión y las piedras chicas se pasan por arriba caminando. La aspiradora también le «roba» la basura que un voluntario iba a buscar.
 - **Paisaje**: el mapa está rodeado por una franja de vegetación, lomadas y montañas lejanas (en la Costa, el mar sigue hasta el horizonte); muros invisibles en el borde.
 - **Prestigio** «Renacer del bioma», con un árbol de 21 talentos permanentes (entre ellos *Salto de tero*, el doble salto). Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
 - **Economía:**
@@ -56,6 +59,7 @@
 | Reciclar en la estación | E | B |
 | Fotografiar | F | X |
 | Plantar árbol (de noche) | T | Y |
+| Construir (en modo construir) / girar / cancelar | Clic izquierdo / R o rueda / clic derecho o Esc | RT / RB / Back |
 | Soltar el mouse para la tienda | Tab o clic derecho | Back |
 | Pausa | Esc | Start |
 
