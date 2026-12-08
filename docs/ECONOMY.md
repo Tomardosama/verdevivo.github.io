@@ -6,13 +6,17 @@ Todos los números de balance viven en `data/`. Este documento explica qué sign
 
 | Archivo | Contenido |
 |---|---|
-| `data/balance/economy.json` | Stats base del jugador, duración de día y noche, radio de la estación, premio de prestigio, intervalo de autoguardado, modos de compra. |
+| `data/balance/economy.json` | Stats base (jugador, crítico, combo, ayudantes, offline, Semillas…), duración de día y noche, radio de la estación, Renacer, cámara de fotos, autoguardado, modos de compra. |
 | `data/upgrades/upgrades.json` | Mejoras: coste base, crecimiento, nivel máximo, efectos y cómo se muestran. |
 | `data/automation/automation.json` | Voluntarios, drones y compostadora: coste, crecimiento, condición de desbloqueo y parámetros de trabajo. |
 | `data/waste/waste_types.json` | Tipos de residuo: recompensa, espacio en la bolsa y aspecto. |
-| `data/biomes/temperate_forest.json` | Cantidad de residuos (`trash_target`), semillas de generación, zonas (y dónde reaparece basura), ritmo de reaparición y archivo de especies. |
-| `data/species/temperate_forest.json` | Especies y el % de restauración que las atrae. |
-| `data/achievements/achievements.json` | Logros, su condición y su id para Steam. |
+| `data/biomes/biomes.json` | Orden de los biomas y condición para desbloquear cada uno. |
+| `data/biomes/<bioma>.json` | Residuos del bioma, `trash_target`, multiplicadores de valor y de Semillas, mecánica, aspecto, agua, zonas (con barrera y multiplicador) y reaparición. |
+| `data/species/<bioma>.json` | Especies: % que las atrae, ficha del bestiario, arquetipo y colores del modelo, bonus permanente al fotografiarlas. |
+| `data/talents/talents.json` | Árbol de talentos: ramas, costes en Semillas por rango, requisitos y efectos. |
+| `data/achievements/achievements.json` | 43 logros, su condición y su id para Steam (`ACH_…`). |
+| `data/missions/missions.json` | Misiones cortas de la primera hora y su recompensa. |
+| `data/tutorial/tutorial.json` | Pasos del tutorial y qué los completa. |
 
 ## Fórmulas
 
@@ -30,18 +34,26 @@ coste_n = coste(nivel) × (growth^n − 1) / (growth − 1)
 
 El modo **Máx.** calcula cuántos niveles alcanza el dinero con la inversa de esa suma, sin pasarse del `max_level`.
 
-**Stats** (velocidad, bolsa, alcance, turno, multiplicador de reciclaje):
+**Stats** (velocidad, bolsa, alcance, turno, multiplicador de reciclaje, crítico, combo, ayudantes, offline, Semillas…):
 
 ```
-stat = (base + Σ efectos "add" × nivel) × Π (efecto "mult" ^ nivel)
+stat = (base + Σ "add") × Π "mult" × (1 + Σ "percent")
 ```
+
+Suman tres fuentes, todas con los mismos tres tipos de efecto:
+
+- **Mejoras y automatización:** cada efecto se multiplica por el nivel (`mult` se eleva al nivel).
+- **Talentos:** igual, por rango.
+- **Especies fotografiadas:** su `bonus` cuenta una vez; los `add`/`percent` se escalan por `species_bonus_multiplier` (talento *Red de guardaparques*).
 
 **Ingreso por depósito:**
 
 ```
-ingreso = Σ recompensa de cada residuo en la bolsa × value_multiplier
-value_multiplier = 1.25 ^ nivel de "Valor de reciclaje"
+ingreso = Σ recompensa de cada residuo en la bolsa × value_multiplier × value_multiplier del bioma
+value_multiplier = 1.25 ^ nivel de "Valor de reciclaje" × (1 + talentos y especies en %)
 ```
+
+La recompensa de cada residuo ya incluye el `reward_multiplier` de la zona donde estaba (×1.5 en la segunda zona, ×2 en la tercera), y ×5 si es raro.
 
 Antes era `× (1 + nivel)`: +100% por nivel con precios lineales, lo que rompía la economía después de unos pocos niveles.
 
@@ -61,7 +73,7 @@ Un bosque más sano ensucia menos. De noche, con probabilidad `night_waste_chanc
 ingreso/s = restauración% × per_restoration_percent × (1 + bonus_per_planted_tree × árboles)
 ```
 
-**Recolección manual:** recoger antes de `window_seconds` desde la última recogida sube el combo: `multiplicador = min(1 + step × (combo − 1), max_multiplier)` → ×1.1, ×1.2… hasta ×2. Además hay `critical.chance` (8%) de crítico ×3.
+**Recolección manual:** recoger antes de `window_seconds` desde la última recogida sube el combo: `multiplicador = min(1 + step × (combo − 1), combo_max_multiplier)` → ×1.1, ×1.2… hasta ×2 (más con *Racha*). Además hay `critical_chance` (8% base) de crítico ×`critical_multiplier` (3).
 
 **Automatización:** todo tiene precio exponencial como las mejoras.
 
@@ -75,13 +87,39 @@ ingreso/s = restauración% × per_restoration_percent × (1 + bonus_per_planted_
 **Progreso offline:** al volver se cuentan como máximo `offline_cap_hours` (8 h + 1 h por nivel de *Bitácora de campo*):
 
 ```
-ganado = (ingreso por restauración + voluntarios/drones) × segundos × offline.efficiency (80%)
-       + material de compost procesable en ese tiempo × valor × 80%
+ganado = (ingreso por restauración + voluntarios/drones) × segundos × offline_efficiency (80% base, tope 100%)
+       + material de compost procesable en ese tiempo × valor × offline_efficiency
 ```
 
 Si pasaron menos de `offline.min_seconds` (60 s) no se muestra el panel.
 
-**Prestigio:** al llegar al 100% de restauración, el bioma vuelve a llenarse de residuos (nuevas posiciones con semilla `trash_seed + prestigios`) y se ganan `money_reward_per_prestige × número de prestigio`. Se conservan dinero, mejoras, especies, zonas y logros. (La Fase 3 lo reemplaza por Semillas y árbol de talentos.)
+**Renacer del bioma** (reemplaza al prestigio con premio en dinero): con el bioma al 100% se elige un bioma desbloqueado y se renace en él.
+
+```
+Semillas = max(min_seeds, floor(√(dinero ganado en el ciclo / seed_divisor) × seed_multiplier × seed_multiplier del bioma))
+```
+
+Con `seed_divisor` = 100: $2.500 en el ciclo → 5 Semillas; $10.000 → 10.
+
+- **Se reinicia:** dinero (arranca en `starting_money`), mejoras y automatización (salvo los voluntarios de *Convocatoria*), residuos, zonas, compost y árboles plantados.
+- **Se conserva:** Semillas, talentos, especies avistadas y fotografiadas, logros, biomas y estadísticas.
+
+Restaurar un bioma desbloquea el siguiente (`biomes.json`).
+
+**Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 20 talentos en 3 ramas, con 111 Semillas en total para completar el árbol.
+
+**Biomas:**
+
+| Bioma | Residuos | Valor | Semillas | Mecánica |
+|---|---|---|---|---|
+| Bosque templado | 48 | ×1 | ×1 | — |
+| Humedal · Bañados del Este | 56 | ×1.8 | ×1.25 | Lo que flota avanza con la corriente (`speed`). |
+| Costa atlántica | 60 | ×3 | ×1.5 | Cada `interval` s la marea deja `amount` residuos en la orilla. |
+| Pastizal y quebradas | 64 | ×5 | ×2 | Cada `interval` s una ráfaga empuja `push` m los residuos livianos. |
+
+**Zonas:** la primera está abierta; la segunda (35%) tiene una barrera de troncos y la tercera (70%) un alambrado. Las barreras bloquean el paso y se hunden al llegar al hito (o al empezar el ciclo, con *Corredor biológico*). Los ayudantes no recogen en zonas cerradas.
+
+**Especies:** 10 por bioma. Al avistarlas (por % de restauración) aparecen en el mundo; fotografiarlas con **F** completa su ficha y activa su bonus permanente (+5% ingresos, +0.2 m/s, +1% crítico, +2% offline, +5% Semillas…).
 
 ## Valores actuales
 
@@ -108,4 +146,5 @@ El dinero es `float` de doble precisión (hasta ~1e308). Se muestra con `Economy
 
 ## Pendiente
 
-- La curva completa (primer prestigio a los 45–60 min, siempre una compra a menos de 2 min) se ajusta en la Fase 4 con `tools/simulate_economy.gd`.
+- La curva completa (primer Renacer a los 45–60 min, siempre una compra a menos de 2 min) se ajusta en la Fase 4 con `tools/simulate_economy.gd`.
+- Una simulación del primer ciclo recogiendo solo el lote inicial da unos $900 y 3 Semillas; con ayudantes y más tiempo de juego sube. A calibrar con el simulador.

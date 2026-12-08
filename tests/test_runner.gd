@@ -43,6 +43,15 @@ func _run() -> void:
 	_test_combo_and_costs()
 	await _test_spawner_persistence()
 	await _test_main_scene_determinism()
+	_test_phase3_data()
+	_test_talent_and_species_stats()
+	_test_seeds_and_talent_purchase()
+	_test_rebirth()
+	_test_missions()
+	_test_photographs()
+	_test_v3_migration()
+	await _test_zones_and_mechanics()
+	await _test_all_biomes_build()
 
 	_cleanup()
 	print("")
@@ -90,7 +99,7 @@ func _test_data_loaded() -> void:
 	var data := _autoload("GameData")
 	_check((data.get("upgrades") as Array).size() == 6, "6 mejoras en upgrades.json")
 	_check((data.get("automation") as Array).size() == 3, "3 automatizaciones en automation.json")
-	_check((data.get("species") as Array).size() == 6, "6 especies (3 nocturnas) vía species_file")
+	_check((data.get("species") as Array).size() == 10, "10 especies en el bioma activo (bosque)")
 	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
 	_check((data.call("night_waste_types") as Array).size() == 2, "2 tipos de residuo nocturnos")
 	_check((data.get("achievements") as Array).size() >= 4, "logros cargados")
@@ -188,7 +197,7 @@ func _test_save_roundtrip() -> void:
 	_check(dynamic.size() == 1 and int(dynamic[0]["id"]) == dynamic_id and bool(dynamic[0]["rare"]), "residuo reaparecido (raro) restaurado")
 	_check(int(game_state.get("next_dynamic_id")) == dynamic_id + 1, "contador de ids dinámicos restaurado")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 3, "save_version = 3 en el archivo")
+	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 4, "save_version = 4 en el archivo")
 	_cleanup()
 
 
@@ -228,22 +237,23 @@ func _test_progression() -> void:
 	_check(int(progression.call("restoration_percent")) == 25, "12/48 = 25%")
 	progression.call("evaluate")
 	_check((game_state.get("species_unlocked") as Array).has("bird"), "hornero desbloqueado al 25%")
-	_check(emitted == ["restore_25"], "logro del 25% emitido una vez")
+	_check(emitted.count("restore_25") == 1, "logro del 25% emitido una vez")
+	var emitted_count := emitted.size()
 	progression.call("evaluate")
-	_check(emitted.size() == 1, "evaluar de nuevo no repite el logro")
+	_check(emitted.size() == emitted_count, "evaluar de nuevo no repite logros")
 	game_state.call("save_game")
 	game_state.call("reset_to_defaults")
 	game_state.call("load_game")
 	progression.call("evaluate", true)
 	progression.call("evaluate")
-	_check(emitted.size() == 1, "tras recargar no se repite el logro")
+	_check(emitted.size() == emitted_count, "tras recargar no se repiten logros")
 	progression.disconnect("achievement_unlocked", on_achievement)
 	_cleanup()
 
 
 func _test_input_map() -> void:
 	_begin("InputMap definido en project.godot")
-	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T}
+	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T, "photo": KEY_F}
 	for action: String in expected:
 		_check(InputMap.has_action(action), "existe la acción %s" % action)
 		var keys: Array[int] = []
@@ -308,7 +318,7 @@ func _test_v2_migration() -> void:
 		"stats": {"lifetime_trash": 30, "play_time_seconds": 100.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v2)
-	_check(int(migrated.get("save_version", 0)) == 3, "save_version sube a 3")
+	_check(int(migrated.get("save_version", 0)) == 4, "save_version sube hasta 4")
 	_check(int((migrated["world"] as Dictionary).get("cycle_trash_collected", -1)) == 4, "restauración del ciclo = índices recogidos")
 	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
 	game_state.call("from_dict", migrated)
@@ -396,4 +406,258 @@ func _test_spawner_persistence() -> void:
 	_check(int(spawner.call("active_count")) == 49, "al recargar vuelven los 48 iniciales + 1 dinámico")
 	spawner.queue_free()
 	await process_frame
+	_cleanup()
+
+
+# --- Fase 3 --------------------------------------------------------------
+
+func _test_phase3_data() -> void:
+	_begin("Contenido de la Fase 3 en JSON")
+	var data := _autoload("GameData")
+	var biome_ids: Array = data.call("biome_ids")
+	_check(biome_ids == ["temperate_forest", "wetland", "atlantic_coast", "grassland"], "4 biomas en orden")
+	_check((data.get("all_species") as Array).size() == 40, "40 especies en total")
+	for biome_id: String in biome_ids:
+		var species: Array = data.call("species_of", biome_id)
+		_check(species.size() >= 8 and species.size() <= 12, "%s tiene 8–12 especies" % biome_id)
+		var biome: Dictionary = data.call("get_biome", biome_id)
+		_check(not str((biome.get("mechanic", {}) as Dictionary).get("type", "")).is_empty(), "%s define su mecánica" % biome_id)
+		var waste_ids: Array = biome.get("waste_types", [])
+		for waste_id: Variant in waste_ids:
+			_check(not (data.call("get_waste", str(waste_id)) as Dictionary).is_empty(), "%s: el residuo %s existe" % [biome_id, waste_id])
+	for species: Dictionary in data.get("all_species"):
+		var bonus: Dictionary = species.get("bonus", {})
+		_check(not str(species.get("scientific_name", "")).is_empty() and not str(species.get("ecological_role", "")).is_empty(), "%s: nombre científico y rol" % species.get("id"))
+		_check(float(data.call("base_stat", str(bonus.get("stat", "")))) != 0.0 or str(bonus.get("op")) == "add", "%s: bonus sobre un stat existente" % species.get("id"))
+	var talents: Array = data.get("talents")
+	_check(talents.size() >= 15 and talents.size() <= 25, "15–25 talentos (hay %d)" % talents.size())
+	for talent: Dictionary in talents:
+		for required: Variant in talent.get("requires", []):
+			_check(not (data.call("get_talent", str(required)) as Dictionary).is_empty(), "%s requiere un talento existente" % talent.get("id"))
+	var achievements: Array = data.get("achievements")
+	_check(achievements.size() >= 40, "40+ logros (hay %d)" % achievements.size())
+	var steam_names: Array[String] = []
+	for achievement: Dictionary in achievements:
+		var steam_name := str(achievement.get("steam_api_name", ""))
+		_check(steam_name.begins_with("ACH_") and not steam_names.has(steam_name), "%s: nombre Steam único" % achievement.get("id"))
+		steam_names.append(steam_name)
+	_check((data.get("missions") as Array).size() >= 10, "10+ misiones para la primera hora")
+	_check((data.get("tutorial_steps") as Array).size() >= 3, "tutorial con pasos")
+
+
+func _test_talent_and_species_stats() -> void:
+	_begin("Stats con talentos y bonos de especies fotografiadas")
+	var economy := _autoload("Economy")
+	var game_state := _autoload("GameState")
+	(game_state.get("talents") as Dictionary)["manos_agiles"] = 2
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.2), "Manos ágiles rango 2 = ×1.2")
+	game_state.call("set_upgrade_level", "value", 1)
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * 1.2), "mejora ×1.25 combinada con talento +20%")
+	(game_state.get("species_photographed") as Array).append("bird")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * 1.25), "foto del hornero suma +5% (total +25%)")
+	(game_state.get("talents") as Dictionary)["red_guardaparques"] = 1
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * (1.0 + 0.2 + 0.075)), "Red de guardaparques: bonus de especies ×1.5")
+	(game_state.get("talents") as Dictionary)["vivero"] = 2
+	_check(_near(economy.call("tree_cost", 0), 120.0 * 0.64), "Vivero rango 2: árboles ×0.8²")
+	(game_state.get("talents") as Dictionary)["racha"] = 1
+	_check(_near(economy.call("combo_multiplier", 100), 2.5), "Racha sube el tope del combo a ×2.5")
+	_cleanup()
+
+
+func _test_seeds_and_talent_purchase() -> void:
+	_begin("Semillas y compra de talentos")
+	var economy := _autoload("Economy")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	_check(int(economy.call("seeds_for", 10000.0)) == 10, "√(10000 / 100) = 10 Semillas")
+	_check(int(economy.call("seeds_for", 0.0)) == 1, "mínimo 1 Semilla")
+	_check(not str(progression.call("talent_block_reason", "zancadas")).is_empty(), "Zancadas requiere Manos ágiles")
+	_check(not bool(progression.call("buy_talent", "manos_agiles")), "sin Semillas no se compra")
+	game_state.set("seeds", 4)
+	_check(bool(progression.call("buy_talent", "manos_agiles")), "rango 1 cuesta 1")
+	_check(bool(progression.call("buy_talent", "manos_agiles")), "rango 2 cuesta 2")
+	_check(int(game_state.get("seeds")) == 1, "quedan 4 - 1 - 2 = 1 Semilla")
+	_check(bool(progression.call("buy_talent", "zancadas")), "ahora Zancadas está disponible")
+	_check(int(game_state.call("talent_ranks_total")) == 3, "3 rangos de talento en total")
+	(game_state.get("talents") as Dictionary)["semillero"] = 1
+	_check(int(economy.call("seeds_for", 10000.0)) == 12, "Semillero +20%: 12 Semillas")
+	_cleanup()
+
+
+func _restore_current_biome(game_state: Node) -> void:
+	for index in range(int(_autoload("ProgressionManager").call("total_trash"))):
+		game_state.call("register_collection", index)
+
+
+func _test_rebirth() -> void:
+	_begin("Renacer del bioma")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	var data := _autoload("GameData")
+	_check(int(progression.call("perform_rebirth", "temperate_forest")) == -1, "no se puede renacer antes del 100%")
+	(game_state.get("talents") as Dictionary)["convocatoria"] = 1
+	(game_state.get("talents") as Dictionary)["capital_semilla"] = 1
+	(game_state.get("species_photographed") as Array).append("bird")
+	(game_state.get("species_unlocked") as Array).append("bird")
+	game_state.call("add_money", 2500.0)
+	game_state.call("set_upgrade_level", "speed", 5)
+	game_state.call("set_upgrade_level", "compost", 3)
+	(game_state.get("planted_trees") as Array).append(Vector2(10, 10))
+	_restore_current_biome(game_state)
+	progression.call("evaluate")
+	_check((game_state.get("biomes_restored") as Array).has("temperate_forest"), "bosque marcado como restaurado")
+	_check((game_state.get("biomes_unlocked") as Array).has("wetland"), "restaurar el bosque desbloquea el Humedal")
+	_check(not (game_state.get("biomes_unlocked") as Array).has("atlantic_coast"), "la Costa sigue bloqueada")
+	var expected_seeds := int(_autoload("Economy").call("seeds_for", float(game_state.get("cycle_money_earned"))))
+	var gained := int(progression.call("perform_rebirth", "wetland"))
+	_check(gained == expected_seeds and gained >= 5, "Semillas por renacer = fórmula (%d)" % gained)
+	_check(int(game_state.get("seeds")) == gained, "las Semillas se acreditan")
+	_check(int(game_state.get("prestige_count")) == 1, "contador de renaceres")
+	_check(str(game_state.get("current_biome")) == "wetland" and str((data.get("biome") as Dictionary).get("id")) == "wetland", "se cambia al Humedal")
+	_check(int(progression.call("restoration_percent")) == 0, "el nuevo ciclo arranca en 0%")
+	_check(_near(game_state.get("money"), 250.0), "Capital semilla: arranca con $250")
+	_check(int(game_state.call("upgrade_level", "speed")) == 0 and int(game_state.call("upgrade_level", "compost")) == 0, "mejoras y automatización reiniciadas")
+	_check(int(game_state.call("upgrade_level", "volunteers")) == 2, "Convocatoria: 2 voluntarios iniciales")
+	_check((game_state.get("planted_trees") as Array).is_empty(), "árboles plantados reiniciados")
+	_check((game_state.get("species_photographed") as Array).has("bird"), "las fotos se conservan")
+	_check(int(game_state.call("talent_rank", "convocatoria")) == 1, "los talentos se conservan")
+	_check((game_state.get("unlocked_zones") as Array) == ["orilla"], "solo la zona base del Humedal está abierta")
+	_check(_near(game_state.get("cycle_money_earned"), 0.0), "el dinero del ciclo vuelve a 0")
+	game_state.call("save_game")
+	game_state.call("reset_to_defaults")
+	game_state.call("load_game")
+	_check(str(game_state.get("current_biome")) == "wetland" and str((data.get("biome") as Dictionary).get("id")) == "wetland", "al cargar se restaura el bioma")
+	_check(int(game_state.get("seeds")) == gained and int(game_state.call("talent_rank", "capital_semilla")) == 1, "Semillas y talentos persisten")
+	_cleanup()
+
+
+func _test_missions() -> void:
+	_begin("Misiones de la primera hora")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	_check(str((progression.call("current_mission") as Dictionary).get("id")) == "m_collect_5", "primera misión: recoger 5")
+	for index in range(3):
+		game_state.call("register_collection", index)
+	progression.call("evaluate")
+	_check((progression.call("mission_progress") as Vector2) == Vector2(3, 5), "progreso 3/5")
+	for index in range(3, 5):
+		game_state.call("register_collection", index)
+	var money_before := float(game_state.get("money"))
+	progression.call("evaluate")
+	_check(int(game_state.get("mission_index")) == 1, "la misión se completa")
+	_check(_near(float(game_state.get("money")) - money_before, 20.0), "y paga su recompensa")
+	progression.call("evaluate", true)
+	_check(int(game_state.get("mission_index")) == 1, "evaluar en silencio no completa misiones")
+	_cleanup()
+
+
+func _test_photographs() -> void:
+	_begin("Cámara de fotos y bestiario")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	_check(not bool(progression.call("photograph", "benteveo")), "no se fotografía una especie sin avistar")
+	(game_state.get("species_unlocked") as Array).append("benteveo")
+	_check(bool(progression.call("photograph", "benteveo")), "una especie avistada se fotografía")
+	_check(not bool(progression.call("photograph", "benteveo")), "la misma especie no cuenta dos veces")
+	_check(int(game_state.call("stat_counter", "photos_taken")) == 1, "contador de fotos")
+	_check((game_state.get("achievements") as Array).has("photos_1"), "logro Primera foto")
+	_check(_near(_autoload("Economy").call("current_stat", "walk_speed"), 5.2), "bonus del benteveo: +0.2 m/s")
+	_cleanup()
+
+
+func _test_v3_migration() -> void:
+	_begin("Migración v3 → v4")
+	var game_state := _autoload("GameState")
+	var v3 := {
+		"save_version": 3,
+		"economy": {"money": 900.0, "lifetime_money": 1500.0},
+		"progress": {"prestige_count": 2, "species_unlocked": ["bird", "owl"], "unlocked_zones": ["claro", "arroyo"], "achievements": ["restore_25"]},
+		"upgrades": {"speed": 3, "volunteers": 2},
+		"world": {"collected_trash_indices": [0, 1], "cycle_trash_collected": 20, "dynamic_trash": [], "planted_trees": [[5.0, 6.0]]},
+		"automation": {"compost_stock": 3.0},
+		"stats": {"lifetime_trash": 140, "play_time_seconds": 600.0},
+	}
+	var migrated: Dictionary = game_state.call("migrate", v3)
+	_check(int(migrated.get("save_version", 0)) == 4, "save_version = 4")
+	game_state.call("from_dict", migrated)
+	_check(str(game_state.get("current_biome")) == "temperate_forest", "sigue en el bosque")
+	_check(int(game_state.get("seeds")) == 0 and (game_state.get("talents") as Dictionary).is_empty(), "sin Semillas ni talentos")
+	_check(bool(game_state.get("tutorial_done")), "una partida avanzada no repite el tutorial")
+	_check(int(game_state.get("prestige_count")) == 2 and int(game_state.call("upgrade_level", "speed")) == 3, "se conserva el progreso v3")
+	_check(_near(game_state.get("cycle_money_earned"), 900.0), "el dinero actual cuenta para las Semillas del ciclo")
+	_cleanup()
+
+
+func _test_zones_and_mechanics() -> void:
+	_begin("Zonas con barrera y mecánicas de bioma")
+	var game_state := _autoload("GameState")
+	var spawner: Node3D = (load("res://scripts/environment/trash_spawner.gd") as GDScript).new()
+	spawner.set("respawn_enabled", false)
+	root.add_child(spawner)
+	spawner.call("setup")
+	_autoload("ProgressionManager").call("evaluate", true)
+	_check(str((spawner.call("zone_at", Vector3(0, 0, -46)) as Dictionary).get("id")) == "arroyo", "el centro del arroyo es zona arroyo")
+	_check(str((spawner.call("zone_at", Vector3(5, 0, 5)) as Dictionary).get("id")) == "claro", "cerca de la estación es el claro")
+	var inside: Node = spawner.call("spawn_at", Vector3(0, 0, -46))
+	_check(str(inside.get("zone_id")) == "arroyo", "el residuo conoce su zona")
+	var base_reward := float((_autoload("GameData").call("get_waste", str(inside.get("waste_id"))) as Dictionary).get("reward", 0.0))
+	var expected := base_reward * 1.5 * (5.0 if bool(inside.get("is_rare")) else 1.0)
+	_check(_near(float(inside.get("reward_value")), expected), "residuo del arroyo vale ×1.5")
+	_check(spawner.call("nearest_unclaimed", Vector3(0, 0, -46)) != inside, "los ayudantes ignoran zonas cerradas")
+	game_state.call("set_current_biome", "atlantic_coast")
+	spawner.call("setup")
+	for position: Vector3 in spawner.call("initial_layout"):
+		_check(not bool(_autoload("GameData").call("is_deep_water", position.x, position.z)), "residuo inicial fuera del mar")
+	var before := int(spawner.call("active_count"))
+	var created := int(spawner.call("spawn_tide", 8, 26.0, 48.0))
+	_check(created == 8 and int(spawner.call("active_count")) == before + 8, "la marea trae 8 residuos")
+	game_state.call("set_current_biome", "grassland")
+	spawner.call("setup")
+	var light: Node3D = null
+	for child in spawner.get_children():
+		if bool(child.get("is_light")):
+			light = child
+			break
+	_check(light != null, "el pastizal tiene residuos livianos")
+	var moved := int(spawner.call("gust", Vector2(1, 0), 6.0))
+	_check(moved > 0, "la ráfaga mueve residuos livianos")
+	game_state.call("set_current_biome", "wetland")
+	spawner.call("setup")
+	var floating: Node3D = null
+	for child in spawner.get_children():
+		if int(child.get("water_index")) >= 0:
+			floating = child
+			break
+	_check(floating != null, "en el humedal hay residuos flotando")
+	if floating:
+		var start := floating.position
+		spawner.call("_drift", 2.0, 0.5)
+		_check(not floating.position.is_equal_approx(start), "la corriente mueve lo que flota")
+	spawner.queue_free()
+	await process_frame
+	_cleanup()
+
+
+## Cada bioma construye su escena principal sin errores (mundo, agua, barreras, fauna).
+func _test_all_biomes_build() -> void:
+	_begin("La escena principal se construye en los 4 biomas")
+	var game_state := _autoload("GameState")
+	for biome_id: String in _autoload("GameData").call("biome_ids"):
+		game_state.call("reset_to_defaults")
+		game_state.call("set_current_biome", biome_id)
+		(game_state.get("biomes_unlocked") as Array).append(biome_id)
+		for species: Dictionary in _autoload("GameData").call("species_of", biome_id):
+			(game_state.get("species_unlocked") as Array).append(str(species.get("id")))
+		game_state.call("save_game")
+		var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+		root.add_child(main)
+		await process_frame
+		_check(main.get("player") != null, "%s: main creó al jugador" % biome_id)
+		_check(get_nodes_in_group("wildlife").size() == 10, "%s: 10 animales en escena" % biome_id)
+		var world: Node = main.get("world")
+		_check((world.get("barriers") as Dictionary).size() == 2, "%s: 2 barreras de zona" % biome_id)
+		_check(get_nodes_in_group("garbage").size() == int(_autoload("ProgressionManager").call("total_trash")), "%s: residuos iniciales completos" % biome_id)
+		main.queue_free()
+		await process_frame
+		await process_frame
 	_cleanup()
