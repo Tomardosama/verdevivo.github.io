@@ -12,6 +12,11 @@ signal plant_requested(location: Vector2)
 signal photo_requested(species_id: String)
 ## Se liberó (`released` = true) o se volvió a capturar el mouse con Tab / clic derecho / Back.
 signal cursor_toggled(released: bool)
+signal jumped
+## La aspiradora empezó (true) o dejó (false) de aspirar.
+signal vacuum_toggled(active: bool)
+## Se mantiene la aspiradora encendida; main.gd lo usa para dañar a los jefes de basura.
+signal vacuum_tick(delta: float)
 
 ## Capa de física donde está el Area3D de la fauna (ver TRushWildlife.PHOTO_LAYER).
 const PHOTO_MASK: int = 8
@@ -19,6 +24,8 @@ const PHOTO_MASK: int = 8
 @export_group("Movement")
 @export var walk_speed: float = 5.0
 @export var sprint_speed: float = 8.0
+## Velocidad vertical del salto (economy.base_stats.jump_velocity); 5 m/s ≈ 1,3 m de alto.
+@export var jump_velocity: float = 5.0
 @export var mouse_sensitivity: float = 0.0025
 @export var gamepad_look_speed: float = 2.6
 @export var invert_y: bool = false
@@ -31,12 +38,28 @@ const PHOTO_MASK: int = 8
 @export var deposit_radius: float = 3.5
 @export var photo_range: float = 45.0
 
+@export_group("Vacuum")
+## Se habilita al comprar la aspiradora; los valores los fija main.gd desde Economy.
+@export var vacuum_enabled: bool = false
+@export var vacuum_radius: float = 3.0
+@export var vacuum_pulls_per_second: float = 1.5
+@export var vacuum_pull_seconds: float = 0.35
+@export var vacuum_cone_dot: float = 0.55
+@export var vacuum_hold_seconds: float = 0.18
+@export var vacuum_max_pulls: int = 4
+
 var bag_count: int = 0
 var bag_reward_total: float = 0.0
 var camera_pivot: Node3D
 var game_camera: Camera3D
 ## FOV de las opciones; el efecto de recoger lo achica un instante y vuelve a este valor.
 var base_fov: float = 80.0
+var vacuum_active: bool = false
+var _collect_held: float = 0.0
+var _pull_budget: float = 0.0
+var _pulls_in_flight: int = 0
+var _vacuum_visual: Node3D
+var _vacuum_particles: CPUParticles3D
 
 
 func _ready() -> void:
@@ -96,6 +119,9 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * speed
 	if not is_on_floor():
 		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = jump_velocity
+		jumped.emit()
 	else:
 		velocity.y = 0.0
 	move_and_slide()
@@ -106,6 +132,162 @@ func _physics_process(delta: float) -> void:
 		plant_requested.emit(Vector2(ahead.x, ahead.z))
 	if Input.is_action_just_pressed("photo"):
 		photo_requested.emit(_species_in_sight())
+	_update_vacuum(delta)
+
+
+# --- Aspiradora ----------------------------------------------------------
+
+## Manteniendo apretado recoger (clic izquierdo / RT) con la aspiradora comprada,
+## absorbe los residuos que hay en un cono delante del jugador.
+func _update_vacuum(delta: float) -> void:
+	var holding := Input.is_action_pressed("collect") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_collect_held = _collect_held + delta if holding else 0.0
+	var should_run := vacuum_enabled and holding and _collect_held >= vacuum_hold_seconds
+	if should_run != vacuum_active:
+		vacuum_active = should_run
+		_pull_budget = 0.0
+		_set_vacuum_visual(should_run)
+		vacuum_toggled.emit(should_run)
+	if not vacuum_active:
+		return
+	vacuum_tick.emit(delta)
+	_pull_budget = minf(_pull_budget + delta * vacuum_pulls_per_second, float(vacuum_max_pulls))
+	while _pull_budget >= 1.0 and _pulls_in_flight < vacuum_max_pulls:
+		var target := vacuum_target()
+		if target == null:
+			break
+		_pull_budget -= 1.0
+		_pull(target)
+
+
+## Residuo más cercano dentro del cono de la aspiradora que entra en la bolsa.
+func vacuum_target() -> TrashPickup:
+	if game_camera == null:
+		return null
+	var origin := global_position
+	var forward := -game_camera.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var best: TrashPickup = null
+	var best_distance := vacuum_radius * vacuum_radius
+	for node in get_tree().get_nodes_in_group("garbage"):
+		var trash := node as TrashPickup
+		if trash == null or trash.is_claimed() or not can_carry(trash.trash_value + _pulls_in_flight):
+			continue
+		var offset := trash.global_position - origin
+		offset.y = 0.0
+		var distance := offset.length_squared()
+		if distance > best_distance:
+			continue
+		if distance > 1.0 and forward.dot(offset.normalized()) < vacuum_cone_dot:
+			continue
+		if not trash.zone_id.is_empty() and not ProgressionManager.is_zone_unlocked(trash.zone_id):
+			continue
+		best_distance = distance
+		best = trash
+	return best
+
+
+func _pull(trash: TrashPickup) -> void:
+	trash.claim(self)
+	trash.set_meta("vacuumed", true)
+	_pulls_in_flight += 1
+	var start := trash.global_position
+	var tween := create_tween()
+	tween.tween_method(func(t: float) -> void:
+		if is_instance_valid(trash):
+			var mouth := global_position + Vector3(0, 0.9, 0)
+			trash.global_position = start.lerp(mouth, t * t)
+			trash.scale = Vector3.ONE * lerpf(1.0, 0.35, t)
+	, 0.0, 1.0, vacuum_pull_seconds)
+	tween.finished.connect(func() -> void:
+		_pulls_in_flight = maxi(0, _pulls_in_flight - 1)
+		if not is_instance_valid(trash):
+			return
+		trash.release(self)
+		if can_carry(trash.trash_value):
+			collect_requested.emit(trash)
+		if is_instance_valid(trash) and trash.is_in_group("garbage"):
+			# No entró en la bolsa: queda en el suelo donde llegó.
+			trash.remove_meta("vacuumed")
+			trash.scale = Vector3.ONE
+			trash.move_to(Vector3(trash.global_position.x, 0.0, trash.global_position.z))
+	)
+
+
+func _set_vacuum_visual(active: bool) -> void:
+	if game_camera == null:
+		return
+	if _vacuum_visual == null and active:
+		_build_vacuum_visual()
+	if _vacuum_particles:
+		_vacuum_particles.emitting = active
+	if _vacuum_visual:
+		var tween := create_tween()
+		tween.tween_property(_vacuum_visual, "position:z", -0.62 if active else -0.55, 0.08)
+
+
+## Boquilla de la aspiradora (primitivas, se reemplaza con un .glb en data/art/models.json)
+## y partículas que vuelan hacia ella.
+func _build_vacuum_visual() -> void:
+	_vacuum_visual = Node3D.new()
+	_vacuum_visual.name = "Vacuum"
+	_vacuum_visual.position = Vector3(0.32, -0.3, -0.55)
+	game_camera.add_child(_vacuum_visual)
+	var custom := GameData.model_scene("props", "vacuum")
+	if custom != null:
+		_vacuum_visual.add_child(custom.instantiate())
+	else:
+		var body := MeshInstance3D.new()
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.05
+		tube.bottom_radius = 0.07
+		tube.height = 0.55
+		body.mesh = tube
+		body.rotation_degrees.x = 90.0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.25, 0.6, 0.45)
+		material.roughness = 0.5
+		body.material_override = material
+		_vacuum_visual.add_child(body)
+		var mouth := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.07
+		cone.bottom_radius = 0.13
+		cone.height = 0.14
+		mouth.mesh = cone
+		mouth.rotation_degrees.x = -90.0
+		mouth.position.z = -0.32
+		var mouth_material := StandardMaterial3D.new()
+		mouth_material.albedo_color = Color(0.95, 0.78, 0.25)
+		mouth.material_override = mouth_material
+		_vacuum_visual.add_child(mouth)
+	_vacuum_particles = CPUParticles3D.new()
+	_vacuum_particles.emitting = false
+	_vacuum_particles.amount = 40
+	_vacuum_particles.lifetime = 0.45
+	_vacuum_particles.local_coords = true
+	_vacuum_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_vacuum_particles.emission_sphere_radius = 1.2
+	_vacuum_particles.position = Vector3(0, 0, -1.8)
+	_vacuum_particles.gravity = Vector3.ZERO
+	_vacuum_particles.radial_accel_min = -9.0
+	_vacuum_particles.radial_accel_max = -6.0
+	_vacuum_particles.direction = Vector3(0, 0, 1)
+	_vacuum_particles.initial_velocity_min = 2.0
+	_vacuum_particles.initial_velocity_max = 3.5
+	_vacuum_particles.scale_amount_min = 0.4
+	_vacuum_particles.scale_amount_max = 0.8
+	var speck := SphereMesh.new()
+	speck.radius = 0.025
+	speck.height = 0.05
+	var speck_material := StandardMaterial3D.new()
+	speck_material.albedo_color = Color(0.85, 0.95, 0.8, 0.7)
+	speck_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	speck_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	speck.material = speck_material
+	_vacuum_particles.mesh = speck
+	_vacuum_visual.add_child(_vacuum_particles)
 
 
 ## Animal que está en el centro de la mira (raycast contra la capa de fotos).

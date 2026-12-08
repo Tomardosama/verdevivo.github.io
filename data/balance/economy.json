@@ -2,6 +2,10 @@
   "base_stats": {
     "walk_speed": 5.0,
     "sprint_speed": 8.0,
+    "jump_velocity": 5.0,
+    "vacuum_unlocked": 0,
+    "vacuum_radius": 3.0,
+    "vacuum_power": 1.0,
     "bag_capacity": 5,
     "interaction_range": 5.0,
     "value_multiplier": 1.0,
@@ -74,5 +78,14 @@
     "p95_purchase_wait_seconds": 120.0,
     "max_purchase_wait_seconds": 180.0,
     "max_multiplier_share": 0.6
+  },
+  "vacuum": {
+    "pulls_per_second": 1.5,
+    "pull_seconds": 0.35,
+    "cone_dot": 0.55,
+    "hold_seconds": 0.18,
+    "max_pulls": 4,
+    "value_factor": 0.8,
+    "sound_interval": 0.32
   }
 }

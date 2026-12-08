@@ -168,6 +168,8 @@ func condition_text(condition: Dictionary) -> String:
 			return tr("Se desbloquea tras renacer %d veces") % int(value)
 		"biome_restored":
 			return tr("Se desbloquea al restaurar %s") % tr(str(GameData.get_biome(str(condition.get("biome", ""))).get("display_name", "")))
+		"purchasable_level":
+			return tr("Requiere: %s") % tr(str(GameData.get_purchasable(str(condition.get("id", ""))).get("name", "")))
 		_:
 			return tr("Bloqueado")
 

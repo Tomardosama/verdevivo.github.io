@@ -148,7 +148,9 @@ func _add_gamepad_bindings() -> void:
 	_bind_axis("look_down", JOY_AXIS_RIGHT_Y, 1.0)
 	_bind_axis("collect", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_bind_button("sprint", JOY_BUTTON_LEFT_STICK)
-	_bind_button("deposit", JOY_BUTTON_A)
+	_bind_key("jump", KEY_SPACE)
+	_bind_button("jump", JOY_BUTTON_A)
+	_bind_button("deposit", JOY_BUTTON_B)
 	_bind_button("photo", JOY_BUTTON_X)
 	_bind_button("plant_tree", JOY_BUTTON_Y)
 	_bind_button("toggle_cursor", JOY_BUTTON_BACK)
@@ -165,6 +167,18 @@ func _bind_axis(action: String, axis: JoyAxis, direction: float) -> void:
 	motion.axis = axis
 	motion.axis_value = direction
 	InputMap.action_add_event(action, motion)
+
+
+## Tecla por defecto si la acción no la tiene (por si project.godot quedó sin ella).
+func _bind_key(action: String, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.2)
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey and (event as InputEventKey).physical_keycode == key:
+			return
+	var press := InputEventKey.new()
+	press.physical_keycode = key
+	InputMap.action_add_event(action, press)
 
 
 func _bind_button(action: String, button: JoyButton) -> void:

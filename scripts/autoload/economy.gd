@@ -142,6 +142,8 @@ func upgrade_display_value(upgrade_id: String, level: int) -> float:
 
 func format_upgrade_value(upgrade_id: String, value: float) -> String:
 	var display: Dictionary = GameData.get_purchasable(upgrade_id).get("display", {})
+	if str(display.get("format", "")) == "toggle":
+		return tr("Comprada") if value >= 1.0 else tr("Sin comprar")
 	var decimals := int(display.get("decimals", 0))
 	var number := str(int(round(value))) if decimals <= 0 else String.num(value, decimals)
 	return "%s%s%s" % [display.get("prefix", ""), number, tr(str(display.get("suffix", "")))]

@@ -15,7 +15,17 @@
     "tide": {"path": "res://assets/audio/sfx/tide.ogg", "volume_db": -8, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.9}},
     "wind": {"path": "res://assets/audio/sfx/wind.ogg", "volume_db": -10, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.9}},
     "rebirth": {"path": "res://assets/audio/sfx/rebirth.ogg", "volume_db": -3, "fallback": {"wave": "sine", "frequency": 262, "duration": 0.6}},
-    "ui_click": {"path": "res://assets/audio/sfx/ui_click.ogg", "volume_db": -10, "fallback": {"wave": "square", "frequency": 1200, "duration": 0.03}}
+    "ui_click": {"path": "res://assets/audio/sfx/ui_click.ogg", "volume_db": -10, "fallback": {"wave": "square", "frequency": 1200, "duration": 0.03}},
+    "jump": {"path": "res://assets/audio/sfx/jump.ogg", "volume_db": -12, "fallback": {"wave": "triangle", "frequency": 330, "duration": 0.08}},
+    "vacuum": {"path": "res://assets/audio/sfx/vacuum.ogg", "volume_db": -16, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.35}},
+    "vacuum_pull": {"path": "res://assets/audio/sfx/vacuum_pull.ogg", "volume_db": -9, "fallback": {"wave": "sine", "frequency": 740, "duration": 0.06}},
+    "boss_roar": {"path": "res://assets/audio/sfx/boss_roar.ogg", "volume_db": -4, "fallback": {"wave": "square", "frequency": 98, "duration": 0.7}},
+    "boss_telegraph": {"path": "res://assets/audio/sfx/boss_telegraph.ogg", "volume_db": -6, "fallback": {"wave": "square", "frequency": 147, "duration": 0.4}},
+    "boss_shockwave": {"path": "res://assets/audio/sfx/boss_shockwave.ogg", "volume_db": -4, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.6}},
+    "boss_hit": {"path": "res://assets/audio/sfx/boss_hit.ogg", "volume_db": -10, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.05}},
+    "boss_defeated": {"path": "res://assets/audio/sfx/boss_defeated.ogg", "volume_db": -3, "fallback": {"wave": "triangle", "frequency": 196, "duration": 0.9}},
+    "player_hurt": {"path": "res://assets/audio/sfx/player_hurt.ogg", "volume_db": -4, "fallback": {"wave": "square", "frequency": 180, "duration": 0.18}},
+    "player_faint": {"path": "res://assets/audio/sfx/player_faint.ogg", "volume_db": -3, "fallback": {"wave": "sine", "frequency": 147, "duration": 0.8}}
   },
   "ambient": {
     "temperate_forest": "res://assets/audio/ambient/temperate_forest.ogg",

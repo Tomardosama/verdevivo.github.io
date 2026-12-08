@@ -69,6 +69,82 @@
       }
     },
     {
+      "id": "vacuum",
+      "name": "Aspiradora",
+      "description": "Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.",
+      "base_cost": 600,
+      "growth": 1.15,
+      "max_level": 1,
+      "unlock": {
+        "type": "lifetime_trash",
+        "value": 30
+      },
+      "effects": [
+        {
+          "stat": "vacuum_unlocked",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "display": {
+        "stat": "vacuum_unlocked",
+        "format": "toggle"
+      },
+      "purchase_message": "¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante."
+    },
+    {
+      "id": "vacuum_range",
+      "name": "Alcance de aspiración",
+      "description": "La aspiradora llega más lejos: +0,6 m por nivel.",
+      "base_cost": 450,
+      "growth": 1.22,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_radius",
+          "op": "add",
+          "value": 0.6
+        }
+      ],
+      "display": {
+        "stat": "vacuum_radius",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "vacuum_power",
+      "name": "Fuerza de succión",
+      "description": "Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.",
+      "base_cost": 550,
+      "growth": 1.24,
+      "max_level": 20,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_power",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "display": {
+        "stat": "vacuum_power",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": ""
+      }
+    },
+    {
       "id": "range",
       "name": "Alcance de recolección",
       "description": "Recogés residuos desde más lejos.",

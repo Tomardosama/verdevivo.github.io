@@ -1,4 +1,6 @@
 keys,es,en
+Comprada,Comprada,Owned
+Sin comprar,Sin comprar,Not owned
 En el menú,En el menú,In the menu
 Restaurando %s (%d%%),Restaurando %s (%d%%),Restoring %s (%d%%)
 Se desbloquea al %d%% de restauración,Se desbloquea al %d%% de restauración,Unlocks at %d%% restoration
@@ -6,10 +8,10 @@ Se desbloquea al recoger %d residuos,Se desbloquea al recoger %d residuos,Unlock
 Se desbloquea al ganar %s en total,Se desbloquea al ganar %s en total,Unlocks after earning %s in total
 Se desbloquea tras renacer %d veces,Se desbloquea tras renacer %d veces,Unlocks after %d rebirths
 Se desbloquea al restaurar %s,Se desbloquea al restaurar %s,Unlocks when %s is restored
+Requiere: %s,Requiere: %s,Requires: %s
 Bloqueado,Bloqueado,Locked
 Talento desconocido,Talento desconocido,Unknown talent
 Al máximo,Al máximo,Maxed out
-Requiere: %s,Requiere: %s,Requires: %s
 Necesitás %d Semillas,Necesitás %d Semillas,You need %d Seeds
 Subió la marea: %d residuos llegaron a la orilla.,Subió la marea: %d residuos llegaron a la orilla.,The tide rose: %d pieces of waste washed ashore.
 Ráfaga de viento hacia el %s: %d residuos livianos se movieron.,Ráfaga de viento hacia el %s: %d residuos livianos se movieron.,Gust of wind to the %s: %d light pieces of waste moved.
@@ -536,9 +538,16 @@ La bolsa carga 2 residuos más por nivel.,La bolsa carga 2 residuos más por niv
  residuos, residuos, pieces
 Valor de reciclaje,Valor de reciclaje,Recycling value
 Cada depósito vale un 8% más por nivel (multiplicativo).,Cada depósito vale un 8% más por nivel (multiplicativo).,Each deposit is worth 8% more per level (multiplicative).
+Aspiradora,Aspiradora,Vacuum
+Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.,Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.,Hold click (or RT) to vacuum up the waste in front of you. It also damages garbage mountains.
+¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante.,¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante.,Vacuum ready! Hold click (or RT) to suck up everything in front of you.
+Alcance de aspiración,Alcance de aspiración,Vacuum range
+"La aspiradora llega más lejos: +0,6 m por nivel.","La aspiradora llega más lejos: +0,6 m por nivel.",The vacuum reaches farther: +0.6 m per level.
+ m, m, m
+Fuerza de succión,Fuerza de succión,Suction power
+Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.,Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.,Sucks up more waste per second and deals more damage to living garbage: +25% per level.
 Alcance de recolección,Alcance de recolección,Collection reach
 Recogés residuos desde más lejos.,Recogés residuos desde más lejos.,You pick up waste from further away.
- m, m, m
 Duración del turno,Duración del turno,Shift length
 Añade 30 segundos al día por nivel.,Añade 30 segundos al día por nivel.,Adds 30 seconds to the day per level.
  s, s, s

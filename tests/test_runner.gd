@@ -105,7 +105,7 @@ func _cleanup() -> void:
 func _test_data_loaded() -> void:
 	_begin("Datos cargados desde JSON")
 	var data := _autoload("GameData")
-	_check((data.get("upgrades") as Array).size() == 6, "6 mejoras en upgrades.json")
+	_check((data.get("upgrades") as Array).size() == 9, "9 mejoras en upgrades.json")
 	_check((data.get("automation") as Array).size() == 3, "3 automatizaciones en automation.json")
 	_check((data.get("species") as Array).size() == 10, "10 especies en el bioma activo (bosque)")
 	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
@@ -267,7 +267,7 @@ func _test_progression() -> void:
 
 func _test_input_map() -> void:
 	_begin("InputMap definido en project.godot")
-	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T, "photo": KEY_F, "pause": KEY_ESCAPE, "toggle_cursor": KEY_TAB}
+	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T, "photo": KEY_F, "pause": KEY_ESCAPE, "toggle_cursor": KEY_TAB, "jump": KEY_SPACE}
 	for action: String in expected:
 		_check(InputMap.has_action(action), "existe la acción %s" % action)
 		var keys: Array[int] = []

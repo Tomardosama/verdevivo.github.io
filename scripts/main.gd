@@ -29,6 +29,7 @@ var player: TRushPlayer
 var hud: TRushHUD
 var pause_menu: TRushPauseMenu
 var helpers_root: Node3D
+var _vacuum_sound_cooldown: float = 0.0
 var session_start_time: float = 0.0
 var buy_mode: int = 1
 var combo_count: int = 0
@@ -162,6 +163,8 @@ func _connect_systems() -> void:
 	player.collect_requested.connect(_on_collect_requested)
 	player.plant_requested.connect(_on_plant_requested)
 	player.photo_requested.connect(_on_photo_requested)
+	player.jumped.connect(func() -> void: AudioManager.play_sfx("jump"))
+	player.vacuum_tick.connect(_on_vacuum_tick)
 	hud.upgrade_requested.connect(_buy_upgrade)
 	hud.buy_mode_changed.connect(_on_buy_mode_changed)
 	hud.talent_requested.connect(_on_talent_requested)
@@ -259,6 +262,10 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 		multiplier *= critical_multiplier
 		GameState.increment_stat("critical_hits")
 	var reward := trash.reward_value * multiplier
+	if trash.has_meta("vacuumed"):
+		reward *= float(GameData.balance("vacuum.value_factor", 1.0))
+		GameState.increment_stat("trash_vacuumed")
+		_vacuum_sound_cooldown = 0.0
 	player.add_to_bag(trash.trash_value, reward)
 	hud.update_combo(combo_count, Economy.combo_multiplier(combo_count))
 	_collect_feedback(trash, Economy.deposit_value(reward), critical)
@@ -271,10 +278,18 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	_register_collection(trash)
 
 
+## Mientras la aspiradora está encendida: zumbido periódico (y daño a los jefes).
+func _on_vacuum_tick(delta: float) -> void:
+	_vacuum_sound_cooldown -= delta
+	if _vacuum_sound_cooldown <= 0.0:
+		_vacuum_sound_cooldown = float(GameData.balance("vacuum.sound_interval", 0.32))
+		AudioManager.play_sfx("vacuum")
+
+
 ## Sonido que sube de tono con el combo, número flotante y hojitas.
 func _collect_feedback(trash: TrashPickup, value: float, critical: bool) -> void:
 	var pitch := 1.0 + COMBO_PITCH_STEP * mini(combo_count - 1, COMBO_PITCH_MAX_STEPS)
-	var sfx := "collect_rare" if trash.is_rare else ("collect_critical" if critical else "collect")
+	var sfx := "collect_rare" if trash.is_rare else ("collect_critical" if critical else ("vacuum_pull" if trash.has_meta("vacuumed") else "collect"))
 	AudioManager.play_sfx(sfx, pitch)
 	var location := trash.global_position + Vector3(0, 0.6, 0)
 	var color := CRITICAL_COLOR if critical else MONEY_COLOR
@@ -778,6 +793,9 @@ func _buy_upgrade(purchasable_id: String) -> void:
 	_sync_helpers()
 	_refresh_upgrades()
 	hud.show_message(tr("Mejora adquirida: %s (Nv. %d) · -%s") % [display_name, level + quantity, Economy.format_money(cost)])
+	var purchase_message := str(definition.get("purchase_message", ""))
+	if level == 0 and not purchase_message.is_empty():
+		hud.show_message(tr(purchase_message))
 	_advance_tutorial("bought")
 	ProgressionManager.evaluate()
 	GameState.save_game()
@@ -787,6 +805,14 @@ func _buy_upgrade(purchasable_id: String) -> void:
 func _apply_upgrades() -> void:
 	player.walk_speed = Economy.current_stat("walk_speed")
 	player.sprint_speed = Economy.current_stat("sprint_speed")
+	player.jump_velocity = Economy.current_stat("jump_velocity")
+	player.vacuum_enabled = Economy.current_stat("vacuum_unlocked") >= 1.0
+	player.vacuum_radius = Economy.current_stat("vacuum_radius")
+	player.vacuum_pulls_per_second = float(GameData.balance("vacuum.pulls_per_second", 1.5)) * Economy.current_stat("vacuum_power")
+	player.vacuum_pull_seconds = float(GameData.balance("vacuum.pull_seconds", 0.35))
+	player.vacuum_cone_dot = float(GameData.balance("vacuum.cone_dot", 0.55))
+	player.vacuum_hold_seconds = float(GameData.balance("vacuum.hold_seconds", 0.18))
+	player.vacuum_max_pulls = int(GameData.balance("vacuum.max_pulls", 4))
 	player.set_capacity(int(round(Economy.current_stat("bag_capacity"))))
 	player.interaction_range = Economy.current_stat("interaction_range")
 	for node in helpers_root.get_children():
