@@ -32,6 +32,7 @@ var compost_label: Label
 var bag_label: Label
 ## Bolsa dibujada abajo a la derecha (reemplaza al texto de la bolsa).
 var bag_meter: TRushBagMeter
+var crosshair: TRushCrosshair
 var shop_scroll: ScrollContainer
 var progress_label: Label
 var phase_label: Label
@@ -235,6 +236,9 @@ func _ready() -> void:
 	stats_box.add_child(stats_label)
 
 	bag_label = _make_label("", 18)
+	crosshair = TRushCrosshair.new()
+	crosshair.name = "Crosshair"
+	root.add_child(crosshair)
 	bag_meter = TRushBagMeter.new()
 	bag_meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	bag_meter.offset_left = -230
@@ -554,6 +558,12 @@ func focus_shop() -> void:
 	var tab := tab_buttons.get("upgrades") as Button
 	if tab:
 		tab.grab_focus()
+
+
+## Estado de la mira del centro; se oculta con el mouse suelto (tienda) o en modo construir.
+func update_crosshair(aim: int, vacuuming: bool, visible_now: bool) -> void:
+	crosshair.visible = visible_now
+	crosshair.set_state(aim, vacuuming)
 
 
 func update_money(money_text: String) -> void:

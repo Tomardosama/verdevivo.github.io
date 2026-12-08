@@ -13,13 +13,15 @@ class_name TRushWorldBuilder
 const BARRIER_SEGMENTS: int = 22
 const BARRIER_SINK_SECONDS: float = 1.6
 const BARRIER_STEP: float = 3.0
-const BARRIER_WALL_HEIGHT: float = 5.0
+const BARRIER_WALL_HEIGHT: float = 30.0
 const WATER_HEIGHT: float = 0.04
-const DEEP_WALL_HEIGHT: float = 4.0
+## Paredes invisibles del mar y del borde: más altas que cualquier salto (doble salto incluido).
+const DEEP_WALL_HEIGHT: float = 30.0
 const STATION_RING_SPEED: float = 0.6
 const GRASS_SHADER := preload("res://shaders/grass.gdshader")
 ## Borde del mundo: muro invisible un poco más allá del suelo jugable.
-const EDGE_WALL_HEIGHT: float = 10.0
+const EDGE_WALL_HEIGHT: float = 30.0
+const EDGE_WALL_THICKNESS: float = 4.0
 ## Franja de árboles que cierra el mapa (metros desde el borde hacia afuera).
 const TREELINE_DEPTH: float = 24.0
 ## Rocas: alto máximo del montículo de colisión (se suben caminando, no frenan).
@@ -571,9 +573,10 @@ func _build_edge_walls() -> void:
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		var along_x := absf(side.z) > 0.5
-		box.size = Vector3(half * 2.0 + 2.0 if along_x else 1.0, EDGE_WALL_HEIGHT, 1.0 if along_x else half * 2.0 + 2.0)
+		var length := half * 2.0 + EDGE_WALL_THICKNESS * 2.0
+		box.size = Vector3(length if along_x else EDGE_WALL_THICKNESS, EDGE_WALL_HEIGHT, EDGE_WALL_THICKNESS if along_x else length)
 		shape.shape = box
-		shape.position = side * (half + 0.5) + Vector3(0, EDGE_WALL_HEIGHT * 0.5, 0)
+		shape.position = side * (half + EDGE_WALL_THICKNESS * 0.5) + Vector3(0, EDGE_WALL_HEIGHT * 0.5 - 1.0, 0)
 		walls.add_child(shape)
 
 

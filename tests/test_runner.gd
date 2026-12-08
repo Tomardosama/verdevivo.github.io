@@ -65,6 +65,7 @@ func _run() -> void:
 	await _test_vacuum_and_faint()
 	_test_building_rules()
 	await _test_buildings_in_scene()
+	await _test_crosshair_flashlight_walls()
 
 	_cleanup()
 	print("")
@@ -1286,6 +1287,61 @@ func _test_buildings_in_scene() -> void:
 	_check(int(game_state.call("stat_counter", "purifier_collected")) > absorbed_before, "la depuradora junta sola los residuos cercanos")
 	var rows: Array = main.call("_building_rows")
 	_check(rows.size() == 4, "la lista muestra encabezado, explicación, construir y la depuradora #1")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_crosshair_flashlight_walls() -> void:
+	_begin("Mira, linterna y paredes del borde")
+	var game_state := _autoload("GameState")
+	game_state.call("reset_to_defaults")
+	game_state.set("tutorial_done", true)
+	(game_state.get("talents") as Dictionary)["linterna"] = 3
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var player := main.get("player") as Node3D
+	var hud := main.get("hud") as Node
+	var crosshair := hud.get("crosshair") as Control
+	_check(crosshair != null, "el HUD tiene la mira")
+	# Un residuo justo en el centro de la mira, a 2 m.
+	var camera := player.get("game_camera") as Camera3D
+	var spawner := main.get("spawner") as Node
+	var trash := spawner.call("spawn_at", player.global_position + Vector3(0, 0, -3)) as Node3D
+	trash.global_position = camera.global_position - camera.global_basis.z * 2.0
+	await physics_frame
+	await physics_frame
+	_check(int(player.call("update_aim_state")) == 1, "apuntando a un residuo la mira lo marca")
+	_check(player.call("aimed_trash") == trash, "y es el residuo que se recoge con clic")
+	crosshair.call("set_state", 1, false)
+	_check((crosshair.call("target_color") as Color).g > 0.9, "la mira se pone verde")
+	trash.global_position += Vector3(40, 0, 0)
+	await physics_frame
+	await physics_frame
+	_check(int(player.call("update_aim_state")) != 1, "sin residuo en la mira vuelve al estado normal")
+	# Linterna: talento en rango 3.
+	var light := player.get("flashlight") as SpotLight3D
+	_check(light != null and int(player.get("flashlight_level")) == 3, "con el talento el jugador tiene linterna")
+	var expected_range := 16.0 + 2.0 * 5.0
+	_check(light != null and _near(light.spot_range, expected_range, 0.01), "cada rango alarga el haz (%.0f m)" % expected_range)
+	player.call("set_night", true)
+	_check(bool(player.call("is_flashlight_on")), "de noche se prende sola")
+	player.set("flashlight_wanted", false)
+	_check(not bool(player.call("is_flashlight_on")), "L la apaga")
+	player.call("set_night", false)
+	player.set("flashlight_wanted", true)
+	_check(not bool(player.call("is_flashlight_on")), "de día está apagada")
+	# Paredes del borde: más altas que cualquier salto.
+	var world := main.get("world") as Node
+	var walls := world.get_node("EdgeWalls") as Node
+	var tall := true
+	for shape in walls.get_children():
+		var box := (shape as CollisionShape3D).shape as BoxShape3D
+		tall = tall and box.size.y >= 20.0 and minf(box.size.x, box.size.z) >= 3.0
+	_check(walls.get_child_count() == 4 and tall, "las 4 paredes del borde son altas y gruesas")
 	main.queue_free()
 	await process_frame
 	await process_frame
