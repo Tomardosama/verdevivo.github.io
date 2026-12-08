@@ -23,6 +23,7 @@ norte,norte,north
 RECICLAJE,RECICLAJE,RECYCLING
 Amanece: buen momento para salir a recolectar.,Amanece: buen momento para salir a recolectar.,Dawn breaks: a good time to go collecting.
 Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Night has fallen: glowing waste and nocturnal wildlife appear. Plant trees with T.
+Bolsa llena: volvé a la estación y apretá E para reciclar.,Bolsa llena: volvé a la estación y apretá E para reciclar.,Bag full: go back to the station and press E to recycle.
 Seguí restaurando y completá el bestiario.,Seguí restaurando y completá el bestiario.,Keep restoring and complete the bestiary.
 ¡Residuo raro! %s vale %s,¡Residuo raro! %s vale %s,Rare find! %s is worth %s
 ¡Crítico! ×%s en %s,¡Crítico! ×%s en %s,Critical! ×%s on %s
@@ -75,6 +76,8 @@ Necesitás restaurar el bioma al 100% para renacer.,Necesitás restaurar el biom
 %s ya está al máximo.,%s ya está al máximo.,%s is already maxed out.
 Fondos insuficientes. Necesitás %s.,Fondos insuficientes. Necesitás %s.,Not enough funds. You need %s.
 Mejora adquirida: %s (Nv. %d) · -%s,Mejora adquirida: %s (Nv. %d) · -%s,Upgrade bought: %s (Lv. %d) · -%s
+¡Llena! E para reciclar,¡Llena! E para reciclar,Full! E to recycle
+Bolsa %d / %d,Bolsa %d / %d,Bag %d / %d
 MEJORAS,MEJORAS,UPGRADES
 AUTOMATIZACIÓN,AUTOMATIZACIÓN,AUTOMATION
 "Comprá en cualquier momento, de día o de noche","Comprá en cualquier momento, de día o de noche","Buy at any time, day or night"

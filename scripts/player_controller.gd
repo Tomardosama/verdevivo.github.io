@@ -19,6 +19,12 @@ const AIR_JUMP_FACTOR: float = 0.9
 signal vacuum_toggled(active: bool)
 ## Se mantiene la aspiradora encendida; main.gd lo usa para dañar a los jefes de basura.
 signal vacuum_tick(delta: float)
+## Quiso juntar o aspirar con la bolsa llena (como mucho cada BAG_FULL_NOTICE_SECONDS).
+signal bag_full_attempted
+## Velocidad con la que la aspiradora arrastra lo que está en el cono mientras espera
+## turno para tragarlo (así se ve que aspira todo el tiempo que se mantiene el clic).
+const VACUUM_DRAG_SPEED: float = 1.6
+const BAG_FULL_NOTICE_SECONDS: float = 3.0
 signal health_changed(current: float, maximum: float)
 ## Le pegó un jefe de basura (para el sonido y el destello rojo).
 signal damaged(amount: float)
@@ -75,6 +81,7 @@ var game_camera: Camera3D
 var base_fov: float = 80.0
 var vacuum_active: bool = false
 var _collect_held: float = 0.0
+var _bag_full_cooldown: float = 0.0
 var _pull_budget: float = 0.0
 var _pulls_in_flight: int = 0
 var _vacuum_visual: Node3D
@@ -214,9 +221,13 @@ func _update_vacuum(delta: float) -> void:
 		_pull_budget = 0.0
 		_set_vacuum_visual(should_run)
 		vacuum_toggled.emit(should_run)
+	_bag_full_cooldown = maxf(0.0, _bag_full_cooldown - delta)
 	if not vacuum_active:
 		return
 	vacuum_tick.emit(delta)
+	if bag_count >= bag_capacity:
+		_notify_bag_full()
+		return
 	_pull_budget = minf(_pull_budget + delta * vacuum_pulls_per_second, float(vacuum_max_pulls))
 	while _pull_budget >= 1.0 and _pulls_in_flight < vacuum_max_pulls:
 		var target := vacuum_target()
@@ -224,6 +235,39 @@ func _update_vacuum(delta: float) -> void:
 			break
 		_pull_budget -= 1.0
 		_pull(target)
+	_drag_toward_nozzle(delta)
+
+
+## Lo que está dentro del cono y del alcance se desliza hacia la boquilla mientras
+## espera turno: la aspiración se ve continua aunque se traguen de a uno.
+func _drag_toward_nozzle(delta: float) -> void:
+	if game_camera == null:
+		return
+	var forward := -game_camera.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var radius_squared := vacuum_radius * vacuum_radius
+	for node in get_tree().get_nodes_in_group("garbage"):
+		var trash := node as TrashPickup
+		if trash == null or trash.is_claimed():
+			continue
+		var offset := global_position - trash.global_position
+		offset.y = 0.0
+		var distance_squared := offset.length_squared()
+		if distance_squared > radius_squared or distance_squared < 1.0:
+			continue
+		if forward.dot(-offset.normalized()) < vacuum_cone_dot:
+			continue
+		if not trash.zone_id.is_empty() and not ProgressionManager.is_zone_unlocked(trash.zone_id):
+			continue
+		trash.move_to(trash.position + offset.normalized() * VACUUM_DRAG_SPEED * delta)
+
+
+func _notify_bag_full() -> void:
+	if _bag_full_cooldown > 0.0:
+		return
+	_bag_full_cooldown = BAG_FULL_NOTICE_SECONDS
+	bag_full_attempted.emit()
 
 
 ## Residuo más cercano dentro del cono de la aspiradora que entra en la bolsa.
@@ -377,7 +421,10 @@ func _species_in_sight() -> String:
 
 
 func _try_collect() -> void:
-	if bag_count >= bag_capacity or game_camera == null:
+	if bag_count >= bag_capacity:
+		_notify_bag_full()
+		return
+	if game_camera == null:
 		return
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var origin := game_camera.project_ray_origin(center)

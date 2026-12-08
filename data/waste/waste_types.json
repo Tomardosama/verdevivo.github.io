@@ -13,10 +13,10 @@
       "metallic": 0.08,
       "roughness": 0.72,
       "mesh": {
-        "type": "cylinder",
-        "top_radius": 0.09,
-        "bottom_radius": 0.15,
-        "height": 0.52
+        "type": "bottle",
+        "radius": 0.08,
+        "height": 0.42,
+        "crush": 0.75
       },
       "light": true
     },
@@ -33,10 +33,9 @@
       "metallic": 0.48,
       "roughness": 0.72,
       "mesh": {
-        "type": "cylinder",
-        "top_radius": 0.14,
-        "bottom_radius": 0.14,
-        "height": 0.34
+        "type": "can",
+        "radius": 0.075,
+        "height": 0.24
       },
       "light": false
     },
@@ -76,9 +75,10 @@
       "metallic": 0.08,
       "roughness": 0.38,
       "mesh": {
-        "type": "sphere",
-        "radius": 0.19,
-        "height": 0.38
+        "type": "bottle",
+        "radius": 0.085,
+        "height": 0.4,
+        "crush": 1.0
       },
       "light": false
     },
@@ -102,10 +102,9 @@
       "metallic": 0.5,
       "roughness": 0.4,
       "mesh": {
-        "type": "cylinder",
-        "top_radius": 0.07,
-        "bottom_radius": 0.07,
-        "height": 0.24
+        "type": "can",
+        "radius": 0.05,
+        "height": 0.16
       },
       "light": false
     },
@@ -218,9 +217,7 @@
       "metallic": 0.0,
       "roughness": 0.9,
       "mesh": {
-        "type": "sphere",
-        "radius": 0.1,
-        "height": 0.12
+        "type": "butts"
       }
     },
     {
@@ -237,10 +234,8 @@
       "metallic": 0.7,
       "roughness": 0.6,
       "mesh": {
-        "type": "cylinder",
-        "top_radius": 0.2,
-        "bottom_radius": 0.2,
-        "height": 0.04
+        "type": "coil",
+        "radius": 0.2
       }
     },
     {
@@ -257,10 +252,9 @@
       "metallic": 0.0,
       "roughness": 0.95,
       "mesh": {
-        "type": "cylinder",
-        "top_radius": 0.34,
-        "bottom_radius": 0.34,
-        "height": 0.18
+        "type": "tire",
+        "inner_radius": 0.2,
+        "outer_radius": 0.36
       }
     }
   ]

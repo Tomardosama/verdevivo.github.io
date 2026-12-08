@@ -20,12 +20,16 @@ const GOLD_COLOR := Color(1.0, 0.84, 0.40)
 const SEED_COLOR := Color(0.70, 0.92, 0.48)
 const OVERLAY_POSITION := Vector2(470, 110)
 const OVERLAY_SIZE := Vector2(600, 600)
+const COLUMN_WIDTH: float = 400.0
 
 var money_label: Label
 var income_label: Label
 var combo_label: Label
 var compost_label: Label
 var bag_label: Label
+## Bolsa dibujada abajo a la derecha (reemplaza al texto de la bolsa).
+var bag_meter: TRushBagMeter
+var shop_scroll: ScrollContainer
 var progress_label: Label
 var phase_label: Label
 var mission_label: Label
@@ -82,17 +86,22 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	# Columna izquierda anclada de arriba hasta la ayuda de controles: la lista de
+	# mejoras se desplaza y el Renacer y los botones de abajo quedan siempre a la vista.
 	var column := VBoxContainer.new()
-	column.position = Vector2(22, 20)
-	column.custom_minimum_size = Vector2(420, 0)
+	column.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	column.offset_left = 22
+	column.offset_top = 16
+	column.offset_right = 22 + COLUMN_WIDTH
+	column.offset_bottom = -76
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 10)
 	root.add_child(column)
 
 	var status_panel := _make_panel()
 	column.add_child(status_panel)
 	var status_box := VBoxContainer.new()
-	status_box.add_theme_constant_override("separation", 7)
+	status_box.add_theme_constant_override("separation", 4)
 	status_panel.add_child(status_box)
 	biome_label = _make_label("", 15, MUTED_COLOR)
 	money_label = _make_label("✦  $0", 23)
@@ -105,11 +114,12 @@ func _ready() -> void:
 	phase_label = _make_label("", 17)
 	mission_label = _make_label("", 14)
 	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission_label.custom_minimum_size = Vector2(390, 0)
-	for label in [biome_label, money_label, seeds_label, income_label, combo_label, bag_label, progress_label, phase_label, mission_label]:
+	mission_label.custom_minimum_size = Vector2(COLUMN_WIDTH - 32, 0)
+	for label in [biome_label, money_label, seeds_label, income_label, combo_label, progress_label, phase_label, mission_label]:
 		status_box.add_child(label)
 
 	var upgrades_panel := _make_panel()
+	upgrades_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(upgrades_panel)
 	var shop_box := VBoxContainer.new()
 	shop_box.add_theme_constant_override("separation", 6)
@@ -141,14 +151,23 @@ func _ready() -> void:
 		mode_button.pressed.connect(_on_buy_mode_pressed.bind(mode))
 		mode_row.add_child(mode_button)
 		buy_mode_buttons[mode] = mode_button
+	shop_scroll = ScrollContainer.new()
+	shop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shop_scroll.follow_focus = true
+	shop_box.add_child(shop_scroll)
+	var scroll_box := VBoxContainer.new()
+	scroll_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_box.add_theme_constant_override("separation", 6)
+	shop_scroll.add_child(scroll_box)
 	upgrade_box = VBoxContainer.new()
 	upgrade_box.add_theme_constant_override("separation", 6)
-	shop_box.add_child(upgrade_box)
+	scroll_box.add_child(upgrade_box)
 	automation_box = VBoxContainer.new()
 	automation_box.add_theme_constant_override("separation", 6)
-	shop_box.add_child(automation_box)
+	scroll_box.add_child(automation_box)
 	compost_label = _make_label("", 12, MUTED_COLOR)
-	shop_box.add_child(compost_label)
+	scroll_box.add_child(compost_label)
 	_show_tab("upgrades")
 	rebirth_button = _make_button(tr("🌱  RENACER DEL BIOMA"))
 	rebirth_button.pressed.connect(toggle_panel.bind("rebirth"))
@@ -200,6 +219,15 @@ func _ready() -> void:
 	stats_label = _make_label(tr("Todavía no hay estadísticas."), 16)
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_box.add_child(stats_label)
+
+	bag_label = _make_label("", 18)
+	bag_meter = TRushBagMeter.new()
+	bag_meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	bag_meter.offset_left = -230
+	bag_meter.offset_top = -220
+	bag_meter.offset_right = -30
+	bag_meter.offset_bottom = -30
+	root.add_child(bag_meter)
 
 	var help_panel := _make_panel(Vector2(700, 46))
 	help_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -406,14 +434,8 @@ func _on_buy_mode_pressed(mode: int) -> void:
 # --- Estado --------------------------------------------------------------
 
 func update_bag(current: int, capacity: int) -> void:
-	bag_label.text = "♧  %s %d / %d" % [tr("Bolsa"), current, capacity]
-	bag_label.add_theme_color_override("font_color", BAG_FULL_COLOR if current >= capacity else TEXT_COLOR)
-	if current > _last_bag_count and bag_label.is_inside_tree():
-		# Rebote de la bolsa al meter un residuo.
-		bag_label.pivot_offset = Vector2(0, bag_label.size.y * 0.5)
-		var bounce := bag_label.create_tween()
-		bounce.tween_property(bag_label, "scale", Vector2(1.18, 1.18), 0.07)
-		bounce.tween_property(bag_label, "scale", Vector2.ONE, 0.14)
+	bag_label.text = "%s %d / %d" % [tr("Bolsa"), current, capacity]
+	bag_meter.set_load(current, capacity)
 	_last_bag_count = current
 
 

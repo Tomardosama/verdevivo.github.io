@@ -178,6 +178,7 @@ func _connect_systems() -> void:
 	player.photo_requested.connect(_on_photo_requested)
 	player.jumped.connect(func() -> void: AudioManager.play_sfx("jump"))
 	player.vacuum_tick.connect(_on_vacuum_tick)
+	player.bag_full_attempted.connect(func() -> void: hud.show_message(tr("Bolsa llena: volvé a la estación y apretá E para reciclar.")))
 	player.damaged.connect(_on_player_damaged)
 	player.health_changed.connect(func(current: float, maximum: float) -> void:
 		hud.update_health(current, maximum, boss_manager.engaged_boss() != null))

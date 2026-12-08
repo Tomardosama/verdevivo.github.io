@@ -32,6 +32,8 @@ var planted_root: Node3D
 ## Barreras físicas por id de zona (troncos o alambrado) mientras la zona está cerrada.
 var barriers: Dictionary = {}
 var flowers: MultiMeshInstance3D
+## Tallos de las flores (mismo orden que `flowers`, aparecen juntos).
+var flower_stems: MultiMeshInstance3D
 var restoration_ratio: float = 0.0
 var _bark_material: StandardMaterial3D
 var _planted_leaves: StandardMaterial3D
@@ -95,6 +97,8 @@ func set_restoration(ratio: float) -> void:
 		_grass_material.set_shader_parameter("tint", tint.lerp(Color.WHITE, restoration_ratio))
 	if flowers and flowers.multimesh:
 		flowers.multimesh.visible_instance_count = int(round(flowers.multimesh.instance_count * restoration_ratio))
+		if flower_stems and flower_stems.multimesh:
+			flower_stems.multimesh.visible_instance_count = flowers.multimesh.visible_instance_count
 	if world_environment and world_environment.environment:
 		var environment := world_environment.environment
 		var density := HAZE_DENSITY + float(GameData.visual_param("fog_density", 0.0)) * (1.0 - restoration_ratio)
@@ -134,11 +138,18 @@ func _populate_vegetation(rng: RandomNumberGenerator, look_rng: RandomNumberGene
 				_batch_tree(base, Color(0.10 + shade * 0.08, 0.27 + shade * 0.12, 0.12 + shade * 0.07))
 
 
+## Árbol de copa redondeada: tronco con base ensanchada, dos ramas y una copa de
+## varios volúmenes con tonos distintos (más luz arriba, más sombra abajo).
 func _batch_tree(base: Transform3D, leaves: Color) -> void:
-	_add_instance("trunk", _cylinder(0.22, 0.34, 2.4), _bark_material, base * Transform3D(Basis(), Vector3(0, 1.2, 0)))
+	_add_instance("trunk", _cylinder(0.2, 0.36, 2.6), _bark_material, base * Transform3D(Basis(), Vector3(0, 1.3, 0)))
+	_add_instance("trunk_flare", _cylinder(0.36, 0.5, 0.35), _bark_material, base * Transform3D(Basis(), Vector3(0, 0.17, 0)))
+	_add_instance("branch", _cylinder(0.07, 0.11, 1.2), _bark_material, base * Transform3D(Basis(Vector3.FORWARD, -0.7), Vector3(0.35, 2.4, 0)))
+	_add_instance("branch", _cylinder(0.07, 0.11, 1.2), _bark_material, base * Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 2.3, 0.35)))
 	var foliage := _vertex_material("foliage")
-	_add_instance("crown", _sphere(1.35, 2.7), foliage, base * Transform3D(Basis(), Vector3(0, 3.0, 0)), leaves)
-	_add_instance("crown_small", _sphere(0.95, 1.9), foliage, base * Transform3D(Basis(), Vector3(0.65, 3.25, 0.15)), leaves)
+	_add_instance("crown", _sphere(1.35, 2.5), foliage, base * Transform3D(Basis(), Vector3(0, 3.2, 0)), leaves)
+	_add_instance("crown_small", _sphere(0.95, 1.8), foliage, base * Transform3D(Basis(), Vector3(0.8, 3.0, 0.2)), leaves.darkened(0.12))
+	_add_instance("crown_small", _sphere(0.95, 1.8), foliage, base * Transform3D(Basis(), Vector3(-0.7, 3.1, -0.35)), leaves.darkened(0.08))
+	_add_instance("crown_top", _sphere(0.8, 1.4), foliage, base * Transform3D(Basis(), Vector3(0.1, 4.1, 0.1)), leaves.lightened(0.12))
 
 
 ## Humedal: matas de juncos y totoras.
@@ -506,7 +517,9 @@ func _build_edge_walls() -> void:
 		walls.add_child(shape)
 
 
-## Flores que aparecen de a poco a medida que se restaura el bioma.
+## Flores que aparecen de a poco a medida que se restaura el bioma: tallo verde y una
+## corola de cinco pétalos abierta hacia arriba (antes eran esferitas y se confundían
+## con basura).
 func _build_flowers(flower_seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = flower_seed
@@ -515,23 +528,70 @@ func _build_flowers(flower_seed: int) -> void:
 	if count <= 0 or colors.is_empty():
 		return
 	var half_extent := float(GameData.world_param("detail_half_extent", 57.0))
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	multimesh.mesh = _sphere(0.09, 0.12)
-	multimesh.instance_count = count
+	var blossoms := MultiMesh.new()
+	blossoms.transform_format = MultiMesh.TRANSFORM_3D
+	blossoms.use_colors = true
+	blossoms.mesh = _flower_mesh()
+	blossoms.instance_count = count
+	var stems := MultiMesh.new()
+	stems.transform_format = MultiMesh.TRANSFORM_3D
+	stems.mesh = _cylinder(0.008, 0.012, 1.0)
+	stems.instance_count = count
 	for i in range(count):
-		var location := Vector3(rng.randf_range(-half_extent, half_extent), 0.08, rng.randf_range(-half_extent, half_extent))
+		var location := Vector3(rng.randf_range(-half_extent, half_extent), 0.0, rng.randf_range(-half_extent, half_extent))
+		var height := rng.randf_range(0.18, 0.34)
+		var size := rng.randf_range(1.5, 2.2)
 		if GameData.water_area_index(location.x, location.z) >= 0:
-			location.y = -1.0
-		multimesh.set_instance_transform(i, Transform3D(Basis(), location))
-		multimesh.set_instance_color(i, GameData.to_color(colors[rng.randi_range(0, colors.size() - 1)]))
+			location.y = -2.0
+		var lean := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis(Vector3.RIGHT, rng.randf_range(-0.2, 0.2))
+		blossoms.set_instance_transform(i, Transform3D(lean.scaled(Vector3.ONE * size), location + lean * Vector3(0, height, 0)))
+		blossoms.set_instance_color(i, GameData.to_color(colors[rng.randi_range(0, colors.size() - 1)]))
+		stems.set_instance_transform(i, Transform3D(lean.scaled(Vector3(1.0, height, 1.0)), location + lean * Vector3(0, height * 0.5, 0)))
 	flowers = MultiMeshInstance3D.new()
 	flowers.name = "Flowers"
-	flowers.multimesh = multimesh
-	flowers.material_override = _vertex_material("flowers")
+	flowers.multimesh = blossoms
+	var petal_material := _vertex_material("flowers")
+	petal_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	flowers.material_override = petal_material
 	flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(flowers)
+	flower_stems = MultiMeshInstance3D.new()
+	flower_stems.name = "FlowerStems"
+	flower_stems.multimesh = stems
+	flower_stems.material_override = _material("flower_stem", Color(0.24, 0.42, 0.18))
+	flower_stems.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flower_stems)
+
+
+## Corola: cinco pétalos en copa alrededor de un centro amarillo (el color de cada flor
+## multiplica a los pétalos; el centro queda dorado porque su color de vértice es oscuro
+## y cálido).
+func _flower_mesh() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var petals := 5
+	for i in range(petals):
+		var angle := TAU * float(i) / float(petals)
+		var side := TAU * 0.5 / float(petals)
+		var base_left := Vector3(cos(angle - side * 0.5), 0.0, sin(angle - side * 0.5)) * 0.015
+		var base_right := Vector3(cos(angle + side * 0.5), 0.0, sin(angle + side * 0.5)) * 0.015
+		var mid_left := Vector3(cos(angle - side * 0.9), 0.35, sin(angle - side * 0.9)) * Vector3(0.05, 0.05, 0.05) + Vector3(0, 0.008, 0)
+		var mid_right := Vector3(cos(angle + side * 0.9), 0.35, sin(angle + side * 0.9)) * Vector3(0.05, 0.05, 0.05) + Vector3(0, 0.008, 0)
+		var tip := Vector3(cos(angle), 0.0, sin(angle)) * 0.085 + Vector3(0, 0.03, 0)
+		for vertex in [base_left, mid_left, tip, base_left, tip, base_right, base_right, tip, mid_right]:
+			tool.set_color(Color.WHITE)
+			tool.set_normal(Vector3.UP)
+			tool.add_vertex(vertex)
+	# Centro de la flor.
+	var center_color := Color(1.0, 0.78, 0.2)
+	for i in range(6):
+		var a := TAU * float(i) / 6.0
+		var b := TAU * float(i + 1) / 6.0
+		for vertex in [Vector3(0, 0.022, 0), Vector3(cos(a), 0.0, sin(a)) * 0.022 + Vector3(0, 0.012, 0), Vector3(cos(b), 0.0, sin(b)) * 0.022 + Vector3(0, 0.012, 0)]:
+			tool.set_color(center_color)
+			tool.set_normal(Vector3.UP)
+			tool.add_vertex(vertex)
+	return tool.commit()
 
 
 # --- Lotes MultiMesh -----------------------------------------------------
