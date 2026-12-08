@@ -547,7 +547,8 @@ func _on_zone_unlocked(zone: Dictionary) -> void:
 	var zone_name := tr(str(zone.get("name", "")))
 	world.open_barrier(str(zone.get("id", "")))
 	AudioManager.play_sfx("barrier_open")
-	hud.show_message(tr("Nueva zona abierta: %s. Sus residuos valen ×%s.") % [zone_name, String.num(float(zone.get("reward_multiplier", 1.0)), 1)])
+	var created := spawner.spawn_burst(zone, int(zone.get("unlock_trash", 0)))
+	hud.show_message(tr("Nueva zona abierta: %s. Hay %d residuos que valen ×%s.") % [zone_name, created, String.num(float(zone.get("reward_multiplier", 1.0)), 1)])
 	GameState.save_game()
 
 
@@ -917,6 +918,7 @@ func _apply_upgrades() -> void:
 	player.walk_speed = Economy.current_stat("walk_speed")
 	player.sprint_speed = Economy.current_stat("sprint_speed")
 	player.jump_velocity = Economy.current_stat("jump_velocity")
+	player.air_jumps = int(Economy.current_stat("air_jumps"))
 	player.vacuum_enabled = Economy.current_stat("vacuum_unlocked") >= 1.0
 	player.vacuum_radius = Economy.current_stat("vacuum_radius")
 	player.vacuum_pulls_per_second = float(GameData.balance("vacuum.pulls_per_second", 1.5)) * Economy.current_stat("vacuum_power")

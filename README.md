@@ -27,8 +27,9 @@
 - **Ciclo de día y noche:**
   - de noche aparecen residuos raros que brillan y fauna nocturna;
   - es el momento de plantar árboles con **T**.
-- **Zonas** cerradas por troncos y alambrados que se abren al 35% y al 70% de restauración, con residuos de más valor.
-- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes. Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
+- **Zonas**: dos sectores grandes del mapa cerrados por una línea de troncos o un alambrado. Se abren al 35% y al 70% de restauración y en ese momento se llenan de basura que vale más (×1.5 y ×2). Mientras están cerrados no aparece nada adentro.
+- **Paisaje**: el mapa está rodeado por una franja de vegetación, lomadas y montañas lejanas (en la Costa, el mar sigue hasta el horizonte); muros invisibles en el borde.
+- **Prestigio** «Renacer del bioma», con un árbol de 21 talentos permanentes (entre ellos *Salto de tero*, el doble salto). Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
 - **Economía:**
   - combos y recogidas críticas;
   - ingreso pasivo según la restauración;
@@ -49,7 +50,7 @@
 | Moverse | W A S D o flechas | Stick izquierdo |
 | Mirar | Mouse | Stick derecho |
 | Correr | Shift | Clic del stick izquierdo |
-| Saltar (esquiva las ondas de los jefes) | Espacio | A |
+| Saltar (esquiva las ondas de los jefes; doble salto con el talento *Salto de tero*) | Espacio | A |
 | Recoger residuo | Clic izquierdo | RT |
 | Aspirar (con la aspiradora) | Mantener clic izquierdo | Mantener RT |
 | Reciclar en la estación | E | B |

@@ -6,7 +6,7 @@
   "species_file": "res://data/species/wetland.json",
   "music": "res://assets/audio/music/wetland.ogg",
   "initial_trash": 56,
-  "trash_target": 760,
+  "trash_target": 1850,
   "trash_seed": 41723,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -103,6 +103,16 @@
         0.75,
         0.25
       ]
+    ],
+    "hill_color": [
+      0.2,
+      0.31,
+      0.17
+    ],
+    "mountain_color": [
+      0.28,
+      0.35,
+      0.37
     ]
   },
   "water_areas": [
@@ -147,9 +157,10 @@
     "tree_count": 140,
     "tree_min_radius": 9.0,
     "tree_max_radius": 55.0,
-    "grass_tufts": 420,
+    "grass_tufts": 2268,
     "rocks": 30,
-    "detail_half_extent": 57.0
+    "detail_half_extent": 57.0,
+    "treeline_count": 300
   },
   "zones": [
     {
@@ -181,24 +192,25 @@
       "name": "Isla de juncos",
       "unlock_percent": 35,
       "position": [
-        -40,
+        -33,
         0,
-        30
+        34
       ],
       "color": [
         0.55,
         0.8,
         0.45
       ],
-      "spawn_center": [
-        -42,
-        0,
-        34
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 1.5,
-      "barrier": "logs"
+      "barrier": "logs",
+      "area": [
+        -60,
+        8,
+        -36,
+        60
+      ],
+      "unlock_trash": 24
     },
     {
       "id": "monte_ombues",
@@ -207,28 +219,29 @@
       "position": [
         40,
         0,
-        -36
+        -27
       ],
       "color": [
         0.8,
         0.7,
         0.4
       ],
-      "spawn_center": [
-        42,
-        0,
-        -38
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 2.0,
-      "barrier": "wire"
+      "barrier": "wire",
+      "area": [
+        24,
+        -60,
+        60,
+        -30
+      ],
+      "unlock_trash": 30
     }
   ],
   "respawn": {
-    "interval_at_0": 2.1,
-    "interval_at_100": 6.3,
-    "max_active": 64,
+    "interval_at_0": 1.05,
+    "interval_at_100": 2.65,
+    "max_active": 96,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,

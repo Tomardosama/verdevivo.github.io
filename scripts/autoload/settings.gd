@@ -149,6 +149,9 @@ func _add_gamepad_bindings() -> void:
 	_bind_axis("collect", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_bind_button("sprint", JOY_BUTTON_LEFT_STICK)
 	_bind_key("jump", KEY_SPACE)
+	# Espacio es saltar: que no apriete el botón con foco (una mejora de la tienda).
+	_unbind_key("ui_accept", KEY_SPACE)
+	_unbind_key("ui_select", KEY_SPACE)
 	_bind_button("jump", JOY_BUTTON_A)
 	_bind_button("deposit", JOY_BUTTON_B)
 	_bind_button("photo", JOY_BUTTON_X)
@@ -170,6 +173,15 @@ func _bind_axis(action: String, axis: JoyAxis, direction: float) -> void:
 
 
 ## Tecla por defecto si la acción no la tiene (por si project.godot quedó sin ella).
+func _unbind_key(action: String, key: Key) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		var key_event := event as InputEventKey
+		if key_event and (key_event.keycode == key or key_event.physical_keycode == key):
+			InputMap.action_erase_event(action, event)
+
+
 func _bind_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action, 0.2)

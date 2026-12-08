@@ -6,7 +6,7 @@
   "species_file": "res://data/species/atlantic_coast.json",
   "music": "res://assets/audio/music/atlantic_coast.ogg",
   "initial_trash": 60,
-  "trash_target": 700,
+  "trash_target": 1700,
   "trash_seed": 77011,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -107,6 +107,16 @@
         0.3,
         0.3
       ]
+    ],
+    "hill_color": [
+      0.6,
+      0.55,
+      0.4
+    ],
+    "mountain_color": [
+      0.3,
+      0.36,
+      0.4
     ]
   },
   "water_areas": [
@@ -135,9 +145,10 @@
     "tree_count": 36,
     "tree_min_radius": 12.0,
     "tree_max_radius": 55.0,
-    "grass_tufts": 220,
+    "grass_tufts": 1188,
     "rocks": 60,
-    "detail_half_extent": 57.0
+    "detail_half_extent": 57.0,
+    "treeline_count": 220
   },
   "zones": [
     {
@@ -169,54 +180,56 @@
       "name": "Puntas rocosas",
       "unlock_percent": 35,
       "position": [
-        -44,
+        -33,
         0,
-        18
+        10
       ],
       "color": [
         0.6,
         0.7,
         0.8
       ],
-      "spawn_center": [
-        -44,
-        0,
-        16
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 1.5,
-      "barrier": "logs"
+      "barrier": "logs",
+      "area": [
+        -60,
+        -10,
+        -36,
+        30
+      ],
+      "unlock_trash": 24
     },
     {
       "id": "palmar",
       "name": "Dunas del palmar",
       "unlock_percent": 70,
       "position": [
-        40,
+        42,
         0,
-        -40
+        -27
       ],
       "color": [
         0.8,
         0.75,
         0.4
       ],
-      "spawn_center": [
-        42,
-        0,
-        -40
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 2.0,
-      "barrier": "wire"
+      "barrier": "wire",
+      "area": [
+        30,
+        -60,
+        60,
+        -30
+      ],
+      "unlock_trash": 30
     }
   ],
   "respawn": {
-    "interval_at_0": 2.2,
-    "interval_at_100": 6.6,
-    "max_active": 66,
+    "interval_at_0": 1.1,
+    "interval_at_100": 2.77,
+    "max_active": 99,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,

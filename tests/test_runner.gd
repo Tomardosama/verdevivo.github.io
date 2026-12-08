@@ -289,6 +289,13 @@ func _test_input_map() -> void:
 			if not unique.has(key):
 				unique.append(key)
 		_check(unique.size() == keys.size(), "%s sin eventos duplicados" % action)
+	for ui_action: String in ["ui_accept", "ui_select"]:
+		var has_space := false
+		for event in InputMap.action_get_events(ui_action):
+			var key_event := event as InputEventKey
+			if key_event and (key_event.keycode == KEY_SPACE or key_event.physical_keycode == KEY_SPACE):
+				has_space = true
+		_check(not has_space, "Espacio no activa %s (no compra mejoras al saltar)" % ui_action)
 
 
 func _test_main_scene_determinism() -> void:
@@ -497,6 +504,9 @@ func _test_talent_and_species_stats() -> void:
 	_check(_near(economy.call("tree_cost", 0), 120.0 * 0.64), "Vivero rango 2: árboles ×0.8²")
 	(game_state.get("talents") as Dictionary)["racha"] = 1
 	_check(_near(economy.call("combo_multiplier", 100), 2.5), "Racha sube el tope del combo a ×2.5")
+	_check(_near(economy.call("current_stat", "air_jumps"), 0.0), "sin talento no hay doble salto")
+	(game_state.get("talents") as Dictionary)["salto_de_tero"] = 1
+	_check(_near(economy.call("current_stat", "air_jumps"), 1.0), "Salto de tero da un salto en el aire")
 	_cleanup()
 
 
@@ -660,12 +670,34 @@ func _test_zones_and_mechanics() -> void:
 	_autoload("ProgressionManager").call("evaluate", true)
 	_check(str((spawner.call("zone_at", Vector3(0, 0, -46)) as Dictionary).get("id")) == "arroyo", "el centro del arroyo es zona arroyo")
 	_check(str((spawner.call("zone_at", Vector3(5, 0, 5)) as Dictionary).get("id")) == "claro", "cerca de la estación es el claro")
+	var data := _autoload("GameData")
+	var arroyo := {}
+	for zone: Dictionary in data.call("zones"):
+		if str(zone.get("id")) == "arroyo":
+			arroyo = zone
+	var arroyo_rect: Rect2 = data.call("zone_rect", arroyo)
+	_check(arroyo_rect.has_area(), "el arroyo es un sector con área")
+	var in_sector := 0
+	for position: Vector3 in spawner.call("initial_layout"):
+		if arroyo_rect.has_point(Vector2(position.x, position.z)):
+			in_sector += 1
+	_check(in_sector == 0, "los sectores cerrados empiezan sin basura")
+	var relocated: Node3D = spawner.call("spawn_at", Vector3(0, 0, -46))
+	_check(str(relocated.get("zone_id")) != "arroyo" and not bool(spawner.call("is_locked_location", relocated.position)), "lo que cae en una zona cerrada se mueve a una abierta")
+	(game_state.get("unlocked_zones") as Array).append("arroyo")
+	var before_burst := int(spawner.call("active_count"))
+	var burst := int(spawner.call("spawn_burst", arroyo, int(arroyo.get("unlock_trash", 0))))
+	_check(burst >= 20 and int(spawner.call("active_count")) == before_burst + burst, "al abrirse, el arroyo se llena de basura (%d)" % burst)
 	var inside: Node = spawner.call("spawn_at", Vector3(0, 0, -46))
 	_check(str(inside.get("zone_id")) == "arroyo", "el residuo conoce su zona")
 	var base_reward := float((_autoload("GameData").call("get_waste", str(inside.get("waste_id"))) as Dictionary).get("reward", 0.0))
 	var expected := base_reward * 1.5 * (5.0 if bool(inside.get("is_rare")) else 1.0)
 	_check(_near(float(inside.get("reward_value")), expected), "residuo del arroyo vale ×1.5")
-	_check(spawner.call("nearest_unclaimed", Vector3(0, 0, -46)) != inside, "los ayudantes ignoran zonas cerradas")
+	for child in spawner.get_children():
+		if str(child.get("zone_id")) != "arroyo":
+			child.remove_from_group("garbage")
+	(game_state.get("unlocked_zones") as Array).erase("arroyo")
+	_check(spawner.call("nearest_unclaimed", Vector3(0, 0, -46)) == null, "los ayudantes ignoran zonas cerradas")
 	game_state.call("set_current_biome", "atlantic_coast")
 	spawner.call("setup")
 	for position: Vector3 in spawner.call("initial_layout"):
@@ -823,6 +855,9 @@ func _test_world_batches_and_restoration() -> void:
 	_check(main.find_children("*", "Label3D", true, false).size() >= 1, "número flotante creado")
 	_check(main.find_children("*", "CPUParticles3D", true, false).size() >= 1, "partículas creadas")
 	_check(main.get_node_or_null("PauseMenu") != null, "el menú de pausa está en la escena")
+	_check(world.get_node_or_null("Horizon/Hills") != null, "cerros y montañas cierran el horizonte")
+	_check(world.get_node_or_null("EdgeWalls") != null, "muros invisibles en el borde del mapa")
+	_check(world.get("_grass_material") is ShaderMaterial, "el pasto usa el shader de viento")
 	main.queue_free()
 	await process_frame
 	await process_frame
@@ -1087,12 +1122,14 @@ func _test_vacuum_and_faint() -> void:
 	game_state.call("reset_to_defaults")
 	game_state.call("set_upgrade_level", "vacuum", 1)
 	game_state.call("set_upgrade_level", "capacity", 10)
+	(game_state.get("talents") as Dictionary)["salto_de_tero"] = 1
 	game_state.call("save_game")
 	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
 	root.add_child(main)
 	await process_frame
 	var player := main.get("player") as Node3D
 	_check(bool(player.get("vacuum_enabled")), "comprada la aspiradora, el jugador la tiene")
+	_check(int(player.get("air_jumps")) == 1, "con Salto de tero el jugador tiene doble salto")
 	player.set("vacuum_radius", 200.0)
 	player.set("vacuum_cone_dot", -1.0)
 	var target := player.call("vacuum_target") as Node3D

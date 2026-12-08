@@ -48,7 +48,7 @@ No se puede plantar en el agua.,No se puede plantar en el agua.,You cannot plant
 Ya hay un árbol plantado muy cerca.,Ya hay un árbol plantado muy cerca.,There is already a tree planted nearby.
 Plantar un árbol cuesta %s.,Plantar un árbol cuesta %s.,Planting a tree costs %s.
 Plantaste un árbol nativo (-%s). Ingreso por restauración +%d%%.,Plantaste un árbol nativo (-%s). Ingreso por restauración +%d%%.,You planted a native tree (-%s). Restoration income +%d%%.
-Nueva zona abierta: %s. Sus residuos valen ×%s.,Nueva zona abierta: %s. Sus residuos valen ×%s.,New zone opened: %s. Its waste is worth ×%s.
+Nueva zona abierta: %s. Hay %d residuos que valen ×%s.,Nueva zona abierta: %s. Hay %d residuos que valen ×%s.,New area open: %s. There are %d pieces of waste worth ×%s.
 Logro desbloqueado: %s,Logro desbloqueado: %s,Achievement unlocked: %s
 Misión cumplida: %s%s,Misión cumplida: %s%s,Mission complete: %s%s
 Nuevo bioma disponible para renacer: %s,Nuevo bioma disponible para renacer: %s,New biome available for rebirth: %s
@@ -529,6 +529,8 @@ Mochila de lona,Mochila de lona,Canvas backpack
 +3 de capacidad de bolsa por rango.,+3 de capacidad de bolsa por rango.,+3 bag capacity per rank.
 Brazo largo,Brazo largo,Long reach
 +2 m de alcance de recolección.,+2 m de alcance de recolección.,+2 m collection reach.
+Salto de tero,Salto de tero,Lapwing Leap
+Doble salto: apretá saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.,Doble salto: apretá saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.,Double jump: press jump again in mid-air. Helps you dodge the bosses' shockwaves.
 Ojo entrenado,Ojo entrenado,Trained eye
 Residuos raros un 50% más frecuentes.,Residuos raros un 50% más frecuentes.,Rare waste 50% more frequent.
 Racha,Racha,Streak

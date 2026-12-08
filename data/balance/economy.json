@@ -3,6 +3,7 @@
     "walk_speed": 5.0,
     "sprint_speed": 8.0,
     "jump_velocity": 5.0,
+    "air_jumps": 0,
     "vacuum_unlocked": 0,
     "vacuum_radius": 3.0,
     "vacuum_power": 1.0,

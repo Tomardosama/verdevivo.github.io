@@ -6,7 +6,7 @@
   "species_file": "res://data/species/temperate_forest.json",
   "music": "res://assets/audio/music/temperate_forest.ogg",
   "initial_trash": 48,
-  "trash_target": 860,
+  "trash_target": 2090,
   "trash_seed": 90317,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -101,6 +101,16 @@
         0.95,
         0.95
       ]
+    ],
+    "hill_color": [
+      0.16,
+      0.27,
+      0.14
+    ],
+    "mountain_color": [
+      0.25,
+      0.33,
+      0.37
     ]
   },
   "water_areas": [
@@ -128,9 +138,10 @@
     "tree_count": 64,
     "tree_min_radius": 19.0,
     "tree_max_radius": 54.0,
-    "grass_tufts": 360,
+    "grass_tufts": 1944,
     "rocks": 95,
-    "detail_half_extent": 57.0
+    "detail_half_extent": 57.0,
+    "treeline_count": 300
   },
   "zones": [
     {
@@ -164,29 +175,30 @@
       "position": [
         0,
         0,
-        -48
+        -35
       ],
       "color": [
         0.35,
         0.68,
         0.82
       ],
-      "spawn_center": [
-        0,
-        0,
-        -46
-      ],
-      "spawn_radius": 9,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 1.5,
-      "barrier": "logs"
+      "barrier": "logs",
+      "area": [
+        -60,
+        -60,
+        60,
+        -38
+      ],
+      "unlock_trash": 24
     },
     {
       "id": "borde",
       "name": "Borde salvaje",
       "unlock_percent": 70,
       "position": [
-        43,
+        35,
         0,
         0
       ],
@@ -195,21 +207,22 @@
         0.68,
         0.36
       ],
-      "spawn_center": [
-        44,
-        0,
-        0
-      ],
-      "spawn_radius": 9,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 2.0,
-      "barrier": "wire"
+      "barrier": "wire",
+      "area": [
+        38,
+        -32,
+        60,
+        60
+      ],
+      "unlock_trash": 30
     }
   ],
   "respawn": {
-    "interval_at_0": 2.0,
-    "interval_at_100": 6.0,
-    "max_active": 60,
+    "interval_at_0": 1.0,
+    "interval_at_100": 2.52,
+    "max_active": 90,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,

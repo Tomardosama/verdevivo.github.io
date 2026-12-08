@@ -252,6 +252,32 @@ func zones() -> Array[Dictionary]:
 	return _dictionary_list(biome.get("zones", []))
 
 
+## Rectángulo XZ de una zona con "area": [x0, z0, x1, z1]. Tamaño cero si la zona no
+## tiene área (la zona base ocupa el resto del mapa).
+func zone_rect(zone: Dictionary) -> Rect2:
+	var area: Variant = zone.get("area", [])
+	if not area is Array or (area as Array).size() < 4:
+		return Rect2()
+	var values := area as Array
+	var start := Vector2(minf(float(values[0]), float(values[2])), minf(float(values[1]), float(values[3])))
+	var end := Vector2(maxf(float(values[0]), float(values[2])), maxf(float(values[1]), float(values[3])))
+	return Rect2(start, end - start)
+
+
+## Zona con área que contiene el punto (x, z); vacío si cae en la zona base.
+func zone_with_area_at(x: float, z: float) -> Dictionary:
+	for zone in zones():
+		var rect := zone_rect(zone)
+		if rect.has_area() and rect.has_point(Vector2(x, z)):
+			return zone
+	return {}
+
+
+## Medio lado del mapa jugable (el suelo mide world.size).
+func map_half_size() -> float:
+	return float(world_param("size", 120.0)) * 0.5
+
+
 func water_areas() -> Array[Dictionary]:
 	return _dictionary_list(biome.get("water_areas", []))
 

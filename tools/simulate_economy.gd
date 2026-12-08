@@ -41,6 +41,8 @@ var hours: float = 10.0
 var out_path: String = "user://economy_sim.csv"
 
 var active_trash: float = 0.0
+## Zonas ya abiertas en el ciclo: al abrirse una nueva se llena con unlock_trash residuos.
+var zones_seen: Array = []
 var spawn_progress: float = 0.0
 var phase_time: float = 0.0
 var is_day: bool = true
@@ -153,6 +155,7 @@ func _parse_args() -> void:
 
 func _start_cycle() -> void:
 	active_trash = float(progression.call("initial_trash"))
+	zones_seen = (state.get("unlocked_zones") as Array).duplicate()
 	spawn_progress = 0.0
 	phase_time = 0.0
 	is_day = true
@@ -239,6 +242,11 @@ func _advance_day_night() -> void:
 
 
 func _spawn_trash() -> void:
+	for zone: Dictionary in data.call("zones"):
+		var zone_id := str(zone.get("id", ""))
+		if (state.get("unlocked_zones") as Array).has(zone_id) and not zones_seen.has(zone_id):
+			zones_seen.append(zone_id)
+			active_trash += float(zone.get("unlock_trash", 0))
 	var biome: Dictionary = data.get("biome")
 	var max_active := int((biome.get("respawn", {}) as Dictionary).get("max_active", 60))
 	if active_trash >= max_active:

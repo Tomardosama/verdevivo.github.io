@@ -13,6 +13,8 @@ signal photo_requested(species_id: String)
 ## Se liberó (`released` = true) o se volvió a capturar el mouse con Tab / clic derecho / Back.
 signal cursor_toggled(released: bool)
 signal jumped
+## El segundo salto rinde un poco menos que el primero.
+const AIR_JUMP_FACTOR: float = 0.9
 ## La aspiradora empezó (true) o dejó (false) de aspirar.
 signal vacuum_toggled(active: bool)
 ## Se mantiene la aspiradora encendida; main.gd lo usa para dañar a los jefes de basura.
@@ -31,6 +33,9 @@ const PHOTO_MASK: int = 8
 @export var sprint_speed: float = 8.0
 ## Velocidad vertical del salto (economy.base_stats.jump_velocity); 5 m/s ≈ 1,3 m de alto.
 @export var jump_velocity: float = 5.0
+## Saltos extra en el aire (talento Salto de tero: doble salto).
+@export var air_jumps: int = 0
+var _air_jumps_used: int = 0
 @export var mouse_sensitivity: float = 0.0025
 @export var gamepad_look_speed: float = 2.6
 @export var invert_y: bool = false
@@ -135,10 +140,17 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * speed
 	if not is_on_floor():
 		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+		if Input.is_action_just_pressed("jump") and _air_jumps_used < air_jumps:
+			_air_jumps_used += 1
+			velocity.y = jump_velocity * AIR_JUMP_FACTOR
+			jumped.emit()
+			TRushFX.burst(get_parent(), global_position, Color(0.85, 0.92, 0.8), 14, 1.6)
 	elif Input.is_action_just_pressed("jump"):
+		_air_jumps_used = 0
 		velocity.y = jump_velocity
 		jumped.emit()
 	else:
+		_air_jumps_used = 0
 		velocity.y = 0.0
 	move_and_slide()
 	if Input.is_action_just_pressed("deposit"):

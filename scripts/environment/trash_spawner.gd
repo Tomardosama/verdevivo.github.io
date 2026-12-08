@@ -6,6 +6,10 @@ class_name TRushTrashSpawner
 ## También corre la mecánica propia del bioma (data/biomes/*.json → "mechanic"):
 ## "drift" (la basura flota y la corriente la mueve), "tides" (la marea trae residuos
 ## por oleadas) y "wind" (ráfagas que arrastran los residuos livianos).
+##
+## Zonas: la base ocupa el mapa; las demás son sectores ("area": [x0, z0, x1, z1]) que
+## empiezan vacíos y cerrados. Nunca aparece basura en una zona cerrada; al abrirse,
+## la zona se llena de golpe con "unlock_trash" residuos (spawn_burst).
 
 ## Aviso para el HUD cuando la mecánica del bioma hace algo visible.
 signal mechanic_event(message: String)
@@ -14,6 +18,8 @@ const TRASH_SCENE := preload("res://scenes/garbage/trash.tscn")
 const RARE_EMISSION := Color(1.0, 0.85, 0.35)
 const MAX_LOCATION_ATTEMPTS: int = 20
 const ZONE_BARRIER_MARGIN: float = 1.0
+## Distancia mínima de la basura a la barrera de una zona (para que no quede pegada).
+const ZONE_EDGE_INSET: float = 1.5
 const WIND_TWEEN_SECONDS: float = 1.4
 
 var is_night: bool = false
@@ -83,7 +89,9 @@ func initial_layout() -> Array[Vector3]:
 		var location := Vector3.ZERO
 		for attempt in range(MAX_LOCATION_ATTEMPTS):
 			location = Vector3(rng.randf_range(-half_extent, half_extent), 0.0, rng.randf_range(-half_extent, half_extent))
-			if location.length() > min_distance and not GameData.is_deep_water(location.x, location.z):
+			# El lote inicial va solo a la zona base: los sectores empiezan vacíos y cerrados.
+			if location.length() > min_distance and not GameData.is_deep_water(location.x, location.z) \
+					and GameData.zone_with_area_at(location.x, location.z).is_empty():
 				break
 		result.append(location)
 	return result
@@ -101,13 +109,18 @@ func max_active() -> int:
 	return int(_respawn_param("max_active", 60))
 
 
-## Zona del bioma que contiene el punto: primero las zonas con barrera, si no la zona base.
+## Zona del bioma que contiene el punto: primero los sectores con área, si no la zona base.
 func zone_at(location: Vector3) -> Dictionary:
 	var base: Dictionary = {}
 	for zone in GameData.zones():
 		if int(zone.get("unlock_percent", 0)) <= 0:
 			if base.is_empty():
 				base = zone
+			continue
+		var rect := GameData.zone_rect(zone)
+		if rect.has_area():
+			if rect.grow(ZONE_BARRIER_MARGIN).has_point(Vector2(location.x, location.z)):
+				return zone
 			continue
 		var center := GameData.to_vector3(zone.get("spawn_center", []))
 		var radius := float(zone.get("spawn_radius", 0.0)) + ZONE_BARRIER_MARGIN
@@ -116,12 +129,25 @@ func zone_at(location: Vector3) -> Dictionary:
 	return base
 
 
+## ¿El punto cae en una zona que todavía está cerrada?
+func is_locked_location(location: Vector3) -> bool:
+	var zone := zone_at(location)
+	var zone_id := str(zone.get("id", ""))
+	if zone_id.is_empty() or int(zone.get("unlock_percent", 0)) <= 0:
+		return false
+	return not ProgressionManager.is_zone_unlocked(zone_id)
+
+
 ## Genera un residuo nuevo en una zona desbloqueada (de noche, a veces uno nocturno).
 func spawn_random() -> TrashPickup:
 	return spawn_at(_pick_location())
 
 
+## Crea un residuo en el lugar. Si cae en una zona cerrada (restos de un jefe, la marea…)
+## se mueve a un punto de una zona abierta: nunca queda basura inalcanzable.
 func spawn_at(location: Vector3) -> TrashPickup:
+	if is_locked_location(location):
+		location = _pick_location()
 	var waste := _pick_waste()
 	if waste.is_empty():
 		return null
@@ -166,6 +192,16 @@ func _create(spawn_index: int, waste: Dictionary, location: Vector3, rare: bool)
 	return trash
 
 
+## La zona se abrió: se llena de golpe con `count` residuos repartidos en su área
+## (puede pasar el máximo simultáneo, como la marea). Devuelve cuántos creó.
+func spawn_burst(zone: Dictionary, count: int) -> int:
+	var created := 0
+	for i in range(count):
+		if spawn_at(_location_in_zone(zone)) != null:
+			created += 1
+	return created
+
+
 func _pick_waste() -> Dictionary:
 	var night_types := GameData.night_waste_types()
 	var night_chance := clampf(float(_respawn_param("night_waste_chance", 0.0)) * Economy.current_stat("night_waste_multiplier"), 0.0, 0.95)
@@ -181,7 +217,7 @@ func _pick_location() -> Vector3:
 	var zones: Array[Dictionary] = []
 	var total_weight := 0.0
 	for zone in GameData.zones():
-		if ProgressionManager.is_zone_unlocked(str(zone.get("id", ""))) and zone.has("spawn_center"):
+		if ProgressionManager.is_zone_unlocked(str(zone.get("id", ""))) and (zone.has("spawn_center") or GameData.zone_rect(zone).has_area()):
 			zones.append(zone)
 			total_weight += float(zone.get("spawn_weight", 1.0))
 	var half_map := float(_respawn_param("map_half_extent", 57.0))
@@ -193,6 +229,8 @@ func _pick_location() -> Vector3:
 		if roll <= 0.0:
 			zone = candidate
 			break
+	if GameData.zone_rect(zone).has_area():
+		return _location_in_zone(zone)
 	var center := GameData.to_vector3(zone.get("spawn_center", []))
 	var radius := float(zone.get("spawn_radius", 40.0))
 	var location := center
@@ -202,7 +240,21 @@ func _pick_location() -> Vector3:
 		location = center + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
 		location.x = clampf(location.x, -half_map, half_map)
 		location.z = clampf(location.z, -half_map, half_map)
-		if location.length() > min_distance and not GameData.is_deep_water(location.x, location.z):
+		if location.length() > min_distance and not GameData.is_deep_water(location.x, location.z) and not is_locked_location(location):
+			break
+	return location
+
+
+## Punto al azar dentro del área de un sector (lejos de su barrera y fuera del mar).
+func _location_in_zone(zone: Dictionary) -> Vector3:
+	var half_map := float(_respawn_param("map_half_extent", 57.0))
+	var rect := GameData.zone_rect(zone).grow(-ZONE_EDGE_INSET)
+	var location := Vector3.ZERO
+	for attempt in range(MAX_LOCATION_ATTEMPTS):
+		location = Vector3(_rng.randf_range(rect.position.x, rect.end.x), 0.0, _rng.randf_range(rect.position.y, rect.end.y))
+		location.x = clampf(location.x, -half_map, half_map)
+		location.z = clampf(location.z, -half_map, half_map)
+		if not GameData.is_deep_water(location.x, location.z):
 			break
 	return location
 
@@ -259,6 +311,10 @@ func spawn_tide(amount: int, shore_z: float, spread_x: float) -> int:
 		if active_count() >= limit:
 			break
 		var location := Vector3(_rng.randf_range(-spread_x, spread_x), 0.0, shore_z - _rng.randf_range(0.0, 4.0))
+		for attempt in range(MAX_LOCATION_ATTEMPTS):
+			if not is_locked_location(location):
+				break
+			location.x = _rng.randf_range(-spread_x, spread_x)
 		if spawn_at(location) != null:
 			created += 1
 	return created
@@ -275,7 +331,7 @@ func gust(direction: Vector2, push: float) -> int:
 		var target := trash.position + Vector3(direction.x, 0.0, direction.y) * push
 		target.x = clampf(target.x, -half_map, half_map)
 		target.z = clampf(target.z, -half_map, half_map)
-		if GameData.is_deep_water(target.x, target.z):
+		if GameData.is_deep_water(target.x, target.z) or is_locked_location(target):
 			continue
 		var zone := zone_at(target)
 		trash.zone_id = str(zone.get("id", ""))

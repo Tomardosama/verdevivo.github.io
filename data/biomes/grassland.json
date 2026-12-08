@@ -6,7 +6,7 @@
   "species_file": "res://data/species/grassland.json",
   "music": "res://assets/audio/music/grassland.ogg",
   "initial_trash": 64,
-  "trash_target": 640,
+  "trash_target": 1550,
   "trash_seed": 88301,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -105,6 +105,16 @@
         0.45,
         0.3
       ]
+    ],
+    "hill_color": [
+      0.32,
+      0.35,
+      0.2
+    ],
+    "mountain_color": [
+      0.3,
+      0.33,
+      0.35
     ]
   },
   "water_areas": [
@@ -132,9 +142,10 @@
     "tree_count": 48,
     "tree_min_radius": 10.0,
     "tree_max_radius": 55.0,
-    "grass_tufts": 520,
+    "grass_tufts": 2808,
     "rocks": 150,
-    "detail_half_extent": 57.0
+    "detail_half_extent": 57.0,
+    "treeline_count": 260
   },
   "zones": [
     {
@@ -166,24 +177,25 @@
       "name": "Cañada",
       "unlock_percent": 35,
       "position": [
-        -30,
+        -24,
         0,
-        -30
+        -27
       ],
       "color": [
         0.45,
         0.7,
         0.8
       ],
-      "spawn_center": [
-        -30,
-        0,
-        -38
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 1.5,
-      "barrier": "logs"
+      "barrier": "logs",
+      "area": [
+        -60,
+        -60,
+        -18,
+        -30
+      ],
+      "unlock_trash": 24
     },
     {
       "id": "quebrada",
@@ -192,28 +204,29 @@
       "position": [
         42,
         0,
-        36
+        21
       ],
       "color": [
         0.75,
         0.55,
         0.4
       ],
-      "spawn_center": [
-        42,
-        0,
-        38
-      ],
-      "spawn_radius": 10,
-      "spawn_weight": 1,
+      "spawn_weight": 1.5,
       "reward_multiplier": 2.0,
-      "barrier": "wire"
+      "barrier": "wire",
+      "area": [
+        30,
+        24,
+        60,
+        60
+      ],
+      "unlock_trash": 30
     }
   ],
   "respawn": {
-    "interval_at_0": 2.4,
-    "interval_at_100": 7.0,
-    "max_active": 70,
+    "interval_at_0": 1.2,
+    "interval_at_100": 2.94,
+    "max_active": 105,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,
     "night_waste_chance": 0.35,

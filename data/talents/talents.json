@@ -103,6 +103,26 @@
       ]
     },
     {
+      "id": "salto_de_tero",
+      "name": "Salto de tero",
+      "description": "Doble salto: apretá saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.",
+      "branch": "recoleccion",
+      "tier": 3,
+      "costs": [
+        4
+      ],
+      "requires": [
+        "zancadas"
+      ],
+      "effects": [
+        {
+          "stat": "air_jumps",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
       "id": "ojo_entrenado",
       "name": "Ojo entrenado",
       "description": "Residuos raros un 50% más frecuentes.",
