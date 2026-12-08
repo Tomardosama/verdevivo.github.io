@@ -67,5 +67,12 @@
   "photo": {
     "range": 45.0,
     "flash_seconds": 0.25
+  },
+  "simulation_targets": {
+    "first_rebirth_min_minutes": 45.0,
+    "first_rebirth_max_minutes": 60.0,
+    "p95_purchase_wait_seconds": 120.0,
+    "max_purchase_wait_seconds": 180.0,
+    "max_multiplier_share": 0.6
   }
 }

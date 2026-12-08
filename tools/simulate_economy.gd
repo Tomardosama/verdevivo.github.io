@@ -4,6 +4,7 @@ extends SceneTree
 ## Uso:
 ##   godot --headless --path . -s res://tools/simulate_economy.gd
 ##   godot --headless --path . -s res://tools/simulate_economy.gd -- --hours=10 --out=user://economy_sim.csv
+##   … -- --hours=10 --check   (sale con código 1 si no se cumplen economy.simulation_targets)
 ##
 ## Juega N horas seguidas (sin offline) con una estrategia razonable y exporta un CSV
 ## con una fila por minuto. Usa las fórmulas reales (Economy, AutomationManager,
@@ -53,6 +54,8 @@ var purchases_this_minute: int = 0
 var idle_minutes_by_cycle: Array[int] = [0]
 var collected_fraction: float = 0.0
 var target_scale: float = 1.0
+var check_targets: bool = false
+var _max_multiplier_share: float = 0.0
 var _reward_cache: float = 0.0
 var _bonus_cache: float = 1.0
 ## Stats que solo cambian al comprar o al evaluar: se cachean por rendimiento.
@@ -92,10 +95,40 @@ func _run() -> void:
 			purchases_this_minute = 0
 	_write_csv(rows)
 	_print_summary(time + DT)
+	var failures := _check_targets() if check_targets else 0
 	if FileAccess.file_exists(SIM_SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SIM_SAVE))
 	state.call("reset_to_defaults")
-	quit(0)
+	quit(1 if failures > 0 else 0)
+
+
+## Compara la corrida con los objetivos de diseño (economy.simulation_targets).
+## Devuelve cuántos no se cumplen.
+func _check_targets() -> int:
+	var failures := 0
+	var first := rebirth_minutes[0] if not rebirth_minutes.is_empty() else INF
+	var low := float(data.call("balance", "simulation_targets.first_rebirth_min_minutes", 45.0))
+	var high := float(data.call("balance", "simulation_targets.first_rebirth_max_minutes", 60.0))
+	failures += _target(first >= low and first <= high, "primer Renacer entre %.0f y %.0f min (fue %.1f)" % [low, high, first])
+	var sorted_gaps := gaps.duplicate()
+	sorted_gaps.sort()
+	var p95 := float(sorted_gaps[int(sorted_gaps.size() * 0.95)]) if not sorted_gaps.is_empty() else 0.0
+	var p95_limit := float(data.call("balance", "simulation_targets.p95_purchase_wait_seconds", 120.0))
+	failures += _target(p95 <= p95_limit, "p95 de espera entre compras ≤ %.0f s (fue %.0f s)" % [p95_limit, p95])
+	var max_gap := 0.0
+	for gap in max_gap_by_cycle:
+		max_gap = maxf(max_gap, gap)
+	var max_limit := float(data.call("balance", "simulation_targets.max_purchase_wait_seconds", 180.0))
+	failures += _target(max_gap <= max_limit, "mayor espera entre compras ≤ %.0f s (fue %.0f s)" % [max_limit, max_gap])
+	var share_limit := float(data.call("balance", "simulation_targets.max_multiplier_share", 0.6))
+	failures += _target(_max_multiplier_share <= share_limit, "ningún multiplicador pasa el %.0f%% (el mayor fue %.0f%%)" % [share_limit * 100.0, _max_multiplier_share * 100.0])
+	print("OBJETIVOS: %s" % ("todos cumplidos" if failures == 0 else "%d sin cumplir" % failures))
+	return failures
+
+
+func _target(ok: bool, description: String) -> int:
+	print("  [%s] %s" % ["OK" if ok else "FALLA", description])
+	return 0 if ok else 1
 
 
 func _parse_args() -> void:
@@ -106,6 +139,8 @@ func _parse_args() -> void:
 			target_scale = maxf(0.01, argument.trim_prefix("--target-scale=").to_float())
 		elif argument.begins_with("--out="):
 			out_path = argument.trim_prefix("--out=")
+		elif argument == "--check":
+			check_targets = true
 
 
 func _start_cycle() -> void:
@@ -522,5 +557,8 @@ func _print_multiplier_breakdown() -> void:
 	for key: String in factors:
 		total_log += log(maxf(1.0, float(factors[key])))
 	print("  Multiplicador final ×%.1f, repartido (escala log):" % exp(total_log))
+	_max_multiplier_share = 0.0
 	for key: String in factors:
-		print("    %s ×%.2f → %.0f%%" % [key, float(factors[key]), log(maxf(1.0, float(factors[key]))) / maxf(0.0001, total_log) * 100.0])
+		var share := log(maxf(1.0, float(factors[key]))) / maxf(0.0001, total_log)
+		_max_multiplier_share = maxf(_max_multiplier_share, share)
+		print("    %s ×%.2f → %.0f%%" % [key, float(factors[key]), share * 100.0])

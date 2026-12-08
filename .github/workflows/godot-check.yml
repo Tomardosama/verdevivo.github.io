@@ -3,30 +3,100 @@ name: Godot validation
 on:
   push:
     branches: [main, "feat/**"]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      export:
+        description: "Exportar builds de Windows y Linux"
+        type: boolean
+        default: false
+
+env:
+  GODOT_VERSION: "4.7.2"
 
 jobs:
-  import-and-startup:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download Godot 4.7
+      - name: Check translations and Steam files
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip
-          unzip -q Godot_v4.7-stable_linux.x86_64.zip
-          chmod +x Godot_v4.7-stable_linux.x86_64
-          sudo mv Godot_v4.7-stable_linux.x86_64 /usr/local/bin/godot
+          python3 tools/i18n_extract.py --check
+          python3 tools/steam_export.py --check
 
-      - name: Import project and parse scripts
-        run: godot --headless --editor --path . --quit
+      - name: Download Godot
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          chmod +x "Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
 
-      - name: Run project startup smoke test
-        run: godot --headless --path . --quit-after 10
-
-      - name: Run headless tests (warnings as errors)
+      - name: Import project and parse scripts (warnings as errors)
         run: |
           cp tools/strict_warnings.cfg override.cfg
-          godot --headless --path . -s res://tests/test_runner.gd
+          godot --headless --editor --path . --quit 2>&1 | tee import.log
+          ! grep -E "SCRIPT ERROR|Parse Error|WARNING:" import.log
+
+      - name: Run project startup smoke test
+        run: |
+          godot --headless --path . --quit-after 10 2>&1 | tee smoke.log
+          ! grep -E "SCRIPT ERROR|ERROR:" smoke.log
+
+      - name: Run headless tests
+        run: godot --headless --path . -s res://tests/test_runner.gd
+
+      - name: Simulate 10 h of economy and check design targets
+        run: godot --headless --path . -s res://tools/simulate_economy.gd -- --hours=10 --check --out=res://economy_sim_ci.csv
+
+      - name: Upload economy CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: economy-sim
+          path: economy_sim_ci.csv
+          if-no-files-found: ignore
+
+  export:
+    needs: validate
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.export)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot and export templates
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+
+      - name: Import project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Windows and Linux
+        run: |
+          mkdir -p build/windows build/linux
+          godot --headless --path . --export-release "Windows Desktop" build/windows/TRush.exe
+          godot --headless --path . --export-release "Linux" build/linux/TRush.x86_64
+          test -f build/windows/TRush.exe && test -f build/windows/TRush.pck
+          test -f build/linux/TRush.x86_64 && test -f build/linux/TRush.pck
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRush-windows
+          path: build/windows
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRush-linux
+          path: build/linux
