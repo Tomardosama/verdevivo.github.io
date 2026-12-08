@@ -8,7 +8,9 @@ class_name TRushWildlife
 const PHOTO_LAYER: int = 8
 const FLYING_MODELS: Array[String] = ["bat"]
 const PERCHED_MODELS: Array[String] = ["owl"]
-const WATER_MODELS: Array[String] = ["swan", "cetacean"]
+
+## Materiales compartidos por color entre todos los animales.
+static var _materials: Dictionary = {}
 
 @export var species_id: String = "bird"
 ## Las especies nocturnas solo se ven de noche (main.gd alterna su visibilidad).
@@ -64,7 +66,13 @@ func _ready() -> void:
 	_body = Node3D.new()
 	_body.scale = Vector3.ONE * size_scale
 	add_child(_body)
-	_build_creature()
+	var custom := GameData.model_scene("species", species_id)
+	if custom == null:
+		custom = GameData.model_scene("archetypes", model)
+	if custom != null:
+		_body.add_child(custom.instantiate())
+	else:
+		_build_creature()
 	_build_photo_area()
 	_choose_target()
 
@@ -160,10 +168,13 @@ func _part(mesh: Mesh, location: Vector3, color: Color, scale_value: Vector3 = V
 	node.position = location
 	node.scale = scale_value
 	node.rotation = rotation_value
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	node.material_override = material
+	var key := color.to_html()
+	if not _materials.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = 0.9
+		_materials[key] = material
+	node.material_override = _materials[key]
 	_body.add_child(node)
 	return node
 

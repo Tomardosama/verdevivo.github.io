@@ -52,7 +52,11 @@ func _ready() -> void:
 	_clock = _rng.randf() * TAU
 	_body = Node3D.new()
 	add_child(_body)
-	if flying:
+	# Modelo final intercambiable (data/art/models.json → props); si no existe, primitivas.
+	var custom := GameData.model_scene("props", "drone" if flying else "volunteer")
+	if custom:
+		_body.add_child(custom.instantiate())
+	elif flying:
 		_build_drone()
 	else:
 		_build_volunteer()

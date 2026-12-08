@@ -11,6 +11,7 @@ const BIOMES_PATH := "res://data/biomes/biomes.json"
 const TALENTS_PATH := "res://data/talents/talents.json"
 const MISSIONS_PATH := "res://data/missions/missions.json"
 const TUTORIAL_PATH := "res://data/tutorial/tutorial.json"
+const MODELS_PATH := "res://data/art/models.json"
 const DEFAULT_BIOME_ID := "temperate_forest"
 
 var economy: Dictionary = {}
@@ -33,6 +34,8 @@ var talent_branches: Array[Dictionary] = []
 var talents: Array[Dictionary] = []
 var missions: Array[Dictionary] = []
 var tutorial_steps: Array[Dictionary] = []
+## Escenas que reemplazan primitivas (data/art/models.json), por categoría e id.
+var models: Dictionary = {}
 var is_loaded: bool = false
 
 
@@ -54,6 +57,7 @@ func load_all() -> void:
 	talents = _dictionary_list(talent_data.get("talents", []))
 	missions = _dictionary_list(_as_dictionary(read_json(MISSIONS_PATH)).get("missions", []))
 	tutorial_steps = _dictionary_list(_as_dictionary(read_json(TUTORIAL_PATH)).get("steps", []))
+	models = _as_dictionary(read_json(MODELS_PATH))
 	biome_registry = _dictionary_list(_as_dictionary(read_json(BIOMES_PATH)).get("biomes", []))
 	biome_defs = {}
 	all_species = []
@@ -180,6 +184,15 @@ func get_achievement(achievement_id: String) -> Dictionary:
 
 func get_talent(talent_id: String) -> Dictionary:
 	return _find_by_id(talents, talent_id)
+
+
+## Escena intercambiable para una categoría e id (por ejemplo "archetypes", "bird"),
+## o null si todavía no existe el archivo: entonces se usan las primitivas.
+func model_scene(category: String, id: String) -> PackedScene:
+	var path := str(_as_dictionary(models.get(category, {})).get(id, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as PackedScene
 
 
 func zones() -> Array[Dictionary]:

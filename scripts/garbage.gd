@@ -21,6 +21,8 @@ var save_entry: Dictionary = {}
 ## Ayudante (voluntario/dron) que va en camino a buscarlo.
 var claimed_by: Node = null
 var _visual: MeshInstance3D
+## Una malla por tipo de residuo, compartida por todas las instancias.
+static var _mesh_cache: Dictionary = {}
 var _clock: float = 0.0
 
 
@@ -49,26 +51,40 @@ func configure(waste: Dictionary, material: Material) -> void:
 	_visual = get_node_or_null("MeshInstance3D") as MeshInstance3D
 	if _visual == null:
 		return
+	var custom := GameData.model_scene("waste", waste_id)
+	if custom != null:
+		_visual.visible = false
+		add_child(custom.instantiate())
+		return
 	_visual.material_override = material
 	var mesh_data: Dictionary = waste.get("mesh", {})
+	_visual.mesh = _shared_mesh(waste_id, mesh_data)
+	if mesh_data.has("offset_y"):
+		_visual.position.y = float(mesh_data["offset_y"])
+
+
+static func _shared_mesh(id: String, mesh_data: Dictionary) -> Mesh:
+	if _mesh_cache.has(id):
+		return _mesh_cache[id]
+	var mesh: Mesh
 	match str(mesh_data.get("type", "cylinder")):
 		"box":
 			var box := BoxMesh.new()
 			box.size = GameData.to_vector3(mesh_data.get("size", []), Vector3(0.3, 0.3, 0.3))
-			_visual.mesh = box
+			mesh = box
 		"sphere":
 			var sphere := SphereMesh.new()
 			sphere.radius = float(mesh_data.get("radius", 0.2))
 			sphere.height = float(mesh_data.get("height", 0.4))
-			_visual.mesh = sphere
+			mesh = sphere
 		_:
 			var cylinder := CylinderMesh.new()
 			cylinder.top_radius = float(mesh_data.get("top_radius", 0.15))
 			cylinder.bottom_radius = float(mesh_data.get("bottom_radius", 0.15))
 			cylinder.height = float(mesh_data.get("height", 0.4))
-			_visual.mesh = cylinder
-	if mesh_data.has("offset_y"):
-		_visual.position.y = float(mesh_data["offset_y"])
+			mesh = cylinder
+	_mesh_cache[id] = mesh
+	return mesh
 
 
 ## Residuo raro: brilla, gira y vale `reward_multiplier` veces más.
