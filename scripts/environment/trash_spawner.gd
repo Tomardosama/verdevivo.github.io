@@ -79,7 +79,7 @@ func initial_layout() -> Array[Vector3]:
 	var half_extent := float(biome.get("trash_spawn_half_extent", 49.0))
 	var min_distance := float(biome.get("trash_min_distance_from_center", 7.0))
 	var result: Array[Vector3] = []
-	for i in range(ProgressionManager.total_trash()):
+	for i in range(ProgressionManager.initial_trash()):
 		var location := Vector3.ZERO
 		for attempt in range(MAX_LOCATION_ATTEMPTS):
 			location = Vector3(rng.randf_range(-half_extent, half_extent), 0.0, rng.randf_range(-half_extent, half_extent))

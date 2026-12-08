@@ -13,15 +13,24 @@ signal talent_bought(talent: Dictionary, rank: int)
 signal rebirth_performed(seeds_gained: int, biome_id: String)
 
 
+## Residuos a recoger en el ciclo para llegar al 100% (jugador + ayudantes).
 func total_trash() -> int:
 	return int(GameData.biome.get("trash_target", 0))
 
 
+## Residuos que ya están en el mapa al empezar el ciclo; el resto llega reapareciendo.
+func initial_trash() -> int:
+	return mini(int(GameData.biome.get("initial_trash", total_trash())), total_trash())
+
+
+## Residuos recogidos en el ciclo / meta, más lo que aporta cada árbol nativo plantado.
 func restoration_percent() -> int:
 	var total := total_trash()
 	if total <= 0:
 		return 100
-	return mini(100, int(round(float(GameState.cycle_trash_collected) / float(total) * 100.0)))
+	var from_trash := float(GameState.cycle_trash_collected) / float(total) * 100.0
+	var from_trees := float(GameData.balance("planting.restoration_per_tree", 0.0)) * GameState.planted_trees.size()
+	return mini(100, int(round(from_trash + from_trees)))
 
 
 ## Desbloquea todo lo que ya cumpla su condición. Con `silent` no emite señales ni

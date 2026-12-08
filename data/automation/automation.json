@@ -6,13 +6,16 @@
       "description": "Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.",
       "kind": "helper",
       "base_cost": 150,
-      "growth": 1.15,
+      "growth": 1.2,
       "max_level": 20,
-      "unlock": {"type": "lifetime_money", "value": 0},
+      "unlock": {
+        "type": "lifetime_money",
+        "value": 0
+      },
       "helper": {
         "speed": 2.4,
         "capacity": 2,
-        "value_factor": 1.0,
+        "value_factor": 0.75,
         "pickup_seconds": 0.8,
         "flying": false,
         "fly_height": 0.0,
@@ -27,11 +30,14 @@
       "base_cost": 2500,
       "growth": 1.18,
       "max_level": 12,
-      "unlock": {"type": "restoration_percent", "value": 50},
+      "unlock": {
+        "type": "restoration_percent",
+        "value": 50
+      },
       "helper": {
         "speed": 6.5,
         "capacity": 3,
-        "value_factor": 1.0,
+        "value_factor": 0.85,
         "pickup_seconds": 0.4,
         "flying": true,
         "fly_height": 3.2,
@@ -44,13 +50,17 @@
       "description": "Transforma lo que se recicla en abono que se vende solo. Cada residuo depositado suma material.",
       "kind": "processor",
       "base_cost": 400,
-      "growth": 1.16,
-      "unlock": {"type": "lifetime_trash", "value": 20},
+      "growth": 1.2,
+      "unlock": {
+        "type": "lifetime_trash",
+        "value": 20
+      },
       "processor": {
-        "units_per_second_per_level": 0.1,
-        "value_per_unit": 6,
+        "units_per_second_per_level": 0.05,
+        "value_per_unit": 3,
         "stock_cap": 250
-      }
+      },
+      "max_level": 20
     }
   ]
 }

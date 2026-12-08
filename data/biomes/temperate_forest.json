@@ -5,7 +5,8 @@
   "order": 1,
   "species_file": "res://data/species/temperate_forest.json",
   "music": "res://assets/audio/music/temperate_forest.ogg",
-  "trash_target": 48,
+  "initial_trash": 48,
+  "trash_target": 860,
   "trash_seed": 90317,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -66,6 +67,40 @@
       0.34,
       0.36,
       0.32
+    ],
+    "degraded_ground_color": [
+      0.33,
+      0.29,
+      0.2
+    ],
+    "degraded_grass_tint": [
+      0.75,
+      0.68,
+      0.5
+    ],
+    "fog_color": [
+      0.55,
+      0.55,
+      0.5
+    ],
+    "fog_density": 0.018,
+    "flower_count": 420,
+    "flower_colors": [
+      [
+        0.95,
+        0.85,
+        0.25
+      ],
+      [
+        0.85,
+        0.35,
+        0.55
+      ],
+      [
+        0.95,
+        0.95,
+        0.95
+      ]
     ]
   },
   "water_areas": [
@@ -172,8 +207,8 @@
     }
   ],
   "respawn": {
-    "interval_at_0": 3.0,
-    "interval_at_100": 10.0,
+    "interval_at_0": 2.0,
+    "interval_at_100": 6.0,
     "max_active": 60,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,

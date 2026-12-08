@@ -432,7 +432,7 @@ func _read_legacy_cfg() -> Variant:
 ## El código viejo generaba los residuos desde el índice `collected_trash`, así que
 ## los índices 0..N-1 son los que el jugador ya había limpiado.
 func _migrate_v1_to_v2(old: Dictionary) -> Dictionary:
-	var collected := clampi(int(old.get("collected_trash", 0)), 0, int(GameData.biome.get("trash_target", 0)))
+	var collected := clampi(int(old.get("collected_trash", 0)), 0, int(GameData.biome.get("initial_trash", GameData.biome.get("trash_target", 0))))
 	var indices: Array = []
 	for index in range(collected):
 		indices.append(index)

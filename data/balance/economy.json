@@ -37,7 +37,7 @@
     -1
   ],
   "passive_income": {
-    "per_restoration_percent": 0.04,
+    "per_restoration_percent": 0.1,
     "bonus_per_planted_tree": 0.03,
     "tick_seconds": 1.0
   },
@@ -50,17 +50,19 @@
   },
   "planting": {
     "base_cost": 120,
-    "growth": 1.12,
-    "max_trees": 40,
+    "growth": 1.2,
+    "max_trees": 50,
     "night_only": true,
     "min_distance_from_station": 5.0,
     "min_distance_between": 2.5,
-    "grow_seconds": 45
+    "grow_seconds": 45,
+    "restoration_per_tree": 1.0
   },
   "rebirth": {
-    "seed_divisor": 100,
+    "seed_divisor": 600,
     "required_restoration": 100,
-    "min_seeds": 1
+    "min_seeds": 1,
+    "seed_exponent": 0.25
   },
   "photo": {
     "range": 45.0,

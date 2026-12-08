@@ -5,7 +5,8 @@
   "order": 4,
   "species_file": "res://data/species/grassland.json",
   "music": "res://assets/audio/music/grassland.ogg",
-  "trash_target": 64,
+  "initial_trash": 64,
+  "trash_target": 640,
   "trash_seed": 88301,
   "trash_spawn_half_extent": 49.0,
   "trash_min_distance_from_center": 7.0,
@@ -70,6 +71,40 @@
       0.48,
       0.44,
       0.4
+    ],
+    "degraded_ground_color": [
+      0.45,
+      0.38,
+      0.26
+    ],
+    "degraded_grass_tint": [
+      0.82,
+      0.72,
+      0.52
+    ],
+    "fog_color": [
+      0.7,
+      0.66,
+      0.56
+    ],
+    "fog_density": 0.016,
+    "flower_count": 480,
+    "flower_colors": [
+      [
+        0.95,
+        0.9,
+        0.3
+      ],
+      [
+        0.55,
+        0.4,
+        0.85
+      ],
+      [
+        0.95,
+        0.45,
+        0.3
+      ]
     ]
   },
   "water_areas": [
@@ -176,8 +211,8 @@
     }
   ],
   "respawn": {
-    "interval_at_0": 3.8,
-    "interval_at_100": 12.0,
+    "interval_at_0": 2.4,
+    "interval_at_100": 7.0,
     "max_active": 70,
     "rare_chance": 0.04,
     "rare_reward_multiplier": 5.0,

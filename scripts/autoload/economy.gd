@@ -177,11 +177,13 @@ func tree_cost(planted: int) -> float:
 
 # --- Renacer y talentos --------------------------------------------------
 
-## Semillas por renacer: floor(√(dinero del ciclo / divisor) × multiplicadores), mínimo min_seeds.
+## Semillas por renacer: floor((dinero del ciclo / divisor) ^ exponente × multiplicadores),
+## mínimo min_seeds. Con exponente < 1 cada ciclo más rico da más, pero cada vez menos por peso.
 func seeds_for(cycle_money: float) -> int:
 	var divisor := maxf(1.0, float(GameData.balance("rebirth.seed_divisor", 100.0)))
+	var exponent := clampf(float(GameData.balance("rebirth.seed_exponent", 0.5)), 0.05, 1.0)
 	var multiplier := current_stat("seed_multiplier") * float(GameData.biome.get("seed_multiplier", 1.0))
-	var seeds := int(floor(sqrt(maxf(0.0, cycle_money) / divisor) * multiplier))
+	var seeds := int(floor(pow(maxf(0.0, cycle_money) / divisor, exponent) * multiplier + 0.0001))
 	return maxi(int(GameData.balance("rebirth.min_seeds", 1)), seeds)
 
 
