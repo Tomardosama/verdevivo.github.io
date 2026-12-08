@@ -158,7 +158,7 @@ func _ready() -> void:
 		tab_button.pressed.connect(_show_tab.bind(str(tab[0])))
 		tab_row.add_child(tab_button)
 		tab_buttons[str(tab[0])] = tab_button
-	shop_hint_label = _make_label(tr("Comprá en cualquier momento, de día o de noche"), 12, MUTED_COLOR)
+	shop_hint_label = _make_label(tr("Compra en cualquier momento, de día o de noche"), 12, MUTED_COLOR)
 	shop_box.add_child(shop_hint_label)
 	var mode_row := HBoxContainer.new()
 	mode_row.add_theme_constant_override("separation", 6)
@@ -228,7 +228,7 @@ func _ready() -> void:
 	var menu_box := VBoxContainer.new()
 	menu_panel.add_child(menu_box)
 	menu_box.add_child(_make_label(tr("TRush · RESTAURACIÓN"), 24))
-	menu_box.add_child(_make_label(tr("Explorá, recuperá residuos y devolvele la vida al bosque."), 15))
+	menu_box.add_child(_make_label(tr("Explora, recupera residuos y devuélvele la vida al bosque."), 15))
 	var resume_button := _make_button(tr("CONTINUAR JUGANDO"))
 	resume_button.pressed.connect(toggle_panel.bind("menu"))
 	menu_box.add_child(resume_button)
@@ -500,7 +500,7 @@ func show_build_mode(title: String) -> void:
 
 func update_build_status(valid: bool, reason: String) -> void:
 	if valid:
-		build_status_label.text = tr("✔ Se puede construir acá")
+		build_status_label.text = tr("✔ Se puede construir aquí")
 		build_status_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6))
 	else:
 		build_status_label.text = "✖ " + reason
@@ -854,7 +854,7 @@ func _bestiary_card(entry: Dictionary) -> Control:
 		"sighted":
 			info.add_child(_make_label("%s%s" % [tr(str(entry.get("name", ""))), night], 17))
 			info.add_child(_make_label(str(entry.get("scientific_name", "")), 13, MUTED_COLOR))
-			info.add_child(_wrapped_label(tr("📷 Fotografiala con F para completar la ficha y ganar: %s") % tr(str(entry.get("bonus_text", ""))), 13, GOLD_COLOR))
+			info.add_child(_wrapped_label(tr("📷 Fotografíala con F para completar la ficha y ganar: %s") % tr(str(entry.get("bonus_text", ""))), 13, GOLD_COLOR))
 		_:
 			info.add_child(_make_label("✦ %s%s" % [tr(str(entry.get("name", ""))), night], 17, SEED_COLOR))
 			info.add_child(_make_label(str(entry.get("scientific_name", "")), 13, MUTED_COLOR))
@@ -932,15 +932,15 @@ func set_rebirth_info(info: Dictionary) -> void:
 	_clear(rebirth_list)
 	var can := bool(info.get("can", false))
 	if can:
-		rebirth_list.add_child(_wrapped_label(tr("¡Bioma restaurado! Si renacés ganás %d Semillas.") % int(info.get("seeds_preview", 0)), 17, SEED_COLOR))
+		rebirth_list.add_child(_wrapped_label(tr("¡Bioma restaurado! Si renaces ganas %d Semillas.") % int(info.get("seeds_preview", 0)), 17, SEED_COLOR))
 	else:
-		rebirth_list.add_child(_wrapped_label(tr("Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen de lo que lográs en el ciclo: ahora serían %d.") % [int(info.get("percent", 0)), int(info.get("seeds_preview", 0))], 15))
+		rebirth_list.add_child(_wrapped_label(tr("Restaura el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen de lo que logras en el ciclo: ahora serían %d.") % [int(info.get("percent", 0)), int(info.get("seeds_preview", 0))], 15))
 	var breakdown := str(info.get("seeds_breakdown", ""))
 	if not breakdown.is_empty():
 		rebirth_list.add_child(_wrapped_label(breakdown, 13, SEED_COLOR))
 	rebirth_list.add_child(_wrapped_label(tr("Se reinicia: dinero, mejoras, automatización, construcciones, residuos, zonas, compost y árboles plantados."), 13, MUTED_COLOR))
 	rebirth_list.add_child(_wrapped_label(tr("Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas."), 13, MUTED_COLOR))
-	rebirth_list.add_child(_make_label(tr("ELEGÍ DÓNDE RENACER"), 16, GOLD_COLOR))
+	rebirth_list.add_child(_make_label(tr("ELIGE DÓNDE RENACER"), 16, GOLD_COLOR))
 	for biome: Dictionary in info.get("biomes", []):
 		var biome_id := str(biome.get("id", ""))
 		var unlocked := bool(biome.get("unlocked", false))

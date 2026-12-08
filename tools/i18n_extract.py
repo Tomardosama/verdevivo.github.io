@@ -24,7 +24,7 @@ LOCALES = ["es", "en"]
 JSON_KEYS = {
     "name", "short_name", "display_name", "description", "text", "title",
     "unlock_message", "bonus_text", "habitat", "role", "suffix", "label",
-    "lines", "mechanic", "mechanic_text", "hint", "purchase_message",
+    "lines", "mechanic", "mechanic_text", "hint", "purchase_message", "effect_text",
 }
 # Carpetas de data/ que no contienen texto visible.
 JSON_SKIP = {"art", "audio", "platform"}

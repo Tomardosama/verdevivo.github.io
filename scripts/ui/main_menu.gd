@@ -28,7 +28,7 @@ func _ready() -> void:
 	var title := TRushUI.label("TRush", 72, TRushUI.SEED_COLOR)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	main_box.add_child(title)
-	var subtitle := TRushUI.label(tr("Restaurá los ecosistemas de Uruguay"), 18, TRushUI.MUTED_COLOR)
+	var subtitle := TRushUI.label(tr("Restaura los ecosistemas de Uruguay"), 18, TRushUI.MUTED_COLOR)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	main_box.add_child(subtitle)
 	summary_label = TRushUI.label("", 14, TRushUI.GOLD_COLOR)

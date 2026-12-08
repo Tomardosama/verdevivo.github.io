@@ -3,7 +3,7 @@
     {
       "id": "restore_25",
       "name": "Primeros brotes",
-      "description": "Restaurá el 25% de un bioma.",
+      "description": "Restaura el 25% de un bioma.",
       "steam_api_name": "ACH_RESTORE_25",
       "condition": {
         "type": "restoration_percent",
@@ -13,7 +13,7 @@
     {
       "id": "restore_50",
       "name": "Manos a la tierra",
-      "description": "Restaurá el 50% de un bioma.",
+      "description": "Restaura el 50% de un bioma.",
       "steam_api_name": "ACH_RESTORE_50",
       "condition": {
         "type": "restoration_percent",
@@ -23,7 +23,7 @@
     {
       "id": "restore_75",
       "name": "Guardián del bosque",
-      "description": "Restaurá el 75% de un bioma.",
+      "description": "Restaura el 75% de un bioma.",
       "steam_api_name": "ACH_RESTORE_75",
       "condition": {
         "type": "restoration_percent",
@@ -33,7 +33,7 @@
     {
       "id": "restore_100",
       "name": "Ecosistema restaurado",
-      "description": "Restaurá el 100% de un bioma.",
+      "description": "Restaura el 100% de un bioma.",
       "steam_api_name": "ACH_RESTORE_100",
       "condition": {
         "type": "restoration_percent",
@@ -43,7 +43,7 @@
     {
       "id": "trash_1",
       "name": "Primer residuo",
-      "description": "Recogé 1 residuos en total.",
+      "description": "Recoge 1 residuos en total.",
       "steam_api_name": "ACH_TRASH_1",
       "condition": {
         "type": "lifetime_trash",
@@ -53,7 +53,7 @@
     {
       "id": "trash_100",
       "name": "Cien menos",
-      "description": "Recogé 100 residuos en total.",
+      "description": "Recoge 100 residuos en total.",
       "steam_api_name": "ACH_TRASH_100",
       "condition": {
         "type": "lifetime_trash",
@@ -63,7 +63,7 @@
     {
       "id": "trash_1000",
       "name": "Mil residuos",
-      "description": "Recogé 1000 residuos en total.",
+      "description": "Recoge 1000 residuos en total.",
       "steam_api_name": "ACH_TRASH_1000",
       "condition": {
         "type": "lifetime_trash",
@@ -73,7 +73,7 @@
     {
       "id": "trash_10000",
       "name": "Barrendero legendario",
-      "description": "Recogé 10000 residuos en total.",
+      "description": "Recoge 10000 residuos en total.",
       "steam_api_name": "ACH_TRASH_10000",
       "condition": {
         "type": "lifetime_trash",
@@ -83,7 +83,7 @@
     {
       "id": "money_1000",
       "name": "Primer capital",
-      "description": "Ganá $1.000 en total.",
+      "description": "Gana $1.000 en total.",
       "steam_api_name": "ACH_MONEY_1000",
       "condition": {
         "type": "lifetime_money",
@@ -93,7 +93,7 @@
     {
       "id": "money_100000",
       "name": "Fondo verde",
-      "description": "Ganá $100.000 en total.",
+      "description": "Gana $100.000 en total.",
       "steam_api_name": "ACH_MONEY_100000",
       "condition": {
         "type": "lifetime_money",
@@ -103,7 +103,7 @@
     {
       "id": "money_10000000",
       "name": "Banco verde",
-      "description": "Ganá $10.000.000 en total.",
+      "description": "Gana $10.000.000 en total.",
       "steam_api_name": "ACH_MONEY_10000000",
       "condition": {
         "type": "lifetime_money",
@@ -113,7 +113,7 @@
     {
       "id": "money_1000000000",
       "name": "Economía circular",
-      "description": "Ganá $1.000.000.000 en total.",
+      "description": "Gana $1.000.000.000 en total.",
       "steam_api_name": "ACH_MONEY_1000000000",
       "condition": {
         "type": "lifetime_money",
@@ -123,7 +123,7 @@
     {
       "id": "rebirth_1",
       "name": "Renacer",
-      "description": "Renacé un bioma 1 vez.",
+      "description": "Renace un bioma 1 vez.",
       "steam_api_name": "ACH_REBIRTH_1",
       "condition": {
         "type": "prestige_count",
@@ -133,7 +133,7 @@
     {
       "id": "rebirth_5",
       "name": "Ciclo de la vida",
-      "description": "Renacé un bioma 5 veces.",
+      "description": "Renace un bioma 5 veces.",
       "steam_api_name": "ACH_REBIRTH_5",
       "condition": {
         "type": "prestige_count",
@@ -143,7 +143,7 @@
     {
       "id": "rebirth_20",
       "name": "Eterno retorno",
-      "description": "Renacé un bioma 20 veces.",
+      "description": "Renace un bioma 20 veces.",
       "steam_api_name": "ACH_REBIRTH_20",
       "condition": {
         "type": "prestige_count",
@@ -153,7 +153,7 @@
     {
       "id": "species_1",
       "name": "Primer avistaje",
-      "description": "Avistá 1 especies.",
+      "description": "Avista 1 especies.",
       "steam_api_name": "ACH_SPECIES_1",
       "condition": {
         "type": "species_count",
@@ -163,7 +163,7 @@
     {
       "id": "species_10",
       "name": "Observador",
-      "description": "Avistá 10 especies.",
+      "description": "Avista 10 especies.",
       "steam_api_name": "ACH_SPECIES_10",
       "condition": {
         "type": "species_count",
@@ -173,7 +173,7 @@
     {
       "id": "species_25",
       "name": "Naturalista",
-      "description": "Avistá 25 especies.",
+      "description": "Avista 25 especies.",
       "steam_api_name": "ACH_SPECIES_25",
       "condition": {
         "type": "species_count",
@@ -183,7 +183,7 @@
     {
       "id": "species_40",
       "name": "Fauna completa",
-      "description": "Avistá 40 especies.",
+      "description": "Avista 40 especies.",
       "steam_api_name": "ACH_SPECIES_40",
       "condition": {
         "type": "species_count",
@@ -193,7 +193,7 @@
     {
       "id": "photos_1",
       "name": "Primera foto",
-      "description": "Completá 1 fichas del bestiario con la cámara.",
+      "description": "Completa 1 fichas del bestiario con la cámara.",
       "steam_api_name": "ACH_PHOTOS_1",
       "condition": {
         "type": "stat",
@@ -204,7 +204,7 @@
     {
       "id": "photos_10",
       "name": "Fotógrafo de campo",
-      "description": "Completá 10 fichas del bestiario con la cámara.",
+      "description": "Completa 10 fichas del bestiario con la cámara.",
       "steam_api_name": "ACH_PHOTOS_10",
       "condition": {
         "type": "stat",
@@ -215,7 +215,7 @@
     {
       "id": "photos_40",
       "name": "Álbum completo",
-      "description": "Completá 40 fichas del bestiario con la cámara.",
+      "description": "Completa 40 fichas del bestiario con la cámara.",
       "steam_api_name": "ACH_PHOTOS_40",
       "condition": {
         "type": "stat",
@@ -226,7 +226,7 @@
     {
       "id": "trees_1",
       "name": "Primer árbol",
-      "description": "Plantá 1 árboles en total.",
+      "description": "Planta 1 árboles en total.",
       "steam_api_name": "ACH_TREES_1",
       "condition": {
         "type": "stat",
@@ -237,7 +237,7 @@
     {
       "id": "trees_20",
       "name": "Vivero propio",
-      "description": "Plantá 20 árboles en total.",
+      "description": "Planta 20 árboles en total.",
       "steam_api_name": "ACH_TREES_20",
       "condition": {
         "type": "stat",
@@ -248,7 +248,7 @@
     {
       "id": "trees_100",
       "name": "Reforestación",
-      "description": "Plantá 100 árboles en total.",
+      "description": "Planta 100 árboles en total.",
       "steam_api_name": "ACH_TREES_100",
       "condition": {
         "type": "stat",
@@ -259,7 +259,7 @@
     {
       "id": "combo_5",
       "name": "En racha",
-      "description": "Lográ un combo de 5 recogidas.",
+      "description": "Logra un combo de 5 recogidas.",
       "steam_api_name": "ACH_COMBO_5",
       "condition": {
         "type": "stat",
@@ -270,7 +270,7 @@
     {
       "id": "combo_15",
       "name": "Imparable",
-      "description": "Lográ un combo de 15 recogidas.",
+      "description": "Logra un combo de 15 recogidas.",
       "steam_api_name": "ACH_COMBO_15",
       "condition": {
         "type": "stat",
@@ -281,7 +281,7 @@
     {
       "id": "combo_30",
       "name": "Torbellino",
-      "description": "Lográ un combo de 30 recogidas.",
+      "description": "Logra un combo de 30 recogidas.",
       "steam_api_name": "ACH_COMBO_30",
       "condition": {
         "type": "stat",
@@ -292,7 +292,7 @@
     {
       "id": "rare_1",
       "name": "¡Brilla!",
-      "description": "Recogé un residuo raro.",
+      "description": "Recoge un residuo raro.",
       "steam_api_name": "ACH_RARE_1",
       "condition": {
         "type": "stat",
@@ -303,7 +303,7 @@
     {
       "id": "rare_25",
       "name": "Buscador de tesoros",
-      "description": "Recogé 25 residuos raros.",
+      "description": "Recoge 25 residuos raros.",
       "steam_api_name": "ACH_RARE_25",
       "condition": {
         "type": "stat",
@@ -314,7 +314,7 @@
     {
       "id": "crit_50",
       "name": "Golpe certero",
-      "description": "Conseguí 50 recogidas críticas.",
+      "description": "Consigue 50 recogidas críticas.",
       "steam_api_name": "ACH_CRIT_50",
       "condition": {
         "type": "stat",
@@ -325,7 +325,7 @@
     {
       "id": "night_25",
       "name": "Turno noche",
-      "description": "Recogé 25 residuos nocturnos.",
+      "description": "Recoge 25 residuos nocturnos.",
       "steam_api_name": "ACH_NIGHT_25",
       "condition": {
         "type": "stat",
@@ -336,7 +336,7 @@
     {
       "id": "volunteer_1",
       "name": "Manos que ayudan",
-      "description": "Sumá tu primer voluntario.",
+      "description": "Suma tu primer voluntario.",
       "steam_api_name": "ACH_VOLUNTEER_1",
       "condition": {
         "type": "purchasable_level",
@@ -347,7 +347,7 @@
     {
       "id": "volunteer_20",
       "name": "Comunidad movilizada",
-      "description": "Llegá a 20 voluntarios.",
+      "description": "Llega a 20 voluntarios.",
       "steam_api_name": "ACH_VOLUNTEER_20",
       "condition": {
         "type": "purchasable_level",
@@ -358,7 +358,7 @@
     {
       "id": "drone_1",
       "name": "Desde el aire",
-      "description": "Comprá tu primer dron.",
+      "description": "Compra tu primer dron.",
       "steam_api_name": "ACH_DRONE_1",
       "condition": {
         "type": "purchasable_level",
@@ -369,7 +369,7 @@
     {
       "id": "compost_10",
       "name": "Tierra negra",
-      "description": "Llevá la compostadora a nivel 10.",
+      "description": "Lleva la compostadora a nivel 10.",
       "steam_api_name": "ACH_COMPOST_10",
       "condition": {
         "type": "purchasable_level",
@@ -380,7 +380,7 @@
     {
       "id": "talent_1",
       "name": "Primer talento",
-      "description": "Desbloqueá un talento.",
+      "description": "Desbloquea un talento.",
       "steam_api_name": "ACH_TALENT_1",
       "condition": {
         "type": "talents_count",
@@ -390,7 +390,7 @@
     {
       "id": "talent_20",
       "name": "Árbol frondoso",
-      "description": "Desbloqueá 20 rangos de talentos.",
+      "description": "Desbloquea 20 rangos de talentos.",
       "steam_api_name": "ACH_TALENT_20",
       "condition": {
         "type": "talents_count",
@@ -400,7 +400,7 @@
     {
       "id": "biome_wetland",
       "name": "Al bañado",
-      "description": "Desbloqueá el Humedal.",
+      "description": "Desbloquea el Humedal.",
       "steam_api_name": "ACH_BIOME_WETLAND",
       "condition": {
         "type": "biome_unlocked",
@@ -411,7 +411,7 @@
     {
       "id": "biome_coast",
       "name": "Olor a mar",
-      "description": "Desbloqueá la Costa atlántica.",
+      "description": "Desbloquea la Costa atlántica.",
       "steam_api_name": "ACH_BIOME_COAST",
       "condition": {
         "type": "biome_unlocked",
@@ -422,7 +422,7 @@
     {
       "id": "biome_grassland",
       "name": "Campo abierto",
-      "description": "Desbloqueá el Pastizal y quebradas.",
+      "description": "Desbloquea el Pastizal y quebradas.",
       "steam_api_name": "ACH_BIOME_GRASSLAND",
       "condition": {
         "type": "biome_unlocked",
@@ -433,7 +433,7 @@
     {
       "id": "biomes_all",
       "name": "Uruguay natural",
-      "description": "Restaurá los cuatro biomas.",
+      "description": "Restaura los cuatro biomas.",
       "steam_api_name": "ACH_BIOMES_ALL",
       "condition": {
         "type": "biomes_restored_count",
@@ -443,7 +443,7 @@
     {
       "id": "deposits_100",
       "name": "Cliente frecuente",
-      "description": "Hacé 100 depósitos en la estación.",
+      "description": "Haz 100 depósitos en la estación.",
       "steam_api_name": "ACH_DEPOSITS_100",
       "condition": {
         "type": "stat",
@@ -454,7 +454,7 @@
     {
       "id": "vacuum_bought",
       "name": "Succión a pleno",
-      "description": "Comprá la aspiradora.",
+      "description": "Compra la aspiradora.",
       "steam_api_name": "ACH_VACUUM",
       "condition": {
         "type": "purchasable_level",
@@ -465,7 +465,7 @@
     {
       "id": "vacuum_500",
       "name": "A todo pulmón",
-      "description": "Aspirá 500 residuos.",
+      "description": "Aspira 500 residuos.",
       "steam_api_name": "ACH_VACUUM_500",
       "condition": {
         "type": "stat",
@@ -476,7 +476,7 @@
     {
       "id": "boss_first",
       "name": "Basura vencida",
-      "description": "Derrotá a una montaña de basura o a uno de sus pedazos.",
+      "description": "Derrota a una montaña de basura o a uno de sus pedazos.",
       "steam_api_name": "ACH_BOSS_FIRST",
       "condition": {
         "type": "stat",
@@ -487,7 +487,7 @@
     {
       "id": "boss_12",
       "name": "Cazamontañas",
-      "description": "Derrotá 12 montañas de basura o pedazos.",
+      "description": "Derrota 12 montañas de basura o pedazos.",
       "steam_api_name": "ACH_BOSS_12",
       "condition": {
         "type": "stat",

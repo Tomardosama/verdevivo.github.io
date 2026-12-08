@@ -240,7 +240,7 @@ func talent_block_reason(talent_id: String) -> String:
 		if GameState.talent_rank(str(required)) <= 0:
 			return tr("Requiere: %s") % tr(str(GameData.get_talent(str(required)).get("name", required)))
 	if GameState.seeds < cost:
-		return tr("Necesitás %d Semillas") % cost
+		return tr("Necesitas %d Semillas") % cost
 	return ""
 
 

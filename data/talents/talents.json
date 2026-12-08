@@ -105,7 +105,7 @@
     {
       "id": "salto_de_tero",
       "name": "Salto de tero",
-      "description": "Doble salto: apretá saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.",
+      "description": "Doble salto: presiona saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.",
       "branch": "recoleccion",
       "tier": 3,
       "costs": [
@@ -209,7 +209,7 @@
     {
       "id": "convocatoria",
       "name": "Convocatoria",
-      "description": "Empezás cada ciclo con 2 voluntarios más por rango.",
+      "description": "Empiezas cada ciclo con 2 voluntarios más por rango.",
       "branch": "comunidad",
       "tier": 1,
       "costs": [
@@ -229,7 +229,7 @@
     {
       "id": "capital_semilla",
       "name": "Capital semilla",
-      "description": "Empezás cada ciclo con $250 más por rango.",
+      "description": "Empiezas cada ciclo con $250 más por rango.",
       "branch": "comunidad",
       "tier": 1,
       "costs": [
@@ -249,7 +249,7 @@
     {
       "id": "cesta_frutas",
       "name": "Cesta de frutas",
-      "description": "Podés construir una cesta con frutas nativas (gratis, una por bioma). Cada fruta da un efecto temporal distinto.",
+      "description": "Puedes construir una cesta con frutas nativas (gratis, una por bioma). Cada fruta da un efecto temporal distinto.",
       "branch": "comunidad",
       "tier": 1,
       "costs": [
@@ -456,7 +456,7 @@
     {
       "id": "corredor_biologico",
       "name": "Corredor biológico",
-      "description": "Empezás cada ciclo con todas las zonas abiertas.",
+      "description": "Empiezas cada ciclo con todas las zonas abiertas.",
       "branch": "ecosistema",
       "tier": 3,
       "costs": [

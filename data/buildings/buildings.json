@@ -40,7 +40,7 @@
       "id": "fruit_basket",
       "kind": "basket",
       "name": "Cesta de frutas",
-      "description": "Tiene 3 frutas nativas: acercate, apretá E y elegí una. Cada fruta da un efecto distinto por un rato; las frutas vuelven a crecer solas.",
+      "description": "Tiene 3 frutas nativas: acércate, presiona E y elige una. Cada fruta da un efecto distinto por un rato; las frutas vuelven a crecer solas.",
       "max_per_biome": 1,
       "base_cost": 0,
       "cost_growth": 1.0,

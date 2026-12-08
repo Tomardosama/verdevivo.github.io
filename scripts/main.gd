@@ -153,7 +153,7 @@ func _on_phase_changed(announce: bool) -> void:
 	if GameState.is_day:
 		hud.show_message(tr("Amanece: buen momento para salir a recolectar."))
 	else:
-		hud.show_message(tr("Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T."))
+		hud.show_message(tr("Llegó la noche: aparecen residuos que brillan y fauna nocturna. Planta árboles con T."))
 		if player.is_flashlight_on():
 			hud.show_message(tr("Linterna encendida (L para apagarla)."))
 		GameState.save_game()
@@ -204,7 +204,7 @@ func _connect_systems() -> void:
 	player.vacuum_tick.connect(_on_vacuum_tick)
 	player.flashlight_toggled.connect(func(on: bool) -> void:
 		hud.show_message(tr("Linterna encendida.") if on else tr("Linterna apagada.")))
-	player.bag_full_attempted.connect(func() -> void: hud.show_message(tr("Bolsa llena: volvé a la estación y apretá E para reciclar.")))
+	player.bag_full_attempted.connect(func() -> void: hud.show_message(tr("Bolsa llena: vuelve a la estación y presiona E para reciclar.")))
 	player.damaged.connect(_on_player_damaged)
 	player.health_changed.connect(func(current: float, maximum: float) -> void:
 		hud.update_health(current, maximum, boss_manager.engaged_boss() != null))
@@ -292,7 +292,7 @@ func _refresh_periodic_hud() -> void:
 func _refresh_mission() -> void:
 	var mission := ProgressionManager.current_mission()
 	if mission.is_empty():
-		hud.update_mission(tr("Seguí restaurando y completá el bestiario."))
+		hud.update_mission(tr("Sigue restaurando y completa el bestiario."))
 		return
 	var progress := ProgressionManager.mission_progress()
 	var progress_text := "%d/%d" % [int(progress.x), int(progress.y)] if progress.y > 1.0 else ""
@@ -368,7 +368,7 @@ func _on_boss_spawned(boss: TRushTrashBoss, is_root: bool) -> void:
 	if not is_root:
 		return
 	AudioManager.play_sfx("boss_roar")
-	hud.show_message(tr("¡Apareció %s! Frena la restauración en %d%%. Aspirala y saltá (Espacio) para esquivar sus ondas.") % [boss.display_name(), int(GameData.boss_rule("gate_percent", 90))])
+	hud.show_message(tr("¡Apareció %s! Frena la restauración en %d%%. Aspírala y salta (Espacio) para esquivar sus ondas.") % [boss.display_name(), int(GameData.boss_rule("gate_percent", 90))])
 
 
 func _on_boss_defeated(boss: TRushTrashBoss) -> void:
@@ -376,7 +376,7 @@ func _on_boss_defeated(boss: TRushTrashBoss) -> void:
 	TRushFX.burst(self, boss.global_position + Vector3(0, 1.5, 0), LEAF_COLOR, 40)
 	var children: Array = boss.definition.get("split", [])
 	if not children.is_empty():
-		hud.show_message(tr("¡%s se deshizo en %d pedazos! Aspiralos también.") % [boss.display_name(), children.size()])
+		hud.show_message(tr("¡%s se deshizo en %d pedazos! Aspíralos también.") % [boss.display_name(), children.size()])
 	ProgressionManager.evaluate()
 
 
@@ -460,12 +460,12 @@ func _on_photo_requested(species_id: String) -> void:
 	hud.photo_flash()
 	AudioManager.play_sfx("photo")
 	if species_id.is_empty():
-		hud.show_message(tr("No hay ningún animal en la mira. Acercate y apuntá con la mira."))
+		hud.show_message(tr("No hay ningún animal en la mira. Acércate y apunta con la mira."))
 		return
 	var species := GameData.get_species(species_id)
 	var species_name := tr(str(species.get("name", species_id)))
 	if ProgressionManager.is_species_photographed(species_id):
-		hud.show_message(tr("Ya tenés la ficha completa de %s.") % species_name)
+		hud.show_message(tr("Ya tienes la ficha completa de %s.") % species_name)
 		return
 	ProgressionManager.photograph(species_id)
 
@@ -528,7 +528,7 @@ func _offline_text(report: Dictionary) -> String:
 	var lines: Array[String] = []
 	lines.append(tr("Estuviste fuera %s.") % Economy.format_duration(float(report.get("elapsed_seconds", 0.0))))
 	if bool(report.get("capped", false)):
-		lines.append(tr("(Se contaron %s: mejorá la Bitácora de campo para más.)") % Economy.format_duration(float(report.get("counted_seconds", 0.0))))
+		lines.append(tr("(Se contaron %s: mejora la Bitácora de campo para más.)") % Economy.format_duration(float(report.get("counted_seconds", 0.0))))
 	lines.append(tr("Eficiencia offline: %d%%") % int(round(AutomationManager.offline_efficiency() * 100.0)))
 	lines.append("")
 	lines.append(tr("Ecoturismo y bonos de carbono: %s") % Economy.format_money(float(report.get("passive", 0.0))))
@@ -612,7 +612,7 @@ func _on_biome_unlocked(biome: Dictionary) -> void:
 
 
 func _on_biome_restored(biome: Dictionary) -> void:
-	hud.show_message(tr("¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.") % tr(str(biome.get("display_name", ""))))
+	hud.show_message(tr("¡%s restaurado al 100%%! Ya puedes renacer y ganar Semillas.") % tr(str(biome.get("display_name", ""))))
 	GameState.save_game()
 
 
@@ -797,7 +797,7 @@ func _seeds_breakdown_text() -> String:
 	if float(seeds.get("multiplier", 1.0)) > 1.0:
 		lines.append(tr("Talentos: ×%s") % String.num(float(seeds.get("multiplier", 1.0)), 2))
 	if ProgressionManager.is_boss_gate_closed():
-		lines.append(tr("La montaña de basura frena la restauración en %d%%: vencela con la aspiradora.") % int(GameData.boss_rule("gate_percent", 90)))
+		lines.append(tr("La montaña de basura frena la restauración en %d%%: véncela con la aspiradora.") % int(GameData.boss_rule("gate_percent", 90)))
 	return "
 ".join(lines)
 
@@ -841,9 +841,9 @@ func _on_talent_requested(talent_id: String) -> void:
 func _on_rebirth_requested(biome_id: String) -> void:
 	var gained := ProgressionManager.perform_rebirth(biome_id)
 	if gained < 0:
-		hud.show_message(tr("Necesitás restaurar el bioma al 100% para renacer."))
+		hud.show_message(tr("Necesitas restaurar el bioma al 100% para renacer."))
 		return
-	_pending_message = tr("¡Renaciste en %s! +%d Semillas. Gastalas en TALENTOS.") % [_biome_name(), gained]
+	_pending_message = tr("¡Renaciste en %s! +%d Semillas. Gástalas en TALENTOS.") % [_biome_name(), gained]
 	AudioManager.play_sfx("rebirth")
 	GameState.save_game()
 	get_tree().reload_current_scene.call_deferred()
@@ -952,7 +952,7 @@ func _buy_upgrade(purchasable_id: String) -> void:
 	var cost := Economy.bulk_cost(purchasable_id, level, quantity)
 	if quantity <= 0 or not GameState.spend_money(cost):
 		var needed := Economy.bulk_cost(purchasable_id, level, Economy.display_quantity(purchasable_id, level, GameState.money, buy_mode))
-		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(needed))
+		hud.show_message(tr("Fondos insuficientes. Necesitas %s.") % Economy.format_money(needed))
 		return
 	GameState.set_upgrade_level(purchasable_id, level + quantity)
 	GameState.increment_stat("upgrades_bought")
@@ -1036,7 +1036,7 @@ func _on_build_requested(building_id: String) -> void:
 		hud.show_message(ProgressionManager.condition_text(definition.get("unlock", {})))
 		return
 	if GameState.building_count(building_id) >= int(definition.get("max_per_biome", 1)):
-		hud.show_message(tr("Ya construiste el máximo en este bioma. Mejoralas desde Automatización."))
+		hud.show_message(tr("Ya construiste el máximo en este bioma. Mejóralas desde Automatización."))
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Primero el panel: el controlador ya emite el primer estado (verde/rojo) al empezar.
@@ -1058,7 +1058,7 @@ func _on_building_placed(building_id: String, location: Vector2, rotation_y: flo
 		return
 	var cost := Economy.building_cost(building_id, GameState.building_count(building_id))
 	if not GameState.spend_money(cost):
-		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(cost))
+		hud.show_message(tr("Fondos insuficientes. Necesitas %s.") % Economy.format_money(cost))
 		return
 	var index := GameState.add_building(building_id, location, rotation_y)
 	var is_basket := str(GameData.get_building(building_id).get("kind", "")) == "basket"
@@ -1091,7 +1091,7 @@ func _upgrade_building(index: int) -> void:
 		hud.show_message(tr("Esa construcción ya está al máximo."))
 		return
 	if not GameState.spend_money(cost):
-		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(cost))
+		hud.show_message(tr("Fondos insuficientes. Necesitas %s.") % Economy.format_money(cost))
 		return
 	entry["level"] = level + 1
 	GameState.increment_stat("building_upgrades")
@@ -1334,9 +1334,9 @@ func _refresh_compost_bin() -> void:
 	var cap := float(AutomationManager.compost_config().get("stock_cap", 0.0))
 	var text := tr("COMPOSTERA")
 	if level <= 0:
-		text += "\n" + tr("Material: %d / %d") % [int(GameState.compost_stock), int(cap)] + "\n" + tr("Comprala en Automatización")
+		text += "\n" + tr("Material: %d / %d") % [int(GameState.compost_stock), int(cap)] + "\n" + tr("Cómprala en Automatización")
 	else:
 		text += " · " + tr("Nv. %d") % level
 		text += "\n" + tr("Material: %d / %d") % [int(GameState.compost_stock), int(cap)]
-		text += "\n" + (tr("Vende abono: %s") % Economy.format_rate(AutomationManager.compost_income_per_second()) if GameState.compost_stock > 0.0 else tr("Sin material: reciclá residuos"))
+		text += "\n" + (tr("Vende abono: %s") % Economy.format_rate(AutomationManager.compost_income_per_second()) if GameState.compost_stock > 0.0 else tr("Sin material: recicla residuos"))
 	world.update_compost_bin(text, GameState.compost_stock / cap if cap > 0.0 else 0.0, level > 0)

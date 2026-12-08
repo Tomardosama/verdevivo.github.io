@@ -29,7 +29,7 @@
         "value": 0.2,
         "text": "+0.2 m/s al caminar"
       },
-      "unlock_message": "Se avistó: Gaviota cocinera. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Gaviota cocinera. Fotografíala con F para completar su ficha."
     },
     {
       "id": "ostrero",
@@ -60,7 +60,7 @@
         "value": 0.3,
         "text": "+0.3 m de alcance"
       },
-      "unlock_message": "Se avistó: Ostrero común. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Ostrero común. Fotografíala con F para completar su ficha."
     },
     {
       "id": "lagartija_arena",
@@ -91,7 +91,7 @@
         "value": 0.01,
         "text": "+1% probabilidad de crítico"
       },
-      "unlock_message": "Se avistó: Lagartija de la arena. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Lagartija de la arena. Fotografíala con F para completar su ficha."
     },
     {
       "id": "cangrejo_siri",
@@ -122,7 +122,7 @@
         "value": 0.1,
         "text": "+10% residuos nocturnos"
       },
-      "unlock_message": "Se avistó: Cangrejo sirí. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Cangrejo sirí. Fotografíala con F para completar su ficha."
     },
     {
       "id": "lobo_un_pelo",
@@ -153,7 +153,7 @@
         "value": 0.05,
         "text": "+5% ingreso por restauración"
       },
-      "unlock_message": "Se avistó: Lobo marino de un pelo. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Lobo marino de un pelo. Fotografíala con F para completar su ficha."
     },
     {
       "id": "pinguino",
@@ -184,7 +184,7 @@
         "value": 0.1,
         "text": "+10% residuos raros"
       },
-      "unlock_message": "Se avistó: Pingüino de Magallanes. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Pingüino de Magallanes. Fotografíala con F para completar su ficha."
     },
     {
       "id": "tortuga_verde",
@@ -216,7 +216,7 @@
         "text": "+10% valor del compost"
       },
       "spawn_area": "water",
-      "unlock_message": "Se avistó: Tortuga verde. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Tortuga verde. Fotografíala con F para completar su ficha."
     },
     {
       "id": "lobo_fino",
@@ -247,7 +247,7 @@
         "value": 0.02,
         "text": "+2% eficiencia offline"
       },
-      "unlock_message": "Se avistó: Lobo fino sudamericano. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Lobo fino sudamericano. Fotografíala con F para completar su ficha."
     },
     {
       "id": "franciscana",
@@ -279,7 +279,7 @@
         "text": "+5% semillas al renacer"
       },
       "spawn_area": "water",
-      "unlock_message": "Se avistó: Franciscana. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Franciscana. Fotografíala con F para completar su ficha."
     },
     {
       "id": "ballena_franca",
@@ -311,7 +311,7 @@
         "text": "+6% ingresos por reciclaje"
       },
       "spawn_area": "deep_water",
-      "unlock_message": "Se avistó: Ballena franca austral. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Ballena franca austral. Fotografíala con F para completar su ficha."
     }
   ]
 }

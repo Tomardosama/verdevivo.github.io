@@ -52,7 +52,7 @@ Formato: `.ogg` (Vorbis), mono para efectos, estéreo para música y ambiente. L
 | `boss_hit.ogg` | La aspiradora le pega al jefe | Plástico arrugándose, muy corto. |
 | `boss_defeated.ogg` | Jefe o pedazo vencido | Derrumbe de basura + acorde positivo. |
 | `player_hurt.ogg` | Te alcanza una onda | Golpe sordo, sin gritos. |
-| `player_faint.ogg` | Te desmayás | Tono descendente suave. |
+| `player_faint.ogg` | Te desmayas | Tono descendente suave. |
 | `build_place.ogg` | Colocar una construcción | Golpe de herramienta + "clunk" de máquina que arranca. |
 | `build_denied.ogg` | Clic en un lugar en rojo | "Bup" corto y grave, sin agresividad. |
 

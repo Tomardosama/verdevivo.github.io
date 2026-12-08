@@ -50,7 +50,7 @@ var phase_time: float = 0.0
 var seeds: int = 0
 var seeds_lifetime: int = 0
 var talents: Dictionary = {}
-## Dinero ganado en el ciclo actual (estadística; las Semillas ya no salen de acá).
+## Dinero ganado en el ciclo actual (estadística; las Semillas ya no salen de aquí).
 var cycle_money_earned: float = 0.0
 ## Especies fotografiadas por primera vez en este ciclo: dan Semillas al renacer.
 var cycle_new_photos: int = 0

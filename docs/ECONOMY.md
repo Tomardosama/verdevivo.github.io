@@ -117,7 +117,7 @@ Las Semillas ya **no dependen del dinero** (con el dinero, dos o tres Renaceres 
 repetición = max(repeat_floor, repeat_factor ^ veces que ya restauraste este bioma)   (1 la primera vez)
 Semillas = max(min_seeds, floor((restauración + primera vez + jefes + fotos) × seed_multiplier))
   restauración = restore_seeds × seed_multiplier del bioma × repetición
-  primera vez  = first_restore_bonus si es la primera vez que restaurás este bioma
+  primera vez  = first_restore_bonus si es la primera vez que restauras este bioma
   jefes        = Σ reward_seeds de los jefes vencidos en el ciclo × repetición
   fotos        = seeds_per_new_photo × especies fotografiadas por primera vez en el ciclo
 ```
@@ -146,7 +146,7 @@ Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
 **Aspiradora:** 3.5 residuos/s × fuerza de succión, hasta 8 en vuelo, alcance base 4.5 m y un cono amplio (`cone_dot` 0.35). Mientras se mantiene el clic arrastra hacia la boquilla todo lo que está en el cono.
 
-Los biomas avanzados tienen metas más bajas: llegás a ellos con talentos y especies, así que el ciclo se acorta en vez de alargarse.
+Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y especies, así que el ciclo se acorta en vez de alargarse.
 
 **Zonas:** la base ocupa el mapa. Las otras dos son sectores grandes (`area`: [x0, z0, x1, z1]) del borde del mapa: el de 35% cerrado por una línea de troncos y el de 70% por un alambrado, en los lados que dan a la base (colisión de 5 m: no se saltan ni con doble salto). Mientras están cerrados **nunca hay basura adentro**: el lote inicial va solo a la base y lo que caería ahí (restos de jefes, marea, viento) se mueve a una zona abierta. Al llegar al hito (o al empezar el ciclo, con *Corredor biológico*) la barrera se hunde y el sector se llena de golpe con `unlock_trash` residuos (24 y 30), que valen ×1.5 y ×2; desde ahí reaparece basura con `spawn_weight` 1.5 frente a 3 de la base.
 
@@ -159,7 +159,7 @@ Los biomas avanzados tienen metas más bajas: llegás a ellos con talentos y esp
 | Velocidad | 40 | 1.15 | 15 | +0.7 m/s caminando, +0.9 m/s corriendo |
 | Capacidad de bolsa | 55 | 1.17 | 20 | +2 residuos |
 | Valor de reciclaje | 70 | 1.15 | — | +10% al ingreso, ×2 cada 25 niveles |
-| Aspiradora | 600 | — | 1 | Se desbloquea con 30 residuos recogidos; mantené clic para aspirar |
+| Aspiradora | 600 | — | 1 | Se desbloquea con 30 residuos recogidos; mantén clic para aspirar |
 | Alcance de la aspiradora | 450 | 1.22 | 15 | +0.6 m (base 4.5 m) |
 | Fuerza de succión | 550 | 1.24 | 20 | +25% de residuos por segundo y de daño a jefes |
 | Alcance de recolección | 45 | 1.14 | 10 | +1 m |

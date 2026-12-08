@@ -4,7 +4,7 @@
     {
       "id": "speed",
       "name": "Velocidad",
-      "description": "Caminás y corrés más rápido.",
+      "description": "Caminas y corres más rápido.",
       "base_cost": 40,
       "growth": 1.15,
       "max_level": 15,
@@ -77,7 +77,7 @@
     {
       "id": "vacuum",
       "name": "Aspiradora",
-      "description": "Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.",
+      "description": "Mantén presionado el clic (o RT) para aspirar los residuos que tienes adelante. También daña a las montañas de basura.",
       "base_cost": 1500,
       "growth": 1.15,
       "max_level": 1,
@@ -96,7 +96,7 @@
         "stat": "vacuum_unlocked",
         "format": "toggle"
       },
-      "purchase_message": "¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante."
+      "purchase_message": "¡Aspiradora lista! Mantén presionado el clic (o RT) para aspirar todo lo que tienes adelante."
     },
     {
       "id": "vacuum_range",
@@ -174,7 +174,7 @@
     {
       "id": "range",
       "name": "Alcance de recolección",
-      "description": "Recogés residuos desde más lejos.",
+      "description": "Recoges residuos desde más lejos.",
       "base_cost": 45,
       "growth": 1.14,
       "max_level": 10,

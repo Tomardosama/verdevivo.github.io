@@ -2,7 +2,7 @@
   "missions": [
     {
       "id": "m_collect_5",
-      "text": "Recogé 5 residuos",
+      "text": "Recoge 5 residuos",
       "condition": {
         "type": "lifetime_trash",
         "value": 5
@@ -11,7 +11,7 @@
     },
     {
       "id": "m_deposit",
-      "text": "Llevá la bolsa a la estación y reciclá (E)",
+      "text": "Lleva la bolsa a la estación y recicla (E)",
       "condition": {
         "type": "stat",
         "stat": "deposits",
@@ -21,7 +21,7 @@
     },
     {
       "id": "m_upgrade",
-      "text": "Comprá tu primera mejora (Tab libera el mouse para la tienda)",
+      "text": "Compra tu primera mejora (Tab libera el mouse para la tienda)",
       "condition": {
         "type": "stat",
         "stat": "upgrades_bought",
@@ -31,7 +31,7 @@
     },
     {
       "id": "m_combo",
-      "text": "Hacé un combo de 4 recogidas seguidas",
+      "text": "Haz un combo de 4 recogidas seguidas",
       "condition": {
         "type": "stat",
         "stat": "max_combo",
@@ -41,7 +41,7 @@
     },
     {
       "id": "m_volunteer",
-      "text": "Sumá un voluntario en Automatización",
+      "text": "Suma un voluntario en Automatización",
       "condition": {
         "type": "purchasable_level",
         "id": "volunteers",
@@ -51,7 +51,7 @@
     },
     {
       "id": "m_restore_20",
-      "text": "Restaurá el 20% del bioma",
+      "text": "Restaura el 20% del bioma",
       "condition": {
         "type": "restoration_percent",
         "value": 20
@@ -60,7 +60,7 @@
     },
     {
       "id": "m_photo",
-      "text": "Fotografiá una especie con F",
+      "text": "Fotografía una especie con F",
       "condition": {
         "type": "stat",
         "stat": "photos_taken",
@@ -70,7 +70,7 @@
     },
     {
       "id": "m_tree",
-      "text": "De noche, plantá un árbol con T",
+      "text": "De noche, planta un árbol con T",
       "condition": {
         "type": "stat",
         "stat": "trees_planted",
@@ -80,7 +80,7 @@
     },
     {
       "id": "m_compost",
-      "text": "Comprá la compostadora",
+      "text": "Compra la compostadora",
       "condition": {
         "type": "purchasable_level",
         "id": "compost",
@@ -90,7 +90,7 @@
     },
     {
       "id": "m_zone",
-      "text": "Llegá al 35% y abrí una nueva zona",
+      "text": "Llega al 35% y abre una nueva zona",
       "condition": {
         "type": "restoration_percent",
         "value": 35
@@ -99,7 +99,7 @@
     },
     {
       "id": "m_vacuum",
-      "text": "Comprá la aspiradora en la tienda (Mejoras)",
+      "text": "Compra la aspiradora en la tienda (Mejoras)",
       "condition": {
         "type": "purchasable_level",
         "id": "vacuum",
@@ -109,7 +109,7 @@
     },
     {
       "id": "m_boss",
-      "text": "Vencé a la montaña de basura con la aspiradora (saltá para esquivar)",
+      "text": "Vence a la montaña de basura con la aspiradora (salta para esquivar)",
       "condition": {
         "type": "stat",
         "stat": "bosses_defeated",
@@ -119,7 +119,7 @@
     },
     {
       "id": "m_restore_100",
-      "text": "Restaurá el 100% del bioma",
+      "text": "Restaura el 100% del bioma",
       "condition": {
         "type": "restoration_percent",
         "value": 100
@@ -128,7 +128,7 @@
     },
     {
       "id": "m_rebirth",
-      "text": "Renacé el bioma para ganar Semillas",
+      "text": "Renace el bioma para ganar Semillas",
       "condition": {
         "type": "prestige_count",
         "value": 1
@@ -137,7 +137,7 @@
     },
     {
       "id": "m_talent",
-      "text": "Gastá Semillas en tu primer talento",
+      "text": "Gasta Semillas en tu primer talento",
       "condition": {
         "type": "talents_count",
         "value": 1

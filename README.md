@@ -1,20 +1,20 @@
 # TRush
 
-**TRush** es un juego incremental en primera persona sobre restauración ecológica. Limpiás un ecosistema de Uruguay residuo por residuo, reciclás, contratás voluntarios y drones, y ves volver la fauna nativa a medida que el lugar sana. Hecho con Godot 4.7 (GDScript, renderer GL Compatibility, física Jolt). La meta es publicarlo en Steam.
+**TRush** es un juego incremental en primera persona sobre restauración ecológica. Limpias un ecosistema de Uruguay residuo por residuo, reciclas, contratas voluntarios y drones, y ves volver la fauna nativa a medida que el lugar sana. Hecho con Godot 4.7 (GDScript, renderer GL Compatibility, física Jolt). La meta es publicarlo en Steam.
 
-> **Capturas pendientes.** Acá van 3 o 4 capturas (bosque sucio → restaurado, bañado de noche, tienda con automatización, panel de especies) y un GIF de 10 s del ciclo recoger → reciclar → comprar. Ver [docs/STEAM_CHECKLIST.md](docs/STEAM_CHECKLIST.md).
+> **Capturas pendientes.** Aquí van 3 o 4 capturas (bosque sucio → restaurado, bañado de noche, tienda con automatización, panel de especies) y un GIF de 10 s del ciclo recoger → reciclar → comprar. Ver [docs/STEAM_CHECKLIST.md](docs/STEAM_CHECKLIST.md).
 
 ## Cómo se juega
 
-1. Recogé residuos con clic. El mapa arranca lleno de basura (300+ residuos) y sigue apareciendo. La bolsa tiene un límite: la ves abajo a la derecha, se va llenando y al 100% se ata y se pone naranja.
-2. Llevalos a la estación de reciclaje y apretá **E** para cobrar.
-3. Comprá mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
-4. Comprá la **aspiradora**: mientras mantenés el clic arrastra todo lo que tenés adelante y lo va tragando (hasta 8 residuos a la vez). Mejorá su alcance y su fuerza de succión. Si la bolsa se llena, te avisa.
-5. Contratá voluntarios y drones, y comprá la compostadora (la compostera está al lado de la estación y muestra cuánto material tiene): trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
-6. Desde el 35% de restauración, **construí depuradoras** en la orilla del agua (*Automatización → Construir*): un fantasma te sigue la mira, en verde se puede y en rojo te dice por qué no. Hasta 4 por bioma; mejoralas desde la misma lista. Dan ingreso, suben el ecoturismo y juntan solas la basura de alrededor.
-7. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
-8. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivás saltando. Vencela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
-9. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
+1. Recoge residuos con clic. El mapa arranca lleno de basura (300+ residuos) y sigue apareciendo. La bolsa tiene un límite: la ves abajo a la derecha, se va llenando y al 100% se ata y se pone naranja.
+2. Llévalos a la estación de reciclaje y presiona **E** para cobrar.
+3. Compra mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
+4. Compra la **aspiradora**: mientras mantienes el clic arrastra todo lo que tienes adelante y lo va tragando (hasta 8 residuos a la vez). Mejora su alcance y su fuerza de succión. Si la bolsa se llena, te avisa.
+5. Contrata voluntarios y drones, y compra la compostadora (la compostera está al lado de la estación y muestra cuánto material tiene): trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
+6. Desde el 35% de restauración, **construye depuradoras** en la orilla del agua (*Automatización → Construir*): un fantasma te sigue la mira, en verde se puede y en rojo te dice por qué no. Hasta 4 por bioma; mejóralas desde la misma lista. Dan ingreso, suben el ecoturismo y juntan solas la basura de alrededor.
+7. Al restaurar el bioma aparecen 10 especies nativas. Fotografíalas con **F** para completar su ficha.
+8. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivas saltando. Véncela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
+9. Al 100%, **Renace**: el bioma se reinicia, ganas Semillas para el árbol de talentos y puedes pasar al siguiente bioma.
 
 ## Contenido
 
@@ -23,17 +23,17 @@
   - bañado (la basura flota y se mueve);
   - costa atlántica (la marea trae residuos en oleadas);
   - pastizal (el viento arrastra lo liviano).
-- **Montañas de basura**: un jefe por bioma (Raíz Negra, Barro Plástico, Marea Negra, Tolvanera) que se divide en dos pedazos más rápidos. Si te quedás sin vida perdés lo que llevás en la bolsa y volvés a la estación.
+- **Montañas de basura**: un jefe por bioma (Raíz Negra, Barro Plástico, Marea Negra, Tolvanera) que se divide en dos pedazos más rápidos. Si te quedas sin vida pierdes lo que llevas en la bolsa y vuelves a la estación.
 - **40 especies nativas**, 47 logros (con nombres de API de Steam), misiones cortas para la primera hora y un tutorial que se puede saltear.
 - **Ciclo de día y noche:**
   - de noche aparecen residuos raros que brillan y fauna nocturna;
   - es el momento de plantar árboles con **T**.
 - **Zonas**: dos sectores grandes del mapa cerrados por una línea de troncos o un alambrado. Se abren al 35% y al 70% de restauración y en ese momento se llenan de basura que vale más (×1.5 y ×2). Mientras están cerrados no aparece nada adentro.
 - **Construcciones**: depuradoras del arroyo que se colocan a mano (modo construir verde/rojo, girar con R o la rueda) y se mejoran hasta el nivel 10.
-- **Mira** chiquita en el centro: se pone verde sobre un residuo al alcance, naranja si la bolsa está llena, dorada sobre un animal para fotografiar, y gira mientras aspirás.
+- **Mira** chiquita en el centro: se pone verde sobre un residuo al alcance, naranja si la bolsa está llena, dorada sobre un animal para fotografiar, y gira mientras aspiras.
 - **Mundo sólido**: los árboles tienen tronco con colisión y las piedras chicas se pasan por arriba caminando. Los bordes del mapa, el mar y las barreras de las zonas no se pueden cruzar ni con doble salto. La aspiradora también le «roba» la basura que un voluntario iba a buscar.
 - **Paisaje**: el mapa está rodeado por una franja de vegetación, lomadas y montañas lejanas (en la Costa, el mar sigue hasta el horizonte); muros invisibles en el borde.
-- **Prestigio** «Renacer del bioma», con un árbol de 22 talentos permanentes (entre ellos *Salto de tero*, el doble salto, y la *Linterna de guardaparque*, que se prende sola de noche y en 5 rangos ilumina cada vez más lejos y más fuerte). Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
+- **Prestigio** «Renacer del bioma», con un árbol de 22 talentos permanentes (entre ellos *Salto de tero*, el doble salto, y la *Linterna de guardaparque*, que se prende sola de noche y en 5 rangos ilumina cada vez más lejos y más fuerte). Las Semillas salen de lo que logras en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
 - **Economía:**
   - combos y recogidas críticas;
   - ingreso pasivo según la restauración;
@@ -67,7 +67,7 @@
 
 ## Ejecutarlo
 
-Abrí `project.godot` con **Godot 4.7** y apretá **F5**. La partida se guarda en `user://trush_save.json`:
+Abre `project.godot` con **Godot 4.7** y presiona **F5**. La partida se guarda en `user://trush_save.json`:
 - se guarda sola cada 30 s y al salir;
 - se migra desde el formato viejo `trush_save.cfg`.
 

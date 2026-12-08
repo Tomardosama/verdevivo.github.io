@@ -1,12 +1,12 @@
 {
   "min_seconds": 0.8,
   "tips": [
-    {"text": "Apretá E cerca de la estación para reciclar todo lo que llevás en la bolsa."},
+    {"text": "Presiona E cerca de la estación para reciclar todo lo que llevas en la bolsa."},
     {"text": "Recoger residuos seguidos sube el combo: cada uno vale un poco más."},
     {"text": "De noche aparecen residuos distintos y conviene plantar árboles."},
     {"text": "Los voluntarios y los drones juntan basura aunque no estés mirando."},
-    {"text": "Fotografiá cada especie nueva con F: suma a tu colección y da bonificaciones."},
-    {"text": "Renacer reinicia el bioma, pero las Semillas que ganás compran talentos permanentes."},
+    {"text": "Fotografía cada especie nueva con F: suma a tu colección y da bonificaciones."},
+    {"text": "Renacer reinicia el bioma, pero las Semillas que ganas compran talentos permanentes."},
     {"text": "El hornero construye su nido de barro y paja; los nidos viejos los aprovechan otras aves."},
     {"text": "Los bañados filtran el agua y son refugio del carpincho y de cientos de aves."},
     {"text": "Un plástico en la playa puede tardar siglos en degradarse; en el mar lo confunden con comida."},

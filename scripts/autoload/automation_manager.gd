@@ -80,7 +80,7 @@ func building_placement_error(building_id: String, location: Vector2, zone_locke
 		return ProgressionManager.condition_text(definition.get("unlock", {}))
 	var maximum := int(definition.get("max_per_biome", 1))
 	if GameState.building_count(building_id) >= maximum:
-		return tr("Ya hay %d: es el máximo por bioma. Mejoralas desde Automatización.") % maximum
+		return tr("Ya hay %d: es el máximo por bioma. Mejóralas desde Automatización.") % maximum
 	var placement: Dictionary = definition.get("placement", {})
 	var half := GameData.map_half_size() - float(placement.get("map_margin", 4.0))
 	if absf(location.x) > half or absf(location.y) > half:
@@ -90,7 +90,7 @@ func building_placement_error(building_id: String, location: Vector2, zone_locke
 	var footprint := float(placement.get("footprint_radius", 1.6))
 	var water_distance := GameData.distance_to_water(location.x, location.y)
 	if water_distance < footprint * 0.75:
-		return tr("No se puede construir dentro del agua: acercala a la orilla.")
+		return tr("No se puede construir dentro del agua: acércala a la orilla.")
 	var max_water := float(placement.get("max_water_distance", 7.0))
 	if bool(placement.get("needs_water", true)) and water_distance > max_water:
 		return tr("Tiene que ir a la orilla del agua (a menos de %d m).") % int(round(max_water))

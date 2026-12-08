@@ -29,7 +29,7 @@
         "value": 0.2,
         "text": "+0.2 m/s al caminar"
       },
-      "unlock_message": "Se avistó: Tero. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Tero. Fotografíala con F para completar su ficha."
     },
     {
       "id": "perdiz_chica",
@@ -60,7 +60,7 @@
         "value": 0.1,
         "text": "+10% residuos raros"
       },
-      "unlock_message": "Se avistó: Perdiz chica. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Perdiz chica. Fotografíala con F para completar su ficha."
     },
     {
       "id": "lechucita",
@@ -91,7 +91,7 @@
         "value": 0.1,
         "text": "+10% residuos nocturnos"
       },
-      "unlock_message": "Se avistó: Lechucita de campo. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Lechucita de campo. Fotografíala con F para completar su ficha."
     },
     {
       "id": "carancho",
@@ -122,7 +122,7 @@
         "value": 0.01,
         "text": "+1% probabilidad de crítico"
       },
-      "unlock_message": "Se avistó: Carancho. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Carancho. Fotografíala con F para completar su ficha."
     },
     {
       "id": "mulita",
@@ -153,7 +153,7 @@
         "value": 0.1,
         "text": "+10% valor del compost"
       },
-      "unlock_message": "Se avistó: Mulita. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Mulita. Fotografíala con F para completar su ficha."
     },
     {
       "id": "cardenal_amarillo",
@@ -184,7 +184,7 @@
         "value": 0.05,
         "text": "+5% semillas al renacer"
       },
-      "unlock_message": "Se avistó: Cardenal amarillo. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Cardenal amarillo. Fotografíala con F para completar su ficha."
     },
     {
       "id": "huron",
@@ -215,7 +215,7 @@
         "value": 0.08,
         "text": "+8% velocidad de los ayudantes"
       },
-      "unlock_message": "Se avistó: Hurón menor. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Hurón menor. Fotografíala con F para completar su ficha."
     },
     {
       "id": "pava_monte",
@@ -246,7 +246,7 @@
         "value": 0.05,
         "text": "+5% ingreso por restauración"
       },
-      "unlock_message": "Se avistó: Pava de monte. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Pava de monte. Fotografíala con F para completar su ficha."
     },
     {
       "id": "gato_pajonal",
@@ -277,7 +277,7 @@
         "value": 0.02,
         "text": "+2% eficiencia offline"
       },
-      "unlock_message": "Se avistó: Gato de pajonal. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Gato de pajonal. Fotografíala con F para completar su ficha."
     },
     {
       "id": "nandu",
@@ -308,7 +308,7 @@
         "value": 0.06,
         "text": "+6% ingresos por reciclaje"
       },
-      "unlock_message": "Se avistó: Ñandú. Fotografiala con F para completar su ficha."
+      "unlock_message": "Se avistó: Ñandú. Fotografíala con F para completar su ficha."
     }
   ]
 }

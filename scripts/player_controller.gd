@@ -282,7 +282,7 @@ func _regenerate(delta: float) -> void:
 
 # --- Aspiradora ----------------------------------------------------------
 
-## Manteniendo apretado recoger (clic izquierdo / RT) con la aspiradora comprada,
+## Manteniendo presionado recoger (clic izquierdo / RT) con la aspiradora comprada,
 ## absorbe los residuos que hay en un cono delante del jugador.
 func _update_vacuum(delta: float) -> void:
 	var holding := Input.is_action_pressed("collect") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not build_mode
