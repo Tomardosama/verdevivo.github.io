@@ -10,6 +10,12 @@ const WILDLIFE_SCRIPT := preload("res://scripts/environment/wildlife_actor.gd")
 const WORLD_SCRIPT := preload("res://scripts/environment/world_builder.gd")
 const SPAWNER_SCRIPT := preload("res://scripts/environment/trash_spawner.gd")
 const HELPER_SCRIPT := preload("res://scripts/automation/helper_actor.gd")
+const PAUSE_SCRIPT := preload("res://scripts/ui/pause_menu.gd")
+const COMBO_PITCH_STEP: float = 0.04
+const COMBO_PITCH_MAX_STEPS: int = 15
+const MONEY_COLOR := Color(1.0, 0.86, 0.35)
+const CRITICAL_COLOR := Color(1.0, 0.45, 0.25)
+const LEAF_COLOR := Color(0.45, 0.85, 0.35)
 const PLAYER_SPAWN := Vector3(0, 1, 7)
 const HUD_REFRESH_SECONDS: float = 0.5
 const MOVE_TUTORIAL_SPEED: float = 0.5
@@ -21,6 +27,7 @@ var world: TRushWorldBuilder
 var spawner: TRushTrashSpawner
 var player: TRushPlayer
 var hud: TRushHUD
+var pause_menu: TRushPauseMenu
 var helpers_root: Node3D
 var session_start_time: float = 0.0
 var buy_mode: int = 1
@@ -52,6 +59,9 @@ func _ready() -> void:
 	add_child(helpers_root)
 	_spawn_player()
 	_create_hud()
+	pause_menu = PAUSE_SCRIPT.new() as TRushPauseMenu
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
 	_restore_unlocked_wildlife()
 	_connect_systems()
 	_apply_upgrades()
@@ -64,6 +74,7 @@ func _ready() -> void:
 	if not _pending_message.is_empty():
 		hud.show_message(_pending_message)
 		_pending_message = ""
+	AudioManager.play_biome_audio(GameData.biome)
 	GameState.autosave_enabled = true
 	AutomationManager.running = true
 
@@ -157,7 +168,11 @@ func _connect_systems() -> void:
 	hud.rebirth_requested.connect(_on_rebirth_requested)
 	hud.tutorial_skip_requested.connect(_skip_tutorial)
 	hud.panel_opened.connect(_refresh_panel)
-	spawner.mechanic_event.connect(hud.show_message)
+	spawner.mechanic_event.connect(_on_mechanic_event)
+	player.cursor_toggled.connect(func(released: bool) -> void:
+		if released:
+			hud.focus_shop())
+	Settings.settings_changed.connect(world.apply_quality)
 	GameState.money_changed.connect(_on_money_changed)
 	ProgressionManager.species_unlocked.connect(_on_species_unlocked)
 	ProgressionManager.species_photographed.connect(_on_species_photographed)
@@ -176,8 +191,23 @@ func _update_hud() -> void:
 	hud.update_money(Economy.format_money(GameState.money))
 	hud.update_bag(player.bag_count, player.bag_capacity)
 	hud.update_biome(_biome_name(), GameState.prestige_count)
-	hud.update_progress(ProgressionManager.restoration_percent(), _biome_name())
+	_update_restoration_visuals()
 	_refresh_periodic_hud()
+
+
+func _update_restoration_visuals() -> void:
+	var percent := ProgressionManager.restoration_percent()
+	hud.update_progress(percent, _biome_name())
+	world.set_restoration(percent / 100.0)
+
+
+func _on_mechanic_event(message: String) -> void:
+	hud.show_message(message)
+	match str(GameData.mechanic().get("type", "")):
+		"tides":
+			AudioManager.play_sfx("tide")
+		"wind":
+			AudioManager.play_sfx("wind")
 
 
 ## Lo que cambia solo con el tiempo (producción, compost, misión, Semillas, paneles abiertos).
@@ -230,6 +260,7 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	var reward := trash.reward_value * multiplier
 	player.add_to_bag(trash.trash_value, reward)
 	hud.update_combo(combo_count, Economy.combo_multiplier(combo_count))
+	_collect_feedback(trash, Economy.deposit_value(reward), critical)
 	if trash.is_rare:
 		GameState.increment_stat("rare_collected")
 		hud.show_message(tr("¡Residuo raro! %s vale %s") % [tr(trash.trash_type), Economy.format_money(Economy.deposit_value(reward))])
@@ -239,6 +270,17 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	_register_collection(trash)
 
 
+## Sonido que sube de tono con el combo, número flotante y hojitas.
+func _collect_feedback(trash: TrashPickup, value: float, critical: bool) -> void:
+	var pitch := 1.0 + COMBO_PITCH_STEP * mini(combo_count - 1, COMBO_PITCH_MAX_STEPS)
+	var sfx := "collect_rare" if trash.is_rare else ("collect_critical" if critical else "collect")
+	AudioManager.play_sfx(sfx, pitch)
+	var location := trash.global_position + Vector3(0, 0.6, 0)
+	var color := CRITICAL_COLOR if critical else MONEY_COLOR
+	TRushFX.floating_text(self, location, "+%s%s" % [Economy.format_money(value), "!" if critical else ""], color, 72 if critical else 56)
+	TRushFX.burst(self, location, LEAF_COLOR if not trash.is_rare else MONEY_COLOR, 18 if trash.is_rare else 10)
+
+
 ## Común a jugador y ayudantes: el residuo sale del mundo y suma restauración.
 func _register_collection(trash: TrashPickup) -> void:
 	if bool(GameData.get_waste(trash.waste_id).get("night_only", false)):
@@ -246,7 +288,7 @@ func _register_collection(trash: TrashPickup) -> void:
 	GameState.register_collection(trash.spawn_index)
 	trash.remove_from_group("garbage")
 	trash.queue_free()
-	hud.update_progress(ProgressionManager.restoration_percent(), _biome_name())
+	_update_restoration_visuals()
 	ProgressionManager.evaluate()
 
 
@@ -257,6 +299,10 @@ func _on_deposit_requested() -> void:
 	GameState.add_compost(items)
 	GameState.increment_stat("deposits")
 	world.pulse_station()
+	AudioManager.play_sfx("deposit")
+	var above_station := world.station.global_position + Vector3(0, 2.4, 0)
+	TRushFX.floating_text(self, above_station, "+%s" % Economy.format_money(earned), MONEY_COLOR, 96)
+	TRushFX.burst(self, above_station, LEAF_COLOR, 24, 1.4)
 	hud.show_message(tr("¡Reciclaje completado! +%s") % Economy.format_money(earned))
 	_advance_tutorial("deposited")
 	ProgressionManager.evaluate()
@@ -267,6 +313,7 @@ func _on_deposit_requested() -> void:
 
 func _on_photo_requested(species_id: String) -> void:
 	hud.photo_flash()
+	AudioManager.play_sfx("photo")
 	if species_id.is_empty():
 		hud.show_message(tr("No hay ningún animal en la mira. Acercate y apuntá con la mira."))
 		return
@@ -315,8 +362,10 @@ func _on_helper_picked(trash: TrashPickup) -> void:
 
 func _on_helper_delivered(raw_reward: float, items: int, automation_id: String) -> void:
 	var factor := float(AutomationManager.helper_config(automation_id).get("value_factor", 1.0))
-	GameState.add_money(Economy.deposit_value(raw_reward) * factor)
+	var earned := Economy.deposit_value(raw_reward) * factor
+	GameState.add_money(earned)
 	GameState.add_compost(items)
+	TRushFX.floating_text(self, world.station.global_position + Vector3(_rng.randf_range(-1.0, 1.0), 2.0, 0), "+%s" % Economy.format_money(earned), Color(0.75, 0.95, 0.7), 40)
 
 
 func _collect_offline_progress() -> Dictionary:
@@ -390,12 +439,14 @@ func _on_species_unlocked(species: Dictionary) -> void:
 func _on_zone_unlocked(zone: Dictionary) -> void:
 	var zone_name := tr(str(zone.get("name", "")))
 	world.open_barrier(str(zone.get("id", "")))
+	AudioManager.play_sfx("barrier_open")
 	hud.show_message(tr("Nueva zona abierta: %s. Sus residuos valen ×%s.") % [zone_name, String.num(float(zone.get("reward_multiplier", 1.0)), 1)])
 	GameState.save_game()
 
 
 func _on_achievement_unlocked(achievement: Dictionary) -> void:
 	hud.show_message(tr("Logro desbloqueado: %s") % tr(str(achievement.get("name", ""))))
+	AudioManager.play_sfx("achievement")
 	if hud.is_panel_open("achievements"):
 		_refresh_panel("achievements")
 	GameState.save_game()
@@ -592,6 +643,7 @@ func _on_talent_requested(talent_id: String) -> void:
 		hud.show_message(reason)
 		return
 	ProgressionManager.buy_talent(talent_id)
+	AudioManager.play_sfx("talent")
 	var talent := GameData.get_talent(talent_id)
 	hud.show_message(tr("Talento: %s (rango %d)") % [tr(str(talent.get("name", ""))), GameState.talent_rank(talent_id)])
 	_apply_upgrades()
@@ -608,6 +660,7 @@ func _on_rebirth_requested(biome_id: String) -> void:
 		hud.show_message(tr("Necesitás restaurar el bioma al 100% para renacer."))
 		return
 	_pending_message = tr("¡Renaciste en %s! +%d Semillas. Gastalas en TALENTOS.") % [_biome_name(), gained]
+	AudioManager.play_sfx("rebirth")
 	GameState.save_game()
 	get_tree().reload_current_scene.call_deferred()
 
@@ -719,6 +772,7 @@ func _buy_upgrade(purchasable_id: String) -> void:
 		return
 	GameState.set_upgrade_level(purchasable_id, level + quantity)
 	GameState.increment_stat("upgrades_bought")
+	AudioManager.play_sfx("purchase")
 	_apply_upgrades()
 	_sync_helpers()
 	_refresh_upgrades()
