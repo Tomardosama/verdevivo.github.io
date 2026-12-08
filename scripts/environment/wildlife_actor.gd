@@ -1,7 +1,9 @@
 extends Node3D
 class_name TRushWildlife
 
-@export_enum("bird", "fox", "deer") var species_id: String = "bird"
+@export_enum("bird", "fox", "deer", "owl", "skunk", "bat") var species_id: String = "bird"
+## Las especies nocturnas solo se ven de noche (main.gd alterna su visibilidad).
+@export var nocturnal: bool = false
 @export var wander_radius: float = 3.0
 @export var move_speed: float = 0.8
 
@@ -14,7 +16,16 @@ var base_height: float = 0.0
 
 func _ready() -> void:
 	origin = global_position
+	match species_id:
+		"owl":
+			position.y = 2.4
+		"bat":
+			position.y = 4.5
+			move_speed = 3.2
+			wander_radius = 7.0
 	base_height = position.y
+	if nocturnal:
+		add_to_group("nocturnal_wildlife")
 	_build_creature()
 	_choose_target()
 
@@ -29,8 +40,10 @@ func _process(delta: float) -> void:
 		global_position += direction.normalized() * move_speed * delta
 		look_at(Vector3(target.x, global_position.y, target.z), Vector3.UP)
 	rotation.z = sin(animation_clock * 2.0) * 0.025
-	if species_id == "bird":
+	if species_id in ["bird", "owl"]:
 		position.y = base_height + sin(animation_clock * 3.0) * 0.08
+	elif species_id == "bat":
+		position.y = base_height + sin(animation_clock * 5.0) * 0.5
 
 
 func _choose_target() -> void:
@@ -45,6 +58,12 @@ func _build_creature() -> void:
 			_build_fox()
 		"deer":
 			_build_deer()
+		"owl":
+			_build_owl()
+		"skunk":
+			_build_skunk()
+		"bat":
+			_build_bat()
 		_:
 			_build_bird()
 
@@ -112,3 +131,47 @@ func _build_deer() -> void:
 		antler.bottom_radius = 0.07
 		antler.height = 0.72
 		_part(self, antler, Vector3(side * 0.23, 1.82, -0.61), antler_material, Vector3(1.0, 1.0, 0.55))
+
+
+func _build_owl() -> void:
+	var tawny := Color(0.80, 0.62, 0.38)
+	var face := Color(0.96, 0.92, 0.84)
+	_part(self, SphereMesh.new(), Vector3(0, 0.55, 0), tawny, Vector3(0.42, 0.62, 0.38))
+	_part(self, SphereMesh.new(), Vector3(0, 0.98, -0.02), tawny, Vector3(0.36, 0.32, 0.32))
+	# Disco facial en forma de corazón, típico de Tyto.
+	_part(self, SphereMesh.new(), Vector3(0, 0.98, -0.16), face, Vector3(0.3, 0.27, 0.08))
+	for side in [-1.0, 1.0]:
+		_part(self, SphereMesh.new(), Vector3(side * 0.07, 1.0, -0.21), Color(0.05, 0.03, 0.02), Vector3(0.05, 0.05, 0.03))
+		_part(self, SphereMesh.new(), Vector3(side * 0.22, 0.55, 0.02), Color(0.62, 0.46, 0.28), Vector3(0.12, 0.42, 0.28))
+	_part(self, BoxMesh.new(), Vector3(0, 0.92, -0.21), Color(0.85, 0.75, 0.6), Vector3(0.03, 0.06, 0.04))
+
+
+func _build_skunk() -> void:
+	var black := Color(0.06, 0.06, 0.07)
+	var white := Color(0.93, 0.93, 0.9)
+	_part(self, SphereMesh.new(), Vector3(0, 0.3, 0), black, Vector3(0.32, 0.28, 0.62))
+	_part(self, SphereMesh.new(), Vector3(0, 0.38, -0.36), black, Vector3(0.2, 0.18, 0.24))
+	# Dos franjas blancas sobre el lomo y una cola esponjosa.
+	for side in [-1.0, 1.0]:
+		_part(self, BoxMesh.new(), Vector3(side * 0.07, 0.44, 0.0), white, Vector3(0.05, 0.03, 0.6))
+		_part(self, CylinderMesh.new(), Vector3(side * 0.12, 0.12, -0.18), black, Vector3(0.06, 0.2, 0.06))
+		_part(self, CylinderMesh.new(), Vector3(side * 0.12, 0.12, 0.2), black, Vector3(0.06, 0.2, 0.06))
+		_part(self, SphereMesh.new(), Vector3(side * 0.07, 0.42, -0.47), Color(0.02, 0.02, 0.02), Vector3(0.03, 0.03, 0.03))
+	var tail := SphereMesh.new()
+	tail.radius = 0.25
+	tail.height = 0.9
+	_part(self, tail, Vector3(0, 0.58, 0.48), white, Vector3(0.7, 1.0, 0.7))
+
+
+func _build_bat() -> void:
+	var brown := Color(0.22, 0.16, 0.12)
+	var wing := Color(0.14, 0.10, 0.08)
+	_part(self, SphereMesh.new(), Vector3.ZERO, brown, Vector3(0.14, 0.12, 0.26))
+	_part(self, SphereMesh.new(), Vector3(0, 0.03, -0.15), brown, Vector3(0.09, 0.09, 0.09))
+	for side in [-1.0, 1.0]:
+		_part(self, BoxMesh.new(), Vector3(side * 0.28, 0.02, 0.0), wing, Vector3(0.45, 0.015, 0.22))
+		var ear_mesh := CylinderMesh.new()
+		ear_mesh.top_radius = 0.0
+		ear_mesh.bottom_radius = 0.5
+		ear_mesh.height = 1.0
+		_part(self, ear_mesh, Vector3(side * 0.04, 0.1, -0.15), brown, Vector3(0.06, 0.08, 0.04))
