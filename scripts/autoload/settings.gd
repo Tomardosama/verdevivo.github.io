@@ -160,6 +160,9 @@ func _add_gamepad_bindings() -> void:
 	_bind_button("pause", JOY_BUTTON_START)
 	# Modo construir: girar la construcción.
 	_bind_key("build_rotate", KEY_R)
+	# Linterna (talento): prender/apagar.
+	_bind_key("flashlight", KEY_L)
+	_bind_button("flashlight", JOY_BUTTON_DPAD_UP)
 	_bind_button("build_rotate", JOY_BUTTON_RIGHT_SHOULDER)
 
 

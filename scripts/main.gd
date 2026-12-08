@@ -125,6 +125,7 @@ func _process(delta: float) -> void:
 			hud.update_combo(0, 1.0)
 	hud.update_phase(GameState.is_day, int(ceil(duration - GameState.phase_time)))
 	_update_boss_hud()
+	hud.update_crosshair(player.aim_state, player.vacuum_active, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not player.build_mode)
 	_process_tutorial(delta)
 	_hud_refresh_timer -= delta
 	if _hud_refresh_timer <= 0.0:
@@ -140,6 +141,7 @@ func _current_phase_duration() -> float:
 
 func _on_phase_changed(announce: bool) -> void:
 	spawner.is_night = not GameState.is_day
+	player.set_night(not GameState.is_day)
 	for actor in get_tree().get_nodes_in_group("nocturnal_wildlife"):
 		(actor as Node3D).visible = not GameState.is_day
 	if not announce:
@@ -148,6 +150,8 @@ func _on_phase_changed(announce: bool) -> void:
 		hud.show_message(tr("Amanece: buen momento para salir a recolectar."))
 	else:
 		hud.show_message(tr("Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T."))
+		if player.is_flashlight_on():
+			hud.show_message(tr("Linterna encendida (L para apagarla)."))
 		GameState.save_game()
 
 
@@ -193,6 +197,8 @@ func _connect_systems() -> void:
 	player.photo_requested.connect(_on_photo_requested)
 	player.jumped.connect(func() -> void: AudioManager.play_sfx("jump"))
 	player.vacuum_tick.connect(_on_vacuum_tick)
+	player.flashlight_toggled.connect(func(on: bool) -> void:
+		hud.show_message(tr("Linterna encendida.") if on else tr("Linterna apagada.")))
 	player.bag_full_attempted.connect(func() -> void: hud.show_message(tr("Bolsa llena: volvé a la estación y apretá E para reciclar.")))
 	player.damaged.connect(_on_player_damaged)
 	player.health_changed.connect(func(current: float, maximum: float) -> void:
@@ -956,6 +962,12 @@ func _apply_upgrades() -> void:
 	player.vacuum_max_pulls = int(GameData.balance("vacuum.max_pulls", 4))
 	player.set_capacity(int(round(Economy.current_stat("bag_capacity"))))
 	player.interaction_range = Economy.current_stat("interaction_range")
+	var flashlight_level := int(Economy.current_stat("flashlight_level"))
+	var extra := maxi(0, flashlight_level - 1)
+	player.set_flashlight(flashlight_level,
+		float(GameData.balance("flashlight.range", 16.0)) + extra * float(GameData.balance("flashlight.range_per_level", 0.0)),
+		float(GameData.balance("flashlight.angle", 24.0)) + extra * float(GameData.balance("flashlight.angle_per_level", 0.0)),
+		float(GameData.balance("flashlight.energy", 2.0)) + extra * float(GameData.balance("flashlight.energy_per_level", 0.0)))
 	for node in helpers_root.get_children():
 		var helper := node as TRushHelper
 		if helper != null:

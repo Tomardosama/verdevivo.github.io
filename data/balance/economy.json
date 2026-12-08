@@ -28,7 +28,8 @@
     "starting_volunteers": 0,
     "start_zones_open": 0,
     "seed_multiplier": 1.0,
-    "species_bonus_multiplier": 1.0
+    "species_bonus_multiplier": 1.0,
+    "flashlight_level": 0
   },
   "station": {
     "deposit_radius": 3.5
@@ -94,5 +95,14 @@
     "sound_interval": 0.32,
     "boss_damage_per_second": 18.0,
     "boss_range_factor": 1.5
+  },
+  "flashlight": {
+    "_comment": "Linterna (talento): alcance, apertura y brillo = base + por_rango × (rango - 1).",
+    "range": 16.0,
+    "range_per_level": 5.0,
+    "angle": 24.0,
+    "angle_per_level": 3.0,
+    "energy": 2.0,
+    "energy_per_level": 0.6
   }
 }

@@ -30,9 +30,10 @@
   - es el momento de plantar árboles con **T**.
 - **Zonas**: dos sectores grandes del mapa cerrados por una línea de troncos o un alambrado. Se abren al 35% y al 70% de restauración y en ese momento se llenan de basura que vale más (×1.5 y ×2). Mientras están cerrados no aparece nada adentro.
 - **Construcciones**: depuradoras del arroyo que se colocan a mano (modo construir verde/rojo, girar con R o la rueda) y se mejoran hasta el nivel 10.
-- **Mundo sólido**: los árboles tienen tronco con colisión y las piedras chicas se pasan por arriba caminando. La aspiradora también le «roba» la basura que un voluntario iba a buscar.
+- **Mira** chiquita en el centro: se pone verde sobre un residuo al alcance, naranja si la bolsa está llena, dorada sobre un animal para fotografiar, y gira mientras aspirás.
+- **Mundo sólido**: los árboles tienen tronco con colisión y las piedras chicas se pasan por arriba caminando. Los bordes del mapa, el mar y las barreras de las zonas no se pueden cruzar ni con doble salto. La aspiradora también le «roba» la basura que un voluntario iba a buscar.
 - **Paisaje**: el mapa está rodeado por una franja de vegetación, lomadas y montañas lejanas (en la Costa, el mar sigue hasta el horizonte); muros invisibles en el borde.
-- **Prestigio** «Renacer del bioma», con un árbol de 21 talentos permanentes (entre ellos *Salto de tero*, el doble salto). Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
+- **Prestigio** «Renacer del bioma», con un árbol de 22 talentos permanentes (entre ellos *Salto de tero*, el doble salto, y la *Linterna de guardaparque*, que se prende sola de noche y en 5 rangos ilumina cada vez más lejos y más fuerte). Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
 - **Economía:**
   - combos y recogidas críticas;
   - ingreso pasivo según la restauración;
@@ -59,6 +60,7 @@
 | Reciclar en la estación | E | B |
 | Fotografiar | F | X |
 | Plantar árbol (de noche) | T | Y |
+| Linterna (con el talento) | L | Cruz arriba |
 | Construir (en modo construir) / girar / cancelar | Clic izquierdo / R o rueda / clic derecho o Esc | RT / RB / Back |
 | Soltar el mouse para la tienda | Tab o clic derecho | Back |
 | Pausa | Esc | Start |

@@ -185,6 +185,28 @@
       ]
     },
     {
+      "id": "linterna",
+      "name": "Linterna de guardaparque",
+      "description": "De noche se prende sola (L la apaga). Cada rango ilumina más lejos, con un haz más ancho y más fuerte.",
+      "branch": "recoleccion",
+      "tier": 1,
+      "costs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "flashlight_level",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
       "id": "convocatoria",
       "name": "Convocatoria",
       "description": "Empezás cada ciclo con 2 voluntarios más por rango.",

@@ -131,7 +131,7 @@ Con `restore_seeds` 3, `first_restore_bonus` 2, `repeat_factor` 0.7, `repeat_flo
 
 Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
-**Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 21 talentos en 3 ramas, con 115 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto.
+**Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 22 talentos en 3 ramas, con 130 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto. *Linterna de guardaparque* (1+2+3+4+5 Semillas, sin requisitos) se prende sola de noche; cada rango suma alcance, apertura y brillo según `flashlight` en `economy.json` (16 m / 24° / 2.0 en el rango 1, +5 m / +3° / +0.6 por rango). No toca la economía.
 
 **Biomas:**
 

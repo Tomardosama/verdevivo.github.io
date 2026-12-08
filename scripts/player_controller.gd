@@ -13,6 +13,7 @@ signal photo_requested(species_id: String)
 ## Se liberó (`released` = true) o se volvió a capturar el mouse con Tab / clic derecho / Back.
 signal cursor_toggled(released: bool)
 signal jumped
+signal flashlight_toggled(on: bool)
 ## El segundo salto rinde un poco menos que el primero.
 const AIR_JUMP_FACTOR: float = 0.9
 ## La aspiradora empezó (true) o dejó (false) de aspirar.
@@ -82,6 +83,14 @@ var base_fov: float = 80.0
 var vacuum_active: bool = false
 ## Modo construir activo: el clic coloca la construcción, no recoge ni aspira.
 var build_mode: bool = false
+## Lo que hay en la mira (lo dibuja la mira del HUD); ver update_aim_state().
+var aim_state: int = 0
+## Linterna (talento): rango 0 = no la tiene. Se prende sola de noche; L la apaga.
+var flashlight_level: int = 0
+var flashlight_wanted: bool = true
+var flashlight: SpotLight3D
+var _is_night: bool = false
+var _flashlight_energy: float = 2.0
 var _collect_held: float = 0.0
 var _bag_full_cooldown: float = 0.0
 var _pull_budget: float = 0.0
@@ -107,6 +116,54 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
+# --- Linterna ------------------------------------------------------------
+
+## Configura la linterna según el rango del talento (0 la quita).
+func set_flashlight(level: int, light_range: float, angle_degrees: float, energy: float) -> void:
+	flashlight_level = maxi(0, level)
+	if flashlight_level > 0 and flashlight == null and game_camera != null:
+		flashlight = SpotLight3D.new()
+		flashlight.name = "Flashlight"
+		flashlight.light_color = Color(1.0, 0.95, 0.82)
+		flashlight.spot_attenuation = 0.9
+		flashlight.spot_angle_attenuation = 1.6
+		flashlight.shadow_enabled = false
+		flashlight.light_energy = 0.0
+		flashlight.visible = false
+		# Un poco abajo y a la derecha de la cámara, como si la llevara en la mano.
+		flashlight.position = Vector3(0.25, -0.2, 0.0)
+		game_camera.add_child(flashlight)
+	if flashlight == null:
+		return
+	flashlight.spot_range = light_range
+	flashlight.spot_angle = angle_degrees
+	_flashlight_energy = energy
+	_update_flashlight()
+
+
+func set_night(is_night: bool) -> void:
+	_is_night = is_night
+	_update_flashlight()
+
+
+func is_flashlight_on() -> bool:
+	return flashlight != null and flashlight_level > 0 and flashlight_wanted and _is_night
+
+
+func _update_flashlight() -> void:
+	if flashlight == null:
+		return
+	var on := is_flashlight_on()
+	if on:
+		flashlight.visible = true
+	var fade := flashlight.create_tween()
+	fade.tween_property(flashlight, "light_energy", _flashlight_energy if on else 0.0, 0.35)
+	if not on:
+		fade.tween_callback(func() -> void:
+			if not is_flashlight_on():
+				flashlight.visible = false)
+
+
 ## Sensibilidad, invertir Y y FOV desde las opciones del jugador.
 func apply_settings() -> void:
 	mouse_sensitivity = Settings.get_float("mouse_sensitivity")
@@ -122,6 +179,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
 		cursor_toggled.emit(captured)
+		return
+	if event.is_action_pressed("flashlight") and flashlight_level > 0:
+		flashlight_wanted = not flashlight_wanted
+		flashlight_toggled.emit(flashlight_wanted)
+		_update_flashlight()
 		return
 	if event.is_action_pressed("collect"):
 		if build_mode:
@@ -176,6 +238,7 @@ func _physics_process(delta: float) -> void:
 		photo_requested.emit(_species_in_sight())
 	_update_vacuum(delta)
 	_regenerate(delta)
+	update_aim_state()
 
 
 # --- Vida ----------------------------------------------------------------
@@ -432,8 +495,16 @@ func _try_collect() -> void:
 	if bag_count >= bag_capacity:
 		_notify_bag_full()
 		return
-	if game_camera == null:
+	var target := aimed_trash()
+	if target == null or target.trash_value <= 0 or not can_carry(target.trash_value):
 		return
+	collect_requested.emit(target)
+
+
+## Residuo en el centro de la mira y al alcance de la mano, o null.
+func aimed_trash() -> TrashPickup:
+	if game_camera == null or not is_inside_tree():
+		return null
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var origin := game_camera.project_ray_origin(center)
 	var ray_direction := game_camera.project_ray_normal(center)
@@ -443,14 +514,23 @@ func _try_collect() -> void:
 	query.collide_with_bodies = false
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return
 	var target := hit.get("collider") as TrashPickup
 	if target == null or not target.is_in_group("garbage"):
-		return
-	if target.trash_value <= 0 or not can_carry(target.trash_value):
-		return
-	collect_requested.emit(target)
+		return null
+	return target
+
+
+## Qué hay en la mira, para dibujarla (TRushCrosshair.Aim): 0 nada, 1 residuo,
+## 2 residuo con la bolsa llena, 3 animal para fotografiar.
+func update_aim_state() -> int:
+	var trash := aimed_trash()
+	if trash != null:
+		aim_state = 1 if can_carry(trash.trash_value) else 2
+	elif not _species_in_sight().is_empty():
+		aim_state = 3
+	else:
+		aim_state = 0
+	return aim_state
 
 
 func can_carry(space: int) -> bool:

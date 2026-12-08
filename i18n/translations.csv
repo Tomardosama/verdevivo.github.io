@@ -38,6 +38,9 @@ RECICLAJE,RECICLAJE,RECYCLING
 COMPOSTERA,COMPOSTERA,COMPOST BIN
 Amanece: buen momento para salir a recolectar.,Amanece: buen momento para salir a recolectar.,Dawn breaks: a good time to go collecting.
 Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árboles con T.,Night has fallen: glowing waste and nocturnal wildlife appear. Plant trees with T.
+Linterna encendida (L para apagarla).,Linterna encendida (L para apagarla).,Flashlight on (L to turn it off).
+Linterna encendida.,Linterna encendida.,Flashlight on.
+Linterna apagada.,Linterna apagada.,Flashlight off.
 Bolsa llena: volvé a la estación y apretá E para reciclar.,Bolsa llena: volvé a la estación y apretá E para reciclar.,Bag full: go back to the station and press E to recycle.
 Seguí restaurando y completá el bestiario.,Seguí restaurando y completá el bestiario.,Keep restoring and complete the bestiary.
 ¡Residuo raro! %s vale %s,¡Residuo raro! %s vale %s,Rare find! %s is worth %s
@@ -573,6 +576,8 @@ Racha,Racha,Streak
 El tope del combo sube ×0.5 por rango.,El tope del combo sube ×0.5 por rango.,The combo cap rises by ×0.5 per rank.
 Golpe de suerte,Golpe de suerte,Stroke of luck
 +4% de probabilidad de crítico por rango.,+4% de probabilidad de crítico por rango.,+4% critical chance per rank.
+Linterna de guardaparque,Linterna de guardaparque,Park ranger's flashlight
+"De noche se prende sola (L la apaga). Cada rango ilumina más lejos, con un haz más ancho y más fuerte.","De noche se prende sola (L la apaga). Cada rango ilumina más lejos, con un haz más ancho y más fuerte.","Turns on by itself at night (L turns it off). Each rank lights farther, with a wider and brighter beam."
 Convocatoria,Convocatoria,Call to action
 Empezás cada ciclo con 2 voluntarios más por rango.,Empezás cada ciclo con 2 voluntarios más por rango.,Start each cycle with 2 more volunteers per rank.
 Capital semilla,Capital semilla,Seed capital
