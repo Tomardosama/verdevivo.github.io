@@ -1,50 +1,127 @@
 # TRush
 
-**TRush** is a 3D first-person ecological restoration game built with Godot 4.7.
+**TRush** es un juego incremental en primera persona sobre restauración ecológica. Limpiás un ecosistema de Uruguay residuo por residuo, reciclás, contratás voluntarios y drones, y ves volver la fauna nativa a medida que el lugar sana. Hecho con Godot 4.7 (GDScript, renderer GL Compatibility, física Jolt). La meta es publicarlo en Steam.
 
-## Current systems
+> **Capturas pendientes.** Acá van 3 o 4 capturas (bosque sucio → restaurado, bañado de noche, tienda con automatización, panel de especies) y un GIF de 10 s del ciclo recoger → reciclar → comprar. Ver [docs/STEAM_CHECKLIST.md](docs/STEAM_CHECKLIST.md).
 
-- First-person movement, mouse look and sprint.
-- Click-to-collect waste with a limited bag.
-- Four biomes, each with its own waste, fauna, look and mechanic: temperate forest, wetland (floating waste drifts), Atlantic coast (tides bring waste in waves) and grassland (wind pushes light waste).
-- Twelve waste types with different recycling rewards.
-- Upgraded recycling station with animated deposit feedback.
-- Rounded HUD panels, timed notifications, mission prompts and session statistics.
-- Day and night cycle with no dead time: upgrades any time; nights bring glowing rare waste, nocturnal wildlife and tree planting.
-- Respawning waste (slower as the forest heals), passive income from restoration, combos and critical pickups.
-- Automation: visible volunteers and drones that collect waste, plus a compost plant; offline progress panel.
-- Five upgrade tracks: movement speed, bag capacity, recycling value, collection range and day duration.
-- 40 native species (10 per biome) that appear with restoration; photograph them (F) to complete their bestiary entry and earn a small permanent bonus.
-- Real zones: log and wire-fence barriers that open at 35% and 70% restoration, with higher-value waste behind them.
-- "Renacer del bioma" prestige: earn Seeds and spend them in a 20-node permanent talent tree; choose which unlocked biome to restart in.
-- 43 achievements mapped to Steam ids, an achievements panel, short first-hour missions and a skippable tutorial.
-- Versioned local save in `user://trush_save.json` (autosave every 30 s and on exit; migrates the old `trush_save.cfg`).
-- Main menu (continue, new game, options, credits), pause menu and an options screen: mouse sensitivity, invert Y, FOV, master/music/effects/ambience volume, graphics quality, fullscreen and language. Keyboard and gamepad navigation.
-- Spanish and English (`i18n/translations.csv`, regenerated with `python tools/i18n_extract.py`).
-- Game feel: floating numbers, leaf particles, bag bounce, pickup sound that rises with the combo, animated station, and a world that visibly greens up (ground color, flowers, fog clearing) as it is restored.
-- `AudioManager` with Music/SFX/Ambient buses; until final audio arrives, effects are synthesized at runtime (see [docs/ASSETS_NEEDED.md](docs/ASSETS_NEEDED.md)).
-- Vegetation, grass, rocks and flowers drawn with `MultiMeshInstance3D` and shared materials; every primitive model can be swapped for a `.glb` declared in `data/art/models.json`.
-- All balance and content is data-driven from `data/*.json` (see [docs/ECONOMY.md](docs/ECONOMY.md)). `tools/simulate_economy.gd` simulates 10 hours of play headless and exports a per-minute CSV.
+## Cómo se juega
 
-## Controls
+1. Recogé residuos con clic. La bolsa tiene un límite.
+2. Llevalos a la estación de reciclaje y apretá **E** para cobrar.
+3. Comprá mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día.
+4. Contratá voluntarios y drones, y armá la compostadora: trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
+5. Al restaurar el bioma aparecen 10 especies nativas. Fotografialas con **F** para completar su ficha.
+6. Al 100%, **Renacé**: el bioma se reinicia, ganás Semillas para el árbol de talentos y podés pasar al siguiente bioma.
 
-- **W A S D**: move
-- **Mouse**: look
-- **Shift**: sprint
-- **Left click**: collect waste (day or night)
-- **E**: deposit the bag near the recycling station
-- **F**: take a photo of the animal in the crosshair
-- **T**: plant a native tree (at night)
-- **Tab** or **right click**: release the mouse to use the shop; click to capture again
-- **Esc**: pause menu (options, save and quit)
-- **Gamepad**: left stick move, right stick look, RT collect, A deposit, X photo, Y plant, Back mouse, Start pause
+## Contenido
 
-## Run locally
+- **Cuatro biomas**, cada uno con sus residuos, su fauna y su mecánica:
+  - bosque templado;
+  - bañado (la basura flota y se mueve);
+  - costa atlántica (la marea trae residuos en oleadas);
+  - pastizal (el viento arrastra lo liviano).
+- **40 especies nativas**, 43 logros (con nombres de API de Steam), misiones cortas para la primera hora y un tutorial que se puede saltear.
+- **Ciclo de día y noche:**
+  - de noche aparecen residuos raros que brillan y fauna nocturna;
+  - es el momento de plantar árboles con **T**.
+- **Zonas** cerradas por troncos y alambrados que se abren al 35% y al 70% de restauración, con residuos de más valor.
+- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes.
+- **Economía:**
+  - combos y recogidas críticas;
+  - ingreso pasivo según la restauración;
+  - progreso offline con informe al volver.
+- **Menú principal y pantalla de carga** con consejos y datos de fauna, pausa y opciones:
+  - mouse, FOV y volúmenes por bus;
+  - calidad gráfica y pantalla completa;
+  - idioma español o inglés.
+- **Controles:** teclado, mouse y mando.
+- **Respuesta visual y sonora:**
+  - números flotantes, partículas y sonido que sube con el combo;
+  - el mundo se pone más verde a medida que se restaura.
 
-Import `project.godot` using Godot 4.7 and press F5.
+## Controles
 
-See [docs/GODOT_GITHUB_WORKFLOW.md](docs/GODOT_GITHUB_WORKFLOW.md) for the GitHub Desktop workflow and [docs/AUTOMATED_VALIDATION.md](docs/AUTOMATED_VALIDATION.md) for CI validation.
+| Acción | Teclado y mouse | Mando |
+|---|---|---|
+| Moverse | W A S D o flechas | Stick izquierdo |
+| Mirar | Mouse | Stick derecho |
+| Correr | Shift | Clic del stick izquierdo |
+| Recoger residuo | Clic izquierdo | RT |
+| Reciclar en la estación | E | A |
+| Fotografiar | F | X |
+| Plantar árbol (de noche) | T | Y |
+| Soltar el mouse para la tienda | Tab o clic derecho | Back |
+| Pausa | Esc | Start |
 
-## Validation status
+## Ejecutarlo
 
-The repository changes are reviewed statically, but a Godot runtime/import check must still be performed on a local Godot installation. Primitive meshes are placeholders pending final art, animation, sound, deeper biome simulation and balancing.
+Abrí `project.godot` con **Godot 4.7** y apretá **F5**. La partida se guarda en `user://trush_save.json`:
+- se guarda sola cada 30 s y al salir;
+- se migra desde el formato viejo `trush_save.cfg`.
+
+Opciones de línea de comandos:
+- `--no-steam`: fuerza el modo sin Steam aunque GodotSteam esté instalado.
+
+## Steam
+
+Toda la integración pasa por el autoload `Platform` (`scripts/autoload/platform.gd`). Sin GodotSteam, o con Steam cerrado, el juego usa un backend sin conexión y funciona igual. Con GodotSteam instalado en `addons/godotsteam/`:
+
+- **Logros:** cada logro de `data/achievements/achievements.json` se desbloquea por su `steam_api_name`.
+- **Steam Cloud:**
+  - al guardar se sube `trush_save.json`;
+  - al arrancar se baja la copia de la nube si es más nueva;
+  - la copia local queda como respaldo en `*.before_cloud`.
+- **Rich Presence:** muestra el bioma y el porcentaje restaurado. Las frases están en `docs/steam/rich_presence.vdf`.
+
+Los archivos para cargar en Steamworks (`docs/steam/achievements.csv` y `rich_presence.vdf`) se generan con `python tools/steam_export.py`. Lo que falta hacer del lado de Steam está en [docs/STEAM_CHECKLIST.md](docs/STEAM_CHECKLIST.md).
+
+## Exportar
+
+`export_presets.cfg` trae dos presets:
+- **Windows Desktop** → `build/windows/TRush.exe`;
+- **Linux** → `build/linux/TRush.x86_64`.
+
+Ambos excluyen `tests/`, `tools/` y `docs/`. Hace falta tener instaladas las plantillas de exportación de Godot 4.7.2:
+
+```
+godot --headless --path . --export-release "Windows Desktop" build/windows/TRush.exe
+godot --headless --path . --export-release "Linux" build/linux/TRush.x86_64
+```
+
+La CI exporta las dos plataformas al subir un tag `v*` o a mano (Actions → Godot validation → Run workflow → «Exportar builds»).
+
+La versión del juego está en `project.godot` (`application/config/version`) y se ve en el menú principal.
+
+## Desarrollo
+
+- **Datos:** todo el balance y el contenido está en `data/*.json`. Nada de números escritos en el código. Las fórmulas y la curva están explicadas en [docs/ECONOMY.md](docs/ECONOMY.md).
+- **Traducciones:**
+  - todo texto visible va en `tr()`;
+  - `python tools/i18n_extract.py` agrega las claves nuevas a `i18n/translations.csv`;
+  - `--check` falla si falta alguna traducción al inglés.
+- **Simulador de economía:** juega 10 h sin ventana y exporta un CSV por minuto. Con `--check` falla si no se cumplen los objetivos de `economy.simulation_targets`:
+  ```
+  godot --headless --path . -s res://tools/simulate_economy.gd -- --hours=10 --check
+  ```
+- **Tests:**
+  ```
+  godot --headless --path . -s res://tests/test_runner.gd
+  ```
+  Ver [docs/AUTOMATED_VALIDATION.md](docs/AUTOMATED_VALIDATION.md).
+- **Assets:**
+  - los modelos son primitivas;
+  - el audio se sintetiza mientras tanto;
+  - lo que hay que conseguir, y dónde va cada cosa, está en [docs/ASSETS_NEEDED.md](docs/ASSETS_NEEDED.md).
+- **Flujo con GitHub Desktop:** [docs/GODOT_GITHUB_WORKFLOW.md](docs/GODOT_GITHUB_WORKFLOW.md).
+
+## Estructura
+
+```
+data/       balance y contenido (JSON)
+scenes/     escenas (menú, pantalla de carga, juego)
+scripts/    autoloads, mundo, jugador, UI, automatización y plataforma
+i18n/       traducciones (CSV + .translation generados)
+tests/      tests headless
+tools/      simulador de economía, extractor de traducciones, exportador para Steam
+docs/       documentación de diseño, economía, assets y Steam
+```

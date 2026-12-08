@@ -119,4 +119,5 @@ Si se usan fotos, cada una necesita su licencia y su crédito en `data/credits/c
 - Íconos de mejoras, automatización y talentos (64×64).
 - Glifos de botones de mando (Kenney *Input Prompts*, CC0) para mostrar A/X/Y/Start en la ayuda.
 - Arte de logros para Steam (256×256, en color y en gris).
-- Cápsulas de tienda de Steam (se detallan en `docs/STEAM_CHECKLIST.md`, Fase 5).
+- Cápsulas de tienda de Steam (tamaños en `docs/STEAM_CHECKLIST.md`).
+- Ícono del ejecutable `icon.ico` (16, 32, 48 y 256 px) para el preset de Windows, y un logo para la pantalla de carga.
