@@ -131,7 +131,11 @@ Con `restore_seeds` 3, `first_restore_bonus` 2, `repeat_factor` 0.7, `repeat_flo
 
 Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
-**Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 22 talentos en 3 ramas, con 130 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto. *Linterna de guardaparque* (1+2+3+4+5 Semillas, sin requisitos) se prende sola de noche; cada rango suma alcance, apertura y brillo según `flashlight` en `economy.json` (16 m / 24° / 2.0 en el rango 1, +5 m / +3° / +0.6 por rango). No toca la economía.
+**Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 23 talentos en 3 ramas, con 133 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto. *Linterna de guardaparque* (1+2+3+4+5 Semillas, sin requisitos) se prende sola de noche; cada rango suma alcance, apertura y brillo según `flashlight` en `economy.json` (16 m / 24° / 2.0 en el rango 1, +5 m / +3° / +0.6 por rango). No toca la economía. *Cesta de frutas* (3 Semillas, rama Comunidad) habilita la construcción de la cesta.
+
+**Cesta de frutas:** `data/fruits/fruits.json`. Se construye gratis (1 por bioma, en cualquier lugar libre) y trae `slots` (3) frutas nativas distintas. Con **E** cerca (`interact_radius` 3.6 m) el jugador elige una: su efecto dura `fruit_duration` segundos (45 s base, +15 s por nivel de *Frutas maduras*). Comer la misma fruta otra vez renueva la duración, no la suma. Cada `regrow_seconds` (75 s) vuelve a crecer una fruta, preferentemente una que la cesta no tenga. Frutas: Butiá (+35% velocidad), Pitanga (+50% valor al reciclar), Arazá (aspiradora +50% fuerza y +30% alcance), Guayabo del país (bolsa +50%), Mburucuyá (+10% crítico) y Ubajay (ayudantes +40% más rápidos). Los efectos activos se guardan (`boosts`, guardado v7). El simulador no modela las frutas.
+
+**Reaparición:** el intervalo de reaparición de cada bioma se divide por `respawn_speed` (mejora *Red de avisos*, +6% por nivel, hasta ×1.6 en el nivel 10; una primera versión con +15% hasta ×2.8 dejaba ciclos de 13 min y el árbol de talentos completo en 4 h): con más basura nueva el 100% llega antes.
 
 **Biomas:**
 
@@ -159,12 +163,14 @@ Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y espe
 | Velocidad | 40 | 1.15 | 15 | +0.7 m/s caminando, +0.9 m/s corriendo |
 | Capacidad de bolsa | 55 | 1.17 | 20 | +2 residuos |
 | Valor de reciclaje | 70 | 1.15 | — | +10% al ingreso, ×2 cada 25 niveles |
-| Aspiradora | 600 | — | 1 | Se desbloquea con 30 residuos recogidos; mantén clic para aspirar |
+| Aspiradora | 1500 | — | 1 | Se desbloquea con 30 residuos recogidos; mantén clic para aspirar |
 | Alcance de la aspiradora | 450 | 1.22 | 15 | +0.6 m (base 4.5 m) |
 | Fuerza de succión | 550 | 1.24 | 20 | +25% de residuos por segundo y de daño a jefes |
+| Red de avisos | 400 | 1.35 | 10 | +6% de velocidad de reaparición |
 | Alcance de recolección | 45 | 1.14 | 10 | +1 m |
 | Duración del turno | 60 | 1.16 | 10 | +30 s de día |
 | Bitácora de campo | 300 | 1.18 | 16 | +1 h de progreso offline |
+| Frutas maduras | 400 | 1.30 | 10 | +15 s de efecto por fruta (pide el talento *Cesta de frutas*) |
 
 | Automatización | Coste base | Crecimiento | Máx. | Se desbloquea |
 |---|---|---|---|---|
@@ -175,6 +181,7 @@ Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y espe
 | Construcción | Construir | Mejorar | Máx. | Se desbloquea |
 |---|---|---|---|---|
 | Depuradora del arroyo | $2000 × 2.2^n (4 por bioma) | $1500 × 1.65^(nivel−1) | Nv. 10 | 35% de restauración · $3/s por nivel × bioma, +2% de ecoturismo por nivel, junta residuos a 9 m |
+| Cesta de frutas | Gratis (1 por bioma) | — | — | talento *Cesta de frutas* · 3 frutas, eliges 1, rebrotan cada 75 s |
 
 | Otros | Valor |
 |---|---|
@@ -219,7 +226,7 @@ Usa las fórmulas reales (`Economy`, `AutomationManager`, `ProgressionManager`) 
 ### Cómo se lee la curva
 
 1. **Minutos 0–10: arranque manual.** Todo lo hace el jugador. Las mejoras cuestan $40–$70 y se compran cada pocos segundos (velocidad, bolsa, alcance). El ingreso pasa de ~$120/min a ~$1.100/min.
-2. **Minutos 10–30: llegan los ayudantes y la aspiradora.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. Hay basura de sobra (300+ residuos a la vista): el límite es cuánto junta el equipo, no la reaparición. Con 30 residuos recogidos se desbloquea la aspiradora ($600).
+2. **Minutos 10–30: llegan los ayudantes y la aspiradora.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. Hay basura de sobra (300+ residuos a la vista): el límite es cuánto junta el equipo, no la reaparición. Con 30 residuos recogidos se desbloquea la aspiradora ($1500).
 3. **Minutos 30–53: restauración y jefe.** Al 60% aparece la montaña de basura; hasta vencerla la restauración se frena en 90%. El dinero va a Valor de reciclaje (cada nivel rinde menos; el hito del nivel 25 llega en el ciclo 2), ayudantes, aspiradora y árboles.
 4. **Ciclos 2–4: un bioma nuevo por ciclo.** Cada bioma paga más (×1.8, ×3, ×5), tiene un jefe más duro y su meta es más baja, así que el ciclo se acorta (39 → 34 → 29 min). Son los ciclos que más Semillas dan.
 5. **Ciclos 5+: rotación.** Repetir un bioma rinde ×0.7 por vez (piso ×0.4), así que conviene rotar. El ciclo depende del bioma: el Pastizal, más rico, se cierra en ~28 min; el Bosque tarda ~41.

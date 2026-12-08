@@ -154,14 +154,14 @@
       "id": "respawn",
       "name": "Red de avisos",
       "description": "Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.",
-      "base_cost": 250,
-      "growth": 1.24,
-      "max_level": 12,
+      "base_cost": 400,
+      "growth": 1.35,
+      "max_level": 10,
       "effects": [
         {
           "stat": "respawn_speed",
           "op": "percent",
-          "value": 0.15
+          "value": 0.06
         }
       ],
       "display": {

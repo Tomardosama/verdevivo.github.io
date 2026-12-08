@@ -3,7 +3,7 @@
   "basket": {
     "slots": 3,
     "regrow_seconds": 75,
-    "interact_radius": 3.2
+    "interact_radius": 3.6
   },
   "fruits": [
     {

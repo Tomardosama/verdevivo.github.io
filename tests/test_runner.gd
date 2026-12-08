@@ -1391,7 +1391,7 @@ func _test_fruits_water_and_extras() -> void:
 	var slow := float(automation.call("respawn_interval", 50))
 	game_state.call("set_upgrade_level", "respawn", 5)
 	var fast := float(automation.call("respawn_interval", 50))
-	_check(fast < slow * 0.65, "Red de avisos acorta la espera de reaparición (%.1f s → %.1f s)" % [slow, fast])
+	_check(fast < slow * 0.8, "Red de avisos acorta la espera de reaparición (%.1f s → %.1f s)" % [slow, fast])
 	var vacuum := data.call("get_purchasable", "vacuum") as Dictionary
 	_check(float(vacuum.get("base_cost", 0.0)) >= 1500.0, "la aspiradora cuesta más ($1500)")
 	game_state.call("reset_to_defaults")

@@ -115,6 +115,7 @@ La vegetación de fondo se dibuja con `MultiMeshInstance3D`: con modelos finales
 | Archivo | Qué es |
 |---|---|
 | `stream_purifier.glb` | Depuradora del arroyo, ~3.5 × 3.5 m y ~2.2 m de alto: base de hormigón, pileta, dos tanques y un caño que sale hacia −Z (hacia el agua). Va en `data/art/models.json` → `buildings.purifier`. El fantasma verde/rojo del modo construir usa siempre la primitiva. |
+| `fruit_basket.glb` | Cesta de mimbre con asa y paño, ~1.4 m de diámetro y ~1.3 m de alto con el asa. Va en `buildings.fruit_basket`. Las frutas las agrega el juego encima (a 0.7 m de alto), no van en el modelo. |
 
 ### Jefes de basura (`assets/models/bosses/`)
 

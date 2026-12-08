@@ -214,7 +214,7 @@ func _build_visual() -> void:
 		_part(_sphere(0.12), Vector3(0, 1.55, 0.85), _lamp_material)
 	_label = Label3D.new()
 	_label.position.y = 2.7 if kind != "basket" else 1.6
-	_label.font_size = 72
+	_label.font_size = 72 if kind != "basket" else 30
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.modulate = Color(0.85, 1.0, 0.9)
 	_label.outline_size = 8
