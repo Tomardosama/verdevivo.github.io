@@ -1,0 +1,27 @@
+{
+  "buses": ["Music", "SFX", "Ambient"],
+  "sfx_pool_size": 10,
+  "music_fade_seconds": 1.5,
+  "sfx": {
+    "collect": {"path": "res://assets/audio/sfx/collect.ogg", "volume_db": -6, "fallback": {"wave": "sine", "frequency": 660, "duration": 0.09}},
+    "collect_critical": {"path": "res://assets/audio/sfx/collect_critical.ogg", "volume_db": -4, "fallback": {"wave": "square", "frequency": 880, "duration": 0.14}},
+    "collect_rare": {"path": "res://assets/audio/sfx/collect_rare.ogg", "volume_db": -4, "fallback": {"wave": "sine", "frequency": 1046, "duration": 0.25}},
+    "deposit": {"path": "res://assets/audio/sfx/deposit.ogg", "volume_db": -5, "fallback": {"wave": "sine", "frequency": 392, "duration": 0.22}},
+    "purchase": {"path": "res://assets/audio/sfx/purchase.ogg", "volume_db": -6, "fallback": {"wave": "triangle", "frequency": 523, "duration": 0.12}},
+    "talent": {"path": "res://assets/audio/sfx/talent.ogg", "volume_db": -5, "fallback": {"wave": "triangle", "frequency": 784, "duration": 0.2}},
+    "photo": {"path": "res://assets/audio/sfx/photo.ogg", "volume_db": -6, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.08}},
+    "barrier_open": {"path": "res://assets/audio/sfx/barrier_open.ogg", "volume_db": -4, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.5}},
+    "achievement": {"path": "res://assets/audio/sfx/achievement.ogg", "volume_db": -4, "fallback": {"wave": "triangle", "frequency": 988, "duration": 0.3}},
+    "tide": {"path": "res://assets/audio/sfx/tide.ogg", "volume_db": -8, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.9}},
+    "wind": {"path": "res://assets/audio/sfx/wind.ogg", "volume_db": -10, "fallback": {"wave": "noise", "frequency": 0, "duration": 0.9}},
+    "rebirth": {"path": "res://assets/audio/sfx/rebirth.ogg", "volume_db": -3, "fallback": {"wave": "sine", "frequency": 262, "duration": 0.6}},
+    "ui_click": {"path": "res://assets/audio/sfx/ui_click.ogg", "volume_db": -10, "fallback": {"wave": "square", "frequency": 1200, "duration": 0.03}}
+  },
+  "ambient": {
+    "temperate_forest": "res://assets/audio/ambient/temperate_forest.ogg",
+    "wetland": "res://assets/audio/ambient/wetland.ogg",
+    "atlantic_coast": "res://assets/audio/ambient/atlantic_coast.ogg",
+    "grassland": "res://assets/audio/ambient/grassland.ogg"
+  },
+  "menu_music": "res://assets/audio/music/menu.ogg"
+}

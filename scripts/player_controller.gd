@@ -10,6 +10,8 @@ signal collect_requested(trash: TrashPickup)
 signal plant_requested(location: Vector2)
 ## Cámara de fotos (F): `species_id` vacío si no había ningún animal en la mira.
 signal photo_requested(species_id: String)
+## Se liberó (`released` = true) o se volvió a capturar el mouse con Tab / clic derecho / Back.
+signal cursor_toggled(released: bool)
 
 ## Capa de física donde está el Area3D de la fauna (ver TRushWildlife.PHOTO_LAYER).
 const PHOTO_MASK: int = 8
@@ -18,6 +20,8 @@ const PHOTO_MASK: int = 8
 @export var walk_speed: float = 5.0
 @export var sprint_speed: float = 8.0
 @export var mouse_sensitivity: float = 0.0025
+@export var gamepad_look_speed: float = 2.6
+@export var invert_y: bool = false
 @export var camera_min_angle: float = -80.0
 @export var camera_max_angle: float = 80.0
 
@@ -31,6 +35,8 @@ var bag_count: int = 0
 var bag_reward_total: float = 0.0
 var camera_pivot: Node3D
 var game_camera: Camera3D
+## FOV de las opciones; el efecto de recoger lo achica un instante y vuelve a este valor.
+var base_fov: float = 80.0
 
 
 func _ready() -> void:
@@ -40,32 +46,49 @@ func _ready() -> void:
 		push_error("TRushPlayer: faltan CameraPivot o Camera3D.")
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Settings.settings_changed.connect(apply_settings)
+	apply_settings()
 	inventory_changed.emit(bag_count, bag_capacity)
 
 
+## Sensibilidad, invertir Y y FOV desde las opciones del jugador.
+func apply_settings() -> void:
+	mouse_sensitivity = Settings.get_float("mouse_sensitivity")
+	invert_y = Settings.get_bool("invert_y")
+	gamepad_look_speed = Settings.get_float("gamepad_look_speed")
+	if game_camera:
+		game_camera.fov = Settings.get_float("fov")
+		base_fov = game_camera.fov
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if event.is_action_pressed("toggle_cursor"):
+		var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
+		cursor_toggled.emit(captured)
 		return
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			else:
-				_try_collect()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if event.is_action_pressed("collect"):
+		if event is InputEventMouseButton and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			_try_collect()
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		if camera_pivot:
-			camera_pivot.rotation.x = clamp(
-				camera_pivot.rotation.x - event.relative.y * mouse_sensitivity,
-				deg_to_rad(camera_min_angle),
-				deg_to_rad(camera_max_angle)
-			)
+		var motion := event as InputEventMouseMotion
+		_look(motion.relative * mouse_sensitivity)
+
+
+func _look(amount: Vector2) -> void:
+	rotate_y(-amount.x)
+	if camera_pivot:
+		var vertical := -amount.y if not invert_y else amount.y
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x + vertical, deg_to_rad(camera_min_angle), deg_to_rad(camera_max_angle))
 
 
 func _physics_process(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick.length() > 0.0:
+		_look(stick * gamepad_look_speed * delta)
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (global_basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
 	var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
@@ -136,10 +159,9 @@ func add_to_bag(space: int, reward: float) -> void:
 	bag_count += space
 	bag_reward_total += maxf(reward, 1.0)
 	if game_camera:
-		var original_fov := game_camera.fov
 		var collect_tween := create_tween()
-		collect_tween.tween_property(game_camera, "fov", original_fov - 3.0, 0.07)
-		collect_tween.tween_property(game_camera, "fov", original_fov, 0.16)
+		collect_tween.tween_property(game_camera, "fov", base_fov - 3.0, 0.07)
+		collect_tween.tween_property(game_camera, "fov", base_fov, 0.16)
 	inventory_changed.emit(bag_count, bag_capacity)
 
 
