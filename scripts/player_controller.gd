@@ -5,7 +5,9 @@ class_name TRushPlayer
 
 signal inventory_changed(current: int, capacity: int)
 signal deposit_requested
-signal trash_collected(spawn_index: int, bag_space: int, reward: float)
+## El jugador apunta a un residuo; main.gd decide la recompensa (combo, crítico) y llama a add_to_bag.
+signal collect_requested(trash: TrashPickup)
+signal plant_requested(location: Vector2)
 
 @export_group("Movement")
 @export var walk_speed: float = 5.0
@@ -21,7 +23,6 @@ signal trash_collected(spawn_index: int, bag_space: int, reward: float)
 
 var bag_count: int = 0
 var bag_reward_total: float = 0.0
-var collection_enabled: bool = true
 var camera_pivot: Node3D
 var game_camera: Camera3D
 
@@ -44,7 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			elif collection_enabled:
+			else:
 				_try_collect()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -71,6 +72,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if Input.is_action_just_pressed("deposit"):
 		_request_deposit()
+	if Input.is_action_just_pressed("plant_tree"):
+		var ahead := global_position - global_basis.z * 2.0
+		plant_requested.emit(Vector2(ahead.x, ahead.z))
 
 
 func _try_collect() -> void:
@@ -90,19 +94,25 @@ func _try_collect() -> void:
 	var target := hit.get("collider") as TrashPickup
 	if target == null or not target.is_in_group("garbage"):
 		return
-	var space := target.trash_value
-	if space <= 0 or bag_count + space > bag_capacity:
+	if target.trash_value <= 0 or not can_carry(target.trash_value):
 		return
+	collect_requested.emit(target)
+
+
+func can_carry(space: int) -> bool:
+	return bag_count + space <= bag_capacity
+
+
+## Suma un residuo a la bolsa con su recompensa final y da feedback de cámara.
+func add_to_bag(space: int, reward: float) -> void:
 	bag_count += space
-	bag_reward_total += maxf(target.reward_value, 1.0)
-	var original_fov := game_camera.fov
-	var collect_tween := create_tween()
-	collect_tween.tween_property(game_camera, "fov", original_fov - 3.0, 0.07)
-	collect_tween.tween_property(game_camera, "fov", original_fov, 0.16)
-	target.remove_from_group("garbage")
-	target.queue_free()
+	bag_reward_total += maxf(reward, 1.0)
+	if game_camera:
+		var original_fov := game_camera.fov
+		var collect_tween := create_tween()
+		collect_tween.tween_property(game_camera, "fov", original_fov - 3.0, 0.07)
+		collect_tween.tween_property(game_camera, "fov", original_fov, 0.16)
 	inventory_changed.emit(bag_count, bag_capacity)
-	trash_collected.emit(target.spawn_index, space, target.reward_value)
 
 
 func _request_deposit() -> void:

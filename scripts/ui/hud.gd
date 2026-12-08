@@ -14,6 +14,9 @@ const MUTED_COLOR := Color(0.70, 0.79, 0.72)
 const DISABLED_TEXT_COLOR := Color(0.55, 0.60, 0.56)
 
 var money_label: Label
+var income_label: Label
+var combo_label: Label
+var compost_label: Label
 var bag_label: Label
 var progress_label: Label
 var phase_label: Label
@@ -22,6 +25,10 @@ var shop_hint_label: Label
 var stats_label: Label
 var message_label: Label
 var upgrade_box: VBoxContainer
+var automation_box: VBoxContainer
+var tab_buttons: Dictionary = {}
+var offline_panel: PanelContainer
+var offline_label: Label
 var upgrade_buttons: Dictionary = {}
 var buy_mode_buttons: Dictionary = {}
 var bestiary_panel: PanelContainer
@@ -53,11 +60,14 @@ func _ready() -> void:
 	status_box.add_theme_constant_override("separation", 7)
 	status_panel.add_child(status_box)
 	money_label = _make_label("✦  $0", 23)
+	income_label = _make_label("", 14, Color(0.62, 0.90, 0.62))
+	combo_label = _make_label("", 16, Color(1.0, 0.84, 0.40))
+	combo_label.visible = false
 	bag_label = _make_label("", 18)
 	progress_label = _make_label("", 17)
 	phase_label = _make_label("", 17)
 	mission_label = _make_label("", 14)
-	for label in [money_label, bag_label, progress_label, phase_label, mission_label]:
+	for label in [money_label, income_label, combo_label, bag_label, progress_label, phase_label, mission_label]:
 		status_box.add_child(label)
 
 	var upgrades_panel := _make_panel()
@@ -65,8 +75,19 @@ func _ready() -> void:
 	var shop_box := VBoxContainer.new()
 	shop_box.add_theme_constant_override("separation", 6)
 	upgrades_panel.add_child(shop_box)
-	shop_box.add_child(_make_label(tr("TALLER DE MEJORAS"), 18))
-	shop_hint_label = _make_label(tr("Disponible durante la noche"), 12, MUTED_COLOR)
+	var tab_row := HBoxContainer.new()
+	tab_row.add_theme_constant_override("separation", 6)
+	shop_box.add_child(tab_row)
+	var tab_group := ButtonGroup.new()
+	for tab: Array in [["upgrades", tr("MEJORAS")], ["automation", tr("AUTOMATIZACIÓN")]]:
+		var tab_button := _make_button(str(tab[1]))
+		tab_button.toggle_mode = true
+		tab_button.button_group = tab_group
+		tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab_button.pressed.connect(_show_tab.bind(str(tab[0])))
+		tab_row.add_child(tab_button)
+		tab_buttons[str(tab[0])] = tab_button
+	shop_hint_label = _make_label(tr("Comprá en cualquier momento, de día o de noche"), 12, MUTED_COLOR)
 	shop_box.add_child(shop_hint_label)
 	var mode_row := HBoxContainer.new()
 	mode_row.add_theme_constant_override("separation", 6)
@@ -84,6 +105,12 @@ func _ready() -> void:
 	upgrade_box = VBoxContainer.new()
 	upgrade_box.add_theme_constant_override("separation", 6)
 	shop_box.add_child(upgrade_box)
+	automation_box = VBoxContainer.new()
+	automation_box.add_theme_constant_override("separation", 6)
+	shop_box.add_child(automation_box)
+	compost_label = _make_label("", 12, MUTED_COLOR)
+	shop_box.add_child(compost_label)
+	_show_tab("upgrades")
 	var prestige_button := _make_button(tr("✧  RESTAURAR BIOMA · PRESTIGIO"))
 	prestige_button.pressed.connect(func() -> void: prestige_requested.emit())
 	shop_box.add_child(prestige_button)
@@ -140,11 +167,11 @@ func _ready() -> void:
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_box.add_child(stats_label)
 
-	var help_panel := _make_panel(Vector2(560, 46))
+	var help_panel := _make_panel(Vector2(700, 46))
 	help_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	help_panel.position = Vector2(22, -62)
 	root.add_child(help_panel)
-	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   Esc liberar mouse"), 13))
+	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   T plantar (noche)   ·   Esc liberar mouse"), 13))
 
 	notification_panel = _make_panel(Vector2(560, 62))
 	notification_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -158,6 +185,24 @@ func _ready() -> void:
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notification_panel.add_child(message_label)
+
+	offline_panel = _make_panel(Vector2(480, 0))
+	offline_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	offline_panel.offset_left = -240
+	offline_panel.offset_right = 240
+	offline_panel.offset_top = -140
+	offline_panel.visible = false
+	root.add_child(offline_panel)
+	var offline_box := VBoxContainer.new()
+	offline_box.add_theme_constant_override("separation", 10)
+	offline_panel.add_child(offline_box)
+	offline_box.add_child(_make_label(tr("MIENTRAS NO ESTABAS…"), 22))
+	offline_label = _make_label("", 16)
+	offline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	offline_box.add_child(offline_label)
+	var offline_button := _make_button(tr("¡A SEGUIR RESTAURANDO!"))
+	offline_button.pressed.connect(func() -> void: offline_panel.visible = false)
+	offline_box.add_child(offline_button)
 
 
 func _process(delta: float) -> void:
@@ -230,10 +275,11 @@ func _make_label(value: String, font_size: int, color: Color = TEXT_COLOR) -> La
 
 # --- Mejoras -------------------------------------------------------------
 
-## Crea un botón por mejora definida en data/upgrades/upgrades.json.
-func set_upgrade_definitions(definitions: Array[Dictionary]) -> void:
-	for child in upgrade_box.get_children():
-		child.queue_free()
+## Crea un botón por mejora o automatización. Cada definición indica su "tab".
+func set_shop_definitions(definitions: Array[Dictionary]) -> void:
+	for box: VBoxContainer in [upgrade_box, automation_box]:
+		for child in box.get_children():
+			child.queue_free()
 	upgrade_buttons.clear()
 	for definition in definitions:
 		var upgrade_id := str(definition.get("id", ""))
@@ -242,18 +288,23 @@ func set_upgrade_definitions(definitions: Array[Dictionary]) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.tooltip_text = tr(str(definition.get("description", "")))
 		button.pressed.connect(_on_upgrade_pressed.bind(upgrade_id))
-		upgrade_box.add_child(button)
+		var box := automation_box if str(definition.get("tab", "upgrades")) == "automation" else upgrade_box
+		box.add_child(button)
 		upgrade_buttons[upgrade_id] = button
 
 
-## rows: [{id, name, level, quantity, cost_text, current_text, next_text, affordable, maxed}]
-func refresh_upgrades(rows: Array[Dictionary], shop_open: bool) -> void:
-	shop_hint_label.text = tr("Taller abierto: invertí tus fondos") if shop_open else tr("Disponible durante la noche")
+## rows: [{id, name, level, quantity, cost_text, current_text, next_text, affordable, maxed, locked, lock_text}]
+func refresh_upgrades(rows: Array[Dictionary]) -> void:
 	for row in rows:
 		var button := upgrade_buttons.get(str(row.get("id", ""))) as Button
 		if button == null:
 			continue
-		var title := "%s · %s %d" % [tr(str(row.get("name", ""))), tr("Nv."), int(row.get("level", 0))]
+		var display_name := tr(str(row.get("name", "")))
+		if bool(row.get("locked", false)):
+			button.text = "🔒  %s\n%s" % [display_name, row.get("lock_text", "")]
+			button.disabled = true
+			continue
+		var title := "%s · %s %d" % [display_name, tr("Nv."), int(row.get("level", 0))]
 		if bool(row.get("maxed", false)):
 			button.text = "%s  (%s)\n%s" % [title, tr("MÁX."), row.get("current_text", "")]
 			button.disabled = true
@@ -261,7 +312,16 @@ func refresh_upgrades(rows: Array[Dictionary], shop_open: bool) -> void:
 		var quantity := int(row.get("quantity", 1))
 		var quantity_text := "  +%d" % quantity if quantity > 1 else ""
 		button.text = "%s%s\n%s → %s   ·   %s" % [title, quantity_text, row.get("current_text", ""), row.get("next_text", ""), row.get("cost_text", "")]
-		button.disabled = not shop_open or not bool(row.get("affordable", false))
+		button.disabled = not bool(row.get("affordable", false))
+
+
+func _show_tab(tab: String) -> void:
+	upgrade_box.visible = tab == "upgrades"
+	automation_box.visible = tab == "automation"
+	compost_label.visible = tab == "automation"
+	var button := tab_buttons.get(tab) as Button
+	if button:
+		button.set_pressed_no_signal(true)
 
 
 func set_buy_mode(mode: int) -> void:
@@ -286,6 +346,25 @@ func update_bag(current: int, capacity: int) -> void:
 
 func update_money(money_text: String) -> void:
 	money_label.text = "✦  " + money_text
+
+
+func update_income(rate_text: String) -> void:
+	income_label.text = tr("Producción: %s") % rate_text
+
+
+func update_combo(count: int, multiplier: float) -> void:
+	combo_label.visible = count > 1
+	combo_label.text = tr("Combo ×%d  ·  recompensa ×%.1f") % [count, multiplier]
+
+
+func update_compost(stock: float, cap: float) -> void:
+	compost_label.text = tr("Material en la compostadora: %d / %d") % [int(stock), int(cap)]
+
+
+func show_offline_report(text: String) -> void:
+	offline_label.text = text
+	offline_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func update_progress(percent: int) -> void:
