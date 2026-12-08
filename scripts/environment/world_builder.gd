@@ -12,9 +12,18 @@ class_name TRushWorldBuilder
 
 const BARRIER_SEGMENTS: int = 22
 const BARRIER_SINK_SECONDS: float = 1.6
+const BARRIER_STEP: float = 3.0
+const BARRIER_WALL_HEIGHT: float = 5.0
 const WATER_HEIGHT: float = 0.04
 const DEEP_WALL_HEIGHT: float = 4.0
 const STATION_RING_SPEED: float = 0.6
+const GRASS_SHADER := preload("res://shaders/grass.gdshader")
+## Borde del mundo: muro invisible un poco más allá del suelo jugable.
+const EDGE_WALL_HEIGHT: float = 10.0
+## Franja de árboles que cierra el mapa (metros desde el borde hacia afuera).
+const TREELINE_DEPTH: float = 24.0
+## Niebla mínima que siempre queda (perspectiva aérea para cerros y montañas).
+const HAZE_DENSITY: float = 0.0016
 
 var sun: DirectionalLight3D
 var world_environment: WorldEnvironment
@@ -27,7 +36,7 @@ var restoration_ratio: float = 0.0
 var _bark_material: StandardMaterial3D
 var _planted_leaves: StandardMaterial3D
 var _ground_material: StandardMaterial3D
-var _grass_material: StandardMaterial3D
+var _grass_material: ShaderMaterial
 var _materials: Dictionary = {}
 ## Lotes de instancias: clave → {mesh, material, transforms, colors, shadows}.
 var _batches: Dictionary = {}
@@ -53,7 +62,10 @@ func build() -> void:
 	_batches.clear()
 	_populate_vegetation(rng, look_rng, vegetation)
 	_populate_ground_detail(rng)
+	_populate_treeline(look_rng)
 	_flush_batches(vegetation)
+	_build_horizon(world_seed + 3)
+	_build_edge_walls()
 	_build_flowers(world_seed + 2)
 	_create_zone_markers()
 	_build_barriers()
@@ -80,12 +92,12 @@ func set_restoration(ratio: float) -> void:
 		_ground_material.albedo_color = degraded.lerp(healthy, restoration_ratio)
 	if _grass_material:
 		var tint := GameData.to_color(GameData.visual_param("degraded_grass_tint", []), Color.WHITE)
-		_grass_material.albedo_color = tint.lerp(Color.WHITE, restoration_ratio)
+		_grass_material.set_shader_parameter("tint", tint.lerp(Color.WHITE, restoration_ratio))
 	if flowers and flowers.multimesh:
 		flowers.multimesh.visible_instance_count = int(round(flowers.multimesh.instance_count * restoration_ratio))
 	if world_environment and world_environment.environment:
 		var environment := world_environment.environment
-		var density := float(GameData.visual_param("fog_density", 0.0)) * (1.0 - restoration_ratio)
+		var density := HAZE_DENSITY + float(GameData.visual_param("fog_density", 0.0)) * (1.0 - restoration_ratio)
 		environment.fog_enabled = density > 0.0005
 		environment.fog_density = density
 
@@ -226,7 +238,17 @@ func _build_ground() -> void:
 	add_child(ground)
 	_ground_material = StandardMaterial3D.new()
 	_ground_material.roughness = 1.0
+	_ground_material.albedo_texture = _ground_texture()
+	_ground_material.uv1_triplanar = true
+	_ground_material.uv1_world_triplanar = true
+	_ground_material.uv1_scale = Vector3.ONE * 0.07
 	_mesh(ground, _box(Vector3(world_size, 1, world_size)), Vector3.ZERO, _ground_material)
+	# Suelo que sigue más allá del mapa hasta el horizonte (sin colisión).
+	var skirt := PlaneMesh.new()
+	skirt.size = Vector2.ONE * 900.0
+	var outside := _mesh(self, skirt, Vector3(0, -0.06, 0), _ground_material)
+	outside.name = "GroundSkirt"
+	outside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ground_shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(world_size, 1, world_size)
@@ -253,6 +275,7 @@ func _build_lighting() -> void:
 	environment.ambient_light_color = GameData.to_color(GameData.visual_param("ambient", []), Color(0.55, 0.62, 0.52))
 	environment.ambient_light_energy = 0.65
 	environment.fog_light_color = GameData.to_color(GameData.visual_param("fog_color", []), Color(0.6, 0.6, 0.6))
+	environment.fog_sky_affect = 0.2
 	world_environment.environment = environment
 	add_child(world_environment)
 
@@ -293,16 +316,18 @@ func _populate_ground_detail(rng: RandomNumberGenerator) -> void:
 	var colors: Array = GameData.visual_param("grass_colors", [])
 	if colors.is_empty():
 		colors = [[0.24, 0.39, 0.18]]
-	_grass_material = _vertex_material("grass")
-	var blade_mesh := _box(Vector3(0.035, 1.0, 0.045))
+	_grass_material = ShaderMaterial.new()
+	_grass_material.shader = GRASS_SHADER
+	var blade_mesh := PrismMesh.new()
+	blade_mesh.size = Vector3(0.07, 1.0, 0.02)
 	for i in range(int(GameData.world_param("grass_tufts", 360) * density)):
 		var center := Vector3(rng.randf_range(-half_extent, half_extent), 0.0, rng.randf_range(-half_extent, half_extent))
-		var blade_count := rng.randi_range(3, 5)
+		var blade_count := rng.randi_range(4, 7)
 		var skip := GameData.is_deep_water(center.x, center.z)
 		for blade in range(blade_count):
-			var height := rng.randf_range(0.18, 0.42)
-			var offset := Vector3(rng.randf_range(-0.12, 0.12), height * 0.5, rng.randf_range(-0.12, 0.12))
-			var tilt := Basis(Vector3.FORWARD, rng.randf_range(-0.35, 0.35)).scaled(Vector3(1.0, height, 1.0))
+			var height := rng.randf_range(0.22, 0.55)
+			var offset := Vector3(rng.randf_range(-0.16, 0.16), height * 0.5, rng.randf_range(-0.16, 0.16))
+			var tilt := (Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis(Vector3.FORWARD, rng.randf_range(-0.3, 0.3))).scaled(Vector3(1.0, height, 1.0))
 			var color := GameData.to_color(colors[rng.randi_range(0, colors.size() - 1)])
 			if not skip:
 				_add_instance("grass", blade_mesh, _grass_material, Transform3D(tilt, center + offset), color, false)
@@ -318,6 +343,167 @@ func _populate_ground_detail(rng: RandomNumberGenerator) -> void:
 		rock_basis = rock_basis.scaled(Vector3(radius * stretch.x, radius * height_ratio * 2.0 * stretch.y, radius * stretch.z))
 		if not GameData.is_deep_water(location.x, location.z):
 			_add_instance("rock", rock_mesh, rock_material, Transform3D(rock_basis, location))
+
+
+## Textura de manchas para el suelo (ruido generado: no hace falta un archivo de imagen).
+## Es casi blanca: el color lo pone albedo_color, que cambia con la restauración.
+func _ground_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.012
+	noise.fractal_octaves = 5
+	noise.seed = int(GameData.world_param("seed", 74129))
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.68, 0.66, 0.6))
+	ramp.set_color(1, Color(1.0, 1.0, 0.96))
+	ramp.add_point(0.55, Color(0.9, 0.93, 0.86))
+	var texture := NoiseTexture2D.new()
+	texture.width = 512
+	texture.height = 512
+	texture.seamless = true
+	texture.noise = noise
+	texture.color_ramp = ramp
+	texture.generate_mipmaps = true
+	return texture
+
+
+## Franja espesa de vegetación justo afuera del mapa: cierra el mundo en vez de un borde vacío.
+func _populate_treeline(look_rng: RandomNumberGenerator) -> void:
+	var style := str(GameData.visual_param("vegetation", "broadleaf"))
+	var inner := GameData.map_half_size() + 1.5
+	var outer := inner + TREELINE_DEPTH
+	var count := int(float(GameData.world_param("treeline_count", 320)) * maxf(0.5, Settings.detail_density()))
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < count * 6:
+		attempts += 1
+		var location := Vector3(look_rng.randf_range(-outer, outer), 0.0, look_rng.randf_range(-outer, outer))
+		if maxf(absf(location.x), absf(location.z)) < inner or GameData.water_area_index(location.x, location.z) >= 0:
+			continue
+		placed += 1
+		var shade := look_rng.randf()
+		var size := look_rng.randf_range(1.1, 1.9)
+		var base := Transform3D(Basis(Vector3.UP, look_rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * size), location)
+		match style:
+			"reeds":
+				if placed % 3 == 0:
+					_batch_tree(base, Color(0.14 + shade * 0.06, 0.3 + shade * 0.1, 0.14))
+				else:
+					_batch_reeds(base, shade, look_rng)
+			"palms":
+				if placed % 2 == 0:
+					_batch_palm(base, shade)
+				else:
+					_batch_shrub(base, shade, false)
+			"shrubs":
+				_batch_shrub(base, shade, placed % 3 == 0)
+			_:
+				_batch_tree(base, Color(0.08 + shade * 0.08, 0.22 + shade * 0.12, 0.1 + shade * 0.06))
+
+
+## Cerros alrededor y montañas lejanas (más claras, como vistas a través del aire).
+## Donde el bioma tiene agua profunda (el mar) el horizonte queda abierto y el agua sigue.
+func _build_horizon(horizon_seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = horizon_seed
+	var horizon := Node3D.new()
+	horizon.name = "Horizon"
+	add_child(horizon)
+	var healthy := GameData.to_color(GameData.visual_param("ground_color", []), Color(0.2, 0.32, 0.19))
+	var hill_color := GameData.to_color(GameData.visual_param("hill_color", []), healthy.darkened(0.2))
+	var sky_horizon := GameData.to_color(GameData.visual_param("sky_horizon", []), Color(0.65, 0.73, 0.68))
+	var mountain_color := GameData.to_color(GameData.visual_param("mountain_color", []), hill_color.lerp(sky_horizon, 0.5))
+	var hill_mesh := _sphere(1.0, 2.0)
+	var hills := MultiMesh.new()
+	hills.transform_format = MultiMesh.TRANSFORM_3D
+	hills.use_colors = true
+	hills.mesh = hill_mesh
+	var transforms: Array[Transform3D] = []
+	var colors: Array[Color] = []
+	# Anillo de cerros (lomadas) y, detrás, montañas.
+	for ring: Dictionary in [
+		{"count": 34, "distance": [95.0, 150.0], "radius": [22.0, 42.0], "height": [10.0, 26.0], "color": hill_color, "mix": 0.12},
+		{"count": 22, "distance": [230.0, 320.0], "radius": [45.0, 80.0], "height": [45.0, 95.0], "color": mountain_color, "mix": 0.2},
+	]:
+		var distance_range: Array = ring["distance"]
+		var radius_range: Array = ring["radius"]
+		var height_range: Array = ring["height"]
+		for i in range(int(ring["count"])):
+			var angle := TAU * (float(i) + rng.randf_range(-0.35, 0.35)) / float(ring["count"])
+			var distance := rng.randf_range(float(distance_range[0]), float(distance_range[1]))
+			var location := Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
+			if _faces_open_sea(location):
+				continue
+			var radius := rng.randf_range(float(radius_range[0]), float(radius_range[1]))
+			var height := rng.randf_range(float(height_range[0]), float(height_range[1]))
+			location.y = -height * 0.25
+			var hill_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(radius, height, radius * rng.randf_range(0.7, 1.2)))
+			transforms.append(Transform3D(hill_basis, location))
+			var ring_color: Color = ring["color"]
+			var color := ring_color.lightened(rng.randf_range(-0.08, 0.08))
+			colors.append(color.lerp(sky_horizon, float(ring["mix"])))
+	hills.instance_count = transforms.size()
+	for i in range(transforms.size()):
+		hills.set_instance_transform(i, transforms[i])
+		hills.set_instance_color(i, colors[i])
+	var node := MultiMeshInstance3D.new()
+	node.name = "Hills"
+	node.multimesh = hills
+	# Sin niebla: la perspectiva aérea ya va en el color (más lejos, más parecido al cielo).
+	var hills_material := _vertex_material("hills")
+	if "disable_fog" in hills_material:
+		hills_material.set("disable_fog", true)
+	node.material_override = hills_material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	horizon.add_child(node)
+	_extend_deep_water(horizon)
+
+
+## ¿El punto está del lado del mar (agua profunda que llega al borde del mapa)?
+func _faces_open_sea(location: Vector3) -> bool:
+	for area in GameData.water_areas():
+		if not bool(area.get("deep", false)):
+			continue
+		var center := GameData.water_rect(area).get_center()
+		if center.length() < 1.0:
+			continue
+		var toward_sea := center.normalized()
+		if Vector2(location.x, location.z).normalized().dot(toward_sea) > 0.35:
+			return true
+	return false
+
+
+## El mar sigue hasta el horizonte (sin colisión; el muro del agua profunda ya está).
+func _extend_deep_water(parent: Node3D) -> void:
+	for area in GameData.water_areas():
+		if not bool(area.get("deep", false)):
+			continue
+		var rect := GameData.water_rect(area)
+		var center := rect.get_center()
+		if center.length() < 1.0:
+			continue
+		var sea := PlaneMesh.new()
+		sea.size = Vector2(900.0, 900.0)
+		var offset := center.normalized() * 450.0
+		var water := _mesh(parent, sea, Vector3(center.x + offset.x * 0.98, WATER_HEIGHT - 0.01, center.y + offset.y * 0.98), _material("open_sea", GameData.to_color(area.get("color", []), Color(0.2, 0.4, 0.5)).darkened(0.1)))
+		water.name = "OpenSea_" + str(area.get("id", ""))
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Muros invisibles en el borde del suelo: no se puede caer del mundo.
+func _build_edge_walls() -> void:
+	var half := GameData.map_half_size()
+	var walls := StaticBody3D.new()
+	walls.name = "EdgeWalls"
+	add_child(walls)
+	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		var along_x := absf(side.z) > 0.5
+		box.size = Vector3(half * 2.0 + 2.0 if along_x else 1.0, EDGE_WALL_HEIGHT, 1.0 if along_x else half * 2.0 + 2.0)
+		shape.shape = box
+		shape.position = side * (half + 0.5) + Vector3(0, EDGE_WALL_HEIGHT * 0.5, 0)
+		walls.add_child(shape)
 
 
 ## Flores que aparecen de a poco a medida que se restaura el bioma.
@@ -409,7 +595,8 @@ func _create_zone_markers() -> void:
 		sign_root.add_child(label)
 
 
-## Rodea cada zona cerrada con troncos o alambrado (con colisión) hasta que se desbloquea.
+## Cierra cada sector con una línea de troncos o alambrado (con colisión) en los bordes
+## que dan al resto del mapa, hasta que se desbloquea.
 func _build_barriers() -> void:
 	barriers.clear()
 	for zone in GameData.zones():
@@ -417,31 +604,70 @@ func _build_barriers() -> void:
 		var kind := str(zone.get("barrier", "none"))
 		if kind == "none" or int(zone.get("unlock_percent", 0)) <= 0 or ProgressionManager.is_zone_unlocked(zone_id):
 			continue
-		var center := GameData.to_vector3(zone.get("spawn_center", []))
-		var radius := float(zone.get("spawn_radius", 9.0)) + 1.0
-		var ring := StaticBody3D.new()
-		ring.name = "Barrier_" + zone_id
-		ring.position = Vector3(center.x, 0.0, center.z)
-		add_child(ring)
-		var segment_length := TAU * radius / BARRIER_SEGMENTS
-		for i in range(BARRIER_SEGMENTS):
-			var angle := TAU * i / BARRIER_SEGMENTS
-			var segment := Node3D.new()
-			segment.position = Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-			segment.rotation.y = -angle
-			ring.add_child(segment)
-			if kind == "logs":
-				_build_log_segment(segment, segment_length)
-			else:
-				_build_wire_segment(segment, segment_length)
-			var shape := CollisionShape3D.new()
-			var box := BoxShape3D.new()
-			box.size = Vector3(0.5, 2.4, segment_length + 0.1)
-			shape.shape = box
-			shape.position = segment.position + Vector3(0, 1.2, 0)
-			shape.rotation.y = segment.rotation.y
-			ring.add_child(shape)
-		barriers[zone_id] = ring
+		var rect := GameData.zone_rect(zone)
+		var wall := StaticBody3D.new()
+		wall.name = "Barrier_" + zone_id
+		add_child(wall)
+		if rect.has_area():
+			wall.position = Vector3(rect.get_center().x, 0.0, rect.get_center().y)
+			for edge in _interior_edges(rect):
+				_build_barrier_line(wall, edge[0] - wall.position, edge[1] - wall.position, kind)
+		else:
+			var center := GameData.to_vector3(zone.get("spawn_center", []))
+			var radius := float(zone.get("spawn_radius", 9.0)) + 1.0
+			wall.position = Vector3(center.x, 0.0, center.z)
+			for i in range(BARRIER_SEGMENTS):
+				var from := Vector3(cos(TAU * i / BARRIER_SEGMENTS), 0.0, sin(TAU * i / BARRIER_SEGMENTS)) * radius
+				var to := Vector3(cos(TAU * (i + 1) / BARRIER_SEGMENTS), 0.0, sin(TAU * (i + 1) / BARRIER_SEGMENTS)) * radius
+				_build_barrier_line(wall, from, to, kind)
+		barriers[zone_id] = wall
+
+
+## Bordes del rectángulo que no coinciden con el borde del mapa (pares [desde, hasta]).
+func _interior_edges(rect: Rect2) -> Array:
+	var limit := GameData.map_half_size() - 0.5
+	var x0 := rect.position.x
+	var z0 := rect.position.y
+	var x1 := rect.end.x
+	var z1 := rect.end.y
+	var edges := []
+	if x0 > -limit:
+		edges.append([Vector3(x0, 0, z0), Vector3(x0, 0, z1)])
+	if x1 < limit:
+		edges.append([Vector3(x1, 0, z0), Vector3(x1, 0, z1)])
+	if z0 > -limit:
+		edges.append([Vector3(x0, 0, z0), Vector3(x1, 0, z0)])
+	if z1 < limit:
+		edges.append([Vector3(x0, 0, z1), Vector3(x1, 0, z1)])
+	return edges
+
+
+## Una línea de barrera de `from` a `to`: tramos visibles cada ~BARRIER_STEP m y una sola
+## colisión alta (no se puede saltar ni con doble salto).
+func _build_barrier_line(wall: StaticBody3D, from: Vector3, to: Vector3, kind: String) -> void:
+	var length := from.distance_to(to)
+	if length < 0.1:
+		return
+	var direction := (to - from) / length
+	var yaw := atan2(direction.x, direction.z)
+	var pieces := maxi(1, int(ceil(length / BARRIER_STEP)))
+	var piece_length := length / pieces
+	for i in range(pieces):
+		var segment := Node3D.new()
+		segment.position = from + direction * piece_length * (i + 0.5)
+		segment.rotation.y = yaw
+		wall.add_child(segment)
+		if kind == "logs":
+			_build_log_segment(segment, piece_length)
+		else:
+			_build_wire_segment(segment, piece_length)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.6, BARRIER_WALL_HEIGHT, length + 0.4)
+	shape.shape = box
+	shape.position = (from + to) * 0.5 + Vector3(0, BARRIER_WALL_HEIGHT * 0.5, 0)
+	shape.rotation.y = yaw
+	wall.add_child(shape)
 
 
 ## Troncos apilados (tronquera) para la segunda zona.
