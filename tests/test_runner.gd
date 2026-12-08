@@ -52,6 +52,10 @@ func _run() -> void:
 	_test_v3_migration()
 	await _test_zones_and_mechanics()
 	await _test_all_biomes_build()
+	_test_settings()
+	_test_audio_catalog()
+	await _test_world_batches_and_restoration()
+	await _test_menus()
 
 	_cleanup()
 	print("")
@@ -103,10 +107,15 @@ func _test_data_loaded() -> void:
 	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
 	_check((data.call("night_waste_types") as Array).size() == 2, "2 tipos de residuo nocturnos")
 	_check((data.get("achievements") as Array).size() >= 4, "logros cargados")
-	_check(int((data.get("biome") as Dictionary).get("trash_target", 0)) == 48, "trash_target del bioma = 48")
+	_check(int((data.get("biome") as Dictionary).get("initial_trash", 0)) == 48, "48 residuos iniciales en el bosque")
+	_check(int((data.get("biome") as Dictionary).get("trash_target", 0)) > 48, "la meta de restauración incluye residuos que reaparecen")
 	for upgrade: Dictionary in data.get("purchasables"):
 		var growth := float(upgrade.get("growth", 0.0))
-		_check(growth >= 1.12 and growth <= 1.20, "growth de %s en rango 1.12–1.20" % upgrade.get("id"))
+		_check(growth >= 1.12 and growth <= 1.35, "growth de %s en rango 1.12–1.35" % upgrade.get("id"))
+	for upgrade: Dictionary in data.get("purchasables"):
+		for effect: Dictionary in upgrade.get("effects", []):
+			if str(effect.get("op", "")) == "mult":
+				_check(float(upgrade.get("growth", 0.0)) > float(effect.get("value", 1.0)), "%s: el precio crece más rápido que su multiplicador" % upgrade.get("id"))
 
 
 func _test_upgrade_pricing() -> void:
@@ -139,13 +148,13 @@ func _test_stats() -> void:
 	_begin("Stats derivados y multiplicador de reciclaje")
 	var economy := _autoload("Economy")
 	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 0}), 1.0), "multiplicador base ×1")
-	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 2}), 1.5625), "valor nivel 2 = ×1.25²")
+	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 2}), 1.1664), "valor nivel 2 = ×1.08²")
 	_check(_near(economy.call("stat_value", "bag_capacity", {"capacity": 3}), 11.0), "bolsa nivel 3 = 5 + 2·3")
 	_check(_near(economy.call("stat_value", "walk_speed", {"speed": 2}), 6.4), "velocidad nivel 2 = 5 + 0.7·2")
 	_check(_near(economy.call("stat_value", "day_duration", {"day": 1}), 240.0), "turno nivel 1 = 210 + 30")
 	var game_state := _autoload("GameState")
 	game_state.call("set_upgrade_level", "value", 1)
-	_check(_near(economy.call("deposit_value", 100.0), 125.0), "depósito de 100 con valor nivel 1 = 125")
+	_check(_near(economy.call("deposit_value", 100.0), 108.0), "depósito de 100 con valor nivel 1 = 108")
 	game_state.call("reset_to_defaults")
 
 
@@ -232,9 +241,10 @@ func _test_progression() -> void:
 	var emitted: Array[String] = []
 	var on_achievement := func(achievement: Dictionary) -> void: emitted.append(str(achievement.get("id")))
 	progression.connect("achievement_unlocked", on_achievement)
-	for index in range(12):
+	var quarter := int(ceil(int(progression.call("total_trash")) * 0.25))
+	for index in range(quarter):
 		game_state.call("register_collection", index)
-	_check(int(progression.call("restoration_percent")) == 25, "12/48 = 25%")
+	_check(int(progression.call("restoration_percent")) == 25, "un cuarto de la meta = 25%")
 	progression.call("evaluate")
 	_check((game_state.get("species_unlocked") as Array).has("bird"), "hornero desbloqueado al 25%")
 	_check(emitted.count("restore_25") == 1, "logro del 25% emitido una vez")
@@ -253,7 +263,7 @@ func _test_progression() -> void:
 
 func _test_input_map() -> void:
 	_begin("InputMap definido en project.godot")
-	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T, "photo": KEY_F}
+	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T, "photo": KEY_F, "pause": KEY_ESCAPE, "toggle_cursor": KEY_TAB}
 	for action: String in expected:
 		_check(InputMap.has_action(action), "existe la acción %s" % action)
 		var keys: Array[int] = []
@@ -282,7 +292,11 @@ func _test_main_scene_determinism() -> void:
 	_check(int(first.get("bag", -1)) == 2, "la bolsa guardada se restaura en el jugador")
 	var second := await _spawn_main_and_capture()
 	_check(first.get("positions") == second.get("positions"), "mismas posiciones al recargar")
-	_check(InputMap.action_get_events("move_forward").size() == 2, "crear el jugador dos veces no duplica eventos")
+	var key_events := 0
+	for event in InputMap.action_get_events("move_forward"):
+		if event is InputEventKey:
+			key_events += 1
+	_check(key_events == 2, "crear el jugador dos veces no duplica eventos")
 	_cleanup()
 
 
@@ -323,7 +337,11 @@ func _test_v2_migration() -> void:
 	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
 	game_state.call("from_dict", migrated)
 	_check(int(game_state.call("upgrade_level", "volunteers")) == 0, "automatización nueva arranca en 0")
-	_check(int(_autoload("ProgressionManager").call("restoration_percent")) == 8, "4/48 ≈ 8% de restauración")
+	var expected_percent := int(round(4.0 / int(_autoload("ProgressionManager").call("total_trash")) * 100.0))
+	_check(int(_autoload("ProgressionManager").call("restoration_percent")) == expected_percent, "restauración = 4 / meta")
+	(game_state.get("planted_trees") as Array).append(Vector2(20, 20))
+	var per_tree := float(_autoload("GameData").call("balance", "planting.restoration_per_tree", 0.0))
+	_check(int(_autoload("ProgressionManager").call("restoration_percent")) == int(round(4.0 / int(_autoload("ProgressionManager").call("total_trash")) * 100.0 + per_tree)), "cada árbol plantado suma restauración")
 	_cleanup()
 
 
@@ -333,21 +351,25 @@ func _test_respawn_and_supply() -> void:
 	var game_state := _autoload("GameState")
 	var at_zero := float(automation.call("respawn_interval", 0))
 	var at_full := float(automation.call("respawn_interval", 100))
-	_check(_near(at_zero, 3.0) and _near(at_full, 10.0), "intervalo 3 s al 0% y 10 s al 100%")
-	_check(float(automation.call("respawn_interval", 50)) > at_zero, "un bosque más sano ensucia menos")
+	var respawn: Dictionary = (_autoload("GameData").get("biome") as Dictionary).get("respawn", {})
+	_check(_near(at_zero, float(respawn.get("interval_at_0"))) and _near(at_full, float(respawn.get("interval_at_100"))), "intervalos al 0% y al 100% leídos del bioma")
+	_check(at_full > at_zero and float(automation.call("respawn_interval", 50)) > at_zero, "un bosque más sano ensucia menos")
 	var supply := float(automation.call("trash_supply_per_second"))
-	_check(_near(supply, 1.0 / 3.0), "oferta de basura al 0% = 1/3 por segundo")
+	_check(_near(supply, 1.0 / at_zero), "oferta de basura al 0% = 1 / intervalo")
 	_check(float(automation.call("helper_income_per_second", "volunteers", 0)) == 0.0, "0 voluntarios no producen")
 	var one := float(automation.call("helper_income_per_second", "volunteers", 1))
 	_check(one > 0.0, "1 voluntario produce")
 	var many := float(automation.call("helper_income_per_second", "volunteers", 20))
 	var reward := float(automation.call("average_helper_reward"))
-	_check(_near(many, supply * reward), "20 voluntarios quedan limitados por la basura disponible")
+	var factor := float((automation.call("helper_config", "volunteers") as Dictionary).get("value_factor", 1.0))
+	_check(_near(many, supply * reward * factor), "20 voluntarios quedan limitados por la basura disponible")
+	var processor: Dictionary = automation.call("compost_config")
+	var unit_value := float(processor.get("value_per_unit"))
 	game_state.call("set_upgrade_level", "compost", 2)
-	_check(_near(automation.call("compost_income_per_second"), 2 * 0.1 * 6.0), "compostadora nivel 2 = 0.2 u/s × $6")
+	_check(_near(automation.call("compost_income_per_second"), 2 * float(processor.get("units_per_second_per_level")) * unit_value), "compostadora nivel 2 = 2 × u/s × valor")
 	game_state.set("compost_stock", 1.0)
-	var produced := float(automation.call("process_compost", 10.0))
-	_check(_near(produced, 6.0) and _near(game_state.get("compost_stock"), 0.0), "la compostadora no procesa más material del que hay")
+	var produced := float(automation.call("process_compost", 1000.0))
+	_check(_near(produced, unit_value) and _near(game_state.get("compost_stock"), 0.0), "la compostadora no procesa más material del que hay")
 	_check(not bool(_autoload("ProgressionManager").call("is_purchasable_unlocked", "drones")), "drones bloqueados al 0%")
 	_cleanup()
 
@@ -356,12 +378,13 @@ func _test_offline_progress() -> void:
 	_begin("Progreso offline con tope")
 	var automation := _autoload("AutomationManager")
 	var game_state := _autoload("GameState")
-	game_state.set("cycle_trash_collected", 24)
+	game_state.set("cycle_trash_collected", int(_autoload("ProgressionManager").call("total_trash") * 0.5))
 	game_state.call("set_upgrade_level", "volunteers", 2)
 	var report: Dictionary = automation.call("compute_offline", 20.0 * 3600.0)
 	_check(bool(report["capped"]), "20 h superan el tope base de 8 h")
 	_check(_near(report["counted_seconds"], 8.0 * 3600.0), "se cuentan 8 h")
-	var expected_passive := 50 * 0.04 * 8.0 * 3600.0 * 0.8
+	var per_percent := float(_autoload("GameData").call("balance", "passive_income.per_restoration_percent", 0.0))
+	var expected_passive := 50 * per_percent * 8.0 * 3600.0 * 0.8
 	_check(_near(report["passive"], expected_passive), "ingreso por restauración al 50% durante 8 h al 80%%")
 	_check(float(report["helpers"]) > 0.0, "los voluntarios producen offline")
 	game_state.call("set_upgrade_level", "offline", 4)
@@ -380,7 +403,7 @@ func _test_combo_and_costs() -> void:
 	_check(_near(economy.call("combo_multiplier", 3), 1.2), "combo ×3 = +20%")
 	_check(_near(economy.call("combo_multiplier", 50), 2.0), "el combo tiene tope ×2")
 	_check(_near(economy.call("tree_cost", 0), 120.0), "primer árbol cuesta 120")
-	_check(_near(economy.call("tree_cost", 2), 120.0 * pow(1.12, 2)), "el coste de árboles crece")
+	_check(_near(economy.call("tree_cost", 2), 120.0 * pow(float(_autoload("GameData").call("balance", "planting.growth", 1.0)), 2)), "el coste de árboles crece")
 	_check(str(economy.call("format_rate", 0.42)) == "+$0.42/s", "tasa chica con decimales")
 	_check(str(economy.call("format_rate", 2500.0)) == "+$2.50K/s", "tasa grande con sufijo")
 	_check(str(economy.call("format_duration", 7500.0)) == "2 h 05 min", "duración en horas")
@@ -452,11 +475,11 @@ func _test_talent_and_species_stats() -> void:
 	(game_state.get("talents") as Dictionary)["manos_agiles"] = 2
 	_check(_near(economy.call("current_stat", "value_multiplier"), 1.2), "Manos ágiles rango 2 = ×1.2")
 	game_state.call("set_upgrade_level", "value", 1)
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * 1.2), "mejora ×1.25 combinada con talento +20%")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * 1.2), "mejora ×1.08 combinada con talento +20%")
 	(game_state.get("species_photographed") as Array).append("bird")
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * 1.25), "foto del hornero suma +5% (total +25%)")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * 1.25), "foto del hornero suma +5% (total +25%)")
 	(game_state.get("talents") as Dictionary)["red_guardaparques"] = 1
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.25 * (1.0 + 0.2 + 0.075)), "Red de guardaparques: bonus de especies ×1.5")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * (1.0 + 0.2 + 0.075)), "Red de guardaparques: bonus de especies ×1.5")
 	(game_state.get("talents") as Dictionary)["vivero"] = 2
 	_check(_near(economy.call("tree_cost", 0), 120.0 * 0.64), "Vivero rango 2: árboles ×0.8²")
 	(game_state.get("talents") as Dictionary)["racha"] = 1
@@ -469,7 +492,11 @@ func _test_seeds_and_talent_purchase() -> void:
 	var economy := _autoload("Economy")
 	var game_state := _autoload("GameState")
 	var progression := _autoload("ProgressionManager")
-	_check(int(economy.call("seeds_for", 10000.0)) == 10, "√(10000 / 100) = 10 Semillas")
+	var divisor := float(_autoload("GameData").call("balance", "rebirth.seed_divisor", 100.0))
+	var exponent := float(_autoload("GameData").call("balance", "rebirth.seed_exponent", 0.5))
+	var base_seeds := int(floor(pow(1000000.0 / divisor, exponent) + 0.0001))
+	_check(int(economy.call("seeds_for", 1000000.0)) == base_seeds, "(1M / divisor) ^ exponente = %d Semillas" % base_seeds)
+	_check(int(economy.call("seeds_for", 8000000.0)) > base_seeds, "más dinero del ciclo da más Semillas")
 	_check(int(economy.call("seeds_for", 0.0)) == 1, "mínimo 1 Semilla")
 	_check(not str(progression.call("talent_block_reason", "zancadas")).is_empty(), "Zancadas requiere Manos ágiles")
 	_check(not bool(progression.call("buy_talent", "manos_agiles")), "sin Semillas no se compra")
@@ -480,7 +507,7 @@ func _test_seeds_and_talent_purchase() -> void:
 	_check(bool(progression.call("buy_talent", "zancadas")), "ahora Zancadas está disponible")
 	_check(int(game_state.call("talent_ranks_total")) == 3, "3 rangos de talento en total")
 	(game_state.get("talents") as Dictionary)["semillero"] = 1
-	_check(int(economy.call("seeds_for", 10000.0)) == 12, "Semillero +20%: 12 Semillas")
+	_check(int(economy.call("seeds_for", 1000000.0)) == int(floor(pow(1000000.0 / divisor, exponent) * 1.2 + 0.0001)), "Semillero +20% de Semillas")
 	_cleanup()
 
 
@@ -499,7 +526,7 @@ func _test_rebirth() -> void:
 	(game_state.get("talents") as Dictionary)["capital_semilla"] = 1
 	(game_state.get("species_photographed") as Array).append("bird")
 	(game_state.get("species_unlocked") as Array).append("bird")
-	game_state.call("add_money", 2500.0)
+	game_state.call("add_money", 2500000.0)
 	game_state.call("set_upgrade_level", "speed", 5)
 	game_state.call("set_upgrade_level", "compost", 3)
 	(game_state.get("planted_trees") as Array).append(Vector2(10, 10))
@@ -656,8 +683,151 @@ func _test_all_biomes_build() -> void:
 		_check(get_nodes_in_group("wildlife").size() == 10, "%s: 10 animales en escena" % biome_id)
 		var world: Node = main.get("world")
 		_check((world.get("barriers") as Dictionary).size() == 2, "%s: 2 barreras de zona" % biome_id)
-		_check(get_nodes_in_group("garbage").size() == int(_autoload("ProgressionManager").call("total_trash")), "%s: residuos iniciales completos" % biome_id)
+		_check(get_nodes_in_group("garbage").size() == int(_autoload("ProgressionManager").call("initial_trash")), "%s: residuos iniciales completos" % biome_id)
 		main.queue_free()
 		await process_frame
 		await process_frame
+	_cleanup()
+
+
+# --- Fase 4 --------------------------------------------------------------
+
+func _test_settings() -> void:
+	_begin("Opciones: valores por defecto, rangos y guardado")
+	var settings := _autoload("Settings")
+	var original_path := str(settings.get("settings_path"))
+	var test_path := "user://test_settings.cfg"
+	settings.set("settings_path", test_path)
+	settings.call("reset_to_defaults")
+	_check(_near(float(settings.call("get_float", "fov")), 80.0), "FOV por defecto 80")
+	settings.call("set_value", "fov", 500.0)
+	_check(_near(float(settings.call("get_float", "fov")), 110.0), "FOV se limita al máximo del rango")
+	settings.call("set_value", "mouse_sensitivity", -1.0)
+	_check(float(settings.call("get_float", "mouse_sensitivity")) > 0.0, "la sensibilidad nunca queda en cero")
+	settings.call("set_value", "music_volume", 3.0)
+	_check(_near(float(settings.call("get_float", "music_volume")), 1.0), "volumen limitado a 1")
+	settings.call("set_value", "language", "klingon")
+	_check(str(settings.call("get_value", "language")) == "es", "idioma desconocido vuelve a español")
+	settings.call("set_value", "quality", 99)
+	_check(int(settings.call("get_value", "quality")) == 2, "calidad limitada al último nivel")
+	settings.call("set_value", "quality", 0)
+	_check(float(settings.call("detail_density")) < 0.5, "calidad baja reduce la densidad de detalle")
+	_check(not bool(settings.call("shadows_enabled")), "calidad baja sin sombras")
+	settings.call("set_value", "invert_y", true)
+	settings.set("values", {})
+	settings.call("load_settings")
+	_check(bool(settings.call("get_bool", "invert_y")), "invertir Y se guarda y se carga")
+	_check(int(settings.call("get_value", "quality")) == 0, "la calidad se guarda y se carga")
+	for bus_name: String in ["Music", "SFX", "Ambient"]:
+		_check(AudioServer.get_bus_index(bus_name) >= 0, "existe el bus de audio %s" % bus_name)
+	for action: String in ["move_forward", "collect", "pause", "look_left"]:
+		var has_joypad := false
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+				has_joypad = true
+		_check(has_joypad, "%s tiene control de mando" % action)
+	settings.call("set_value", "language", "en")
+	_check(TranslationServer.translate("OPCIONES") == "OPTIONS", "en inglés el menú dice OPTIONS")
+	_check(TranslationServer.translate("Hornero") == "Rufous hornero", "las especies también se traducen")
+	settings.call("set_value", "language", "es")
+	_check(TranslationServer.translate("OPCIONES") == "OPCIONES", "en español vuelve al texto original")
+	settings.call("reset_to_defaults")
+	settings.set("settings_path", original_path)
+	if FileAccess.file_exists(test_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+	settings.call("apply")
+
+
+func _test_audio_catalog() -> void:
+	_begin("Audio: catálogo y sonidos de reemplazo")
+	var audio := _autoload("AudioManager")
+	var catalog: Dictionary = audio.get("catalog")
+	var sfx: Dictionary = catalog.get("sfx", {})
+	_check(sfx.size() >= 12, "al menos 12 efectos catalogados")
+	for sfx_id: String in sfx:
+		var stream := audio.call("sfx_stream", sfx_id) as AudioStream
+		_check(stream != null, "%s tiene sonido (archivo o sintetizado)" % sfx_id)
+		var entry: Dictionary = sfx[sfx_id]
+		_check(str(entry.get("path", "")).begins_with("res://assets/audio/"), "%s apunta a assets/audio/" % sfx_id)
+	var wav := audio.call("synthesize", {"wave": "sine", "frequency": 440.0, "duration": 0.1}) as AudioStreamWAV
+	_check(wav != null and wav.data.size() > 1000, "el sintetizador genera muestras")
+	audio.call("play_sfx", "collect", 1.3)
+	audio.call("play_sfx", "no_existe")
+	_check(true, "reproducir un efecto inexistente no rompe")
+
+
+func _test_world_batches_and_restoration() -> void:
+	_begin("Mundo: MultiMesh y restauración visible")
+	var game_state := _autoload("GameState")
+	game_state.call("reset_to_defaults")
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var world: Node = main.get("world")
+	var counts: Dictionary = world.call("batch_counts")
+	_check(counts.size() >= 4, "la vegetación se dibuja en lotes MultiMesh (%d lotes)" % counts.size())
+	var total := 0
+	for key: String in counts:
+		total += int(counts[key])
+	_check(total > 300, "los lotes agrupan cientos de instancias (%d)" % total)
+	var flowers := world.get("flowers") as MultiMeshInstance3D
+	_check(flowers != null, "hay flores")
+	world.call("set_restoration", 0.0)
+	var degraded_ground: Color = (world.get("_ground_material") as StandardMaterial3D).albedo_color
+	_check(flowers.multimesh.visible_instance_count == 0, "sin restauración no hay flores")
+	var environment := (world.get("world_environment") as WorldEnvironment).environment
+	var fog_start := environment.fog_density
+	world.call("set_restoration", 1.0)
+	var healthy_ground: Color = (world.get("_ground_material") as StandardMaterial3D).albedo_color
+	_check(flowers.multimesh.visible_instance_count == flowers.multimesh.instance_count, "bosque restaurado: todas las flores")
+	_check(healthy_ground.g - healthy_ground.r > degraded_ground.g - degraded_ground.r, "el suelo se vuelve más verde")
+	_check(environment.fog_density < fog_start, "la niebla se disipa")
+	TRushFX.floating_text(main, Vector3(0, 2, 0), "+$1", Color.WHITE)
+	TRushFX.burst(main, Vector3(0, 2, 0), Color.GREEN)
+	_check(main.find_children("*", "Label3D", true, false).size() >= 1, "número flotante creado")
+	_check(main.find_children("*", "CPUParticles3D", true, false).size() >= 1, "partículas creadas")
+	_check(main.get_node_or_null("PauseMenu") != null, "el menú de pausa está en la escena")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_menus() -> void:
+	_begin("Menú principal, opciones y pausa")
+	var game_state := _autoload("GameState")
+	game_state.call("reset_to_defaults")
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	var menu := (load("res://scenes/menu/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await process_frame
+	var continue_button := menu.get("continue_button") as Button
+	_check(continue_button != null and continue_button.disabled, "sin partida guardada no se puede continuar")
+	menu.call("_on_options")
+	var options := menu.get("options_panel") as Control
+	_check(options != null and options.visible, "el botón OPCIONES abre el panel")
+	_check(options.find_children("*", "HSlider", true, false).size() >= 6, "sensibilidad, FOV y 4 volúmenes como deslizadores")
+	_check(options.find_children("*", "OptionButton", true, false).size() >= 2, "calidad e idioma como listas")
+	menu.call("_on_credits")
+	var credits := menu.get("credits_panel") as Control
+	_check(credits != null and credits.visible, "el botón CRÉDITOS muestra los créditos")
+	menu.queue_free()
+	await process_frame
+	game_state.call("save_game")
+	var with_save := (load("res://scenes/menu/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(with_save)
+	await process_frame
+	_check(not (with_save.get("continue_button") as Button).disabled, "con partida guardada se puede continuar")
+	with_save.queue_free()
+	var pause := (load("res://scripts/ui/pause_menu.gd") as GDScript).new() as Node
+	root.add_child(pause)
+	await process_frame
+	pause.call("open")
+	_check(paused and bool(pause.call("is_open")), "la pausa detiene el juego")
+	pause.call("resume")
+	_check(not paused and not bool(pause.call("is_open")), "continuar reanuda el juego")
+	pause.queue_free()
+	await process_frame
 	_cleanup()

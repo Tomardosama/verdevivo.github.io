@@ -9,7 +9,7 @@
 - Four biomes, each with its own waste, fauna, look and mechanic: temperate forest, wetland (floating waste drifts), Atlantic coast (tides bring waste in waves) and grassland (wind pushes light waste).
 - Twelve waste types with different recycling rewards.
 - Upgraded recycling station with animated deposit feedback.
-- Rounded HUD panels, timed notifications, mission prompts, pause menu and session statistics.
+- Rounded HUD panels, timed notifications, mission prompts and session statistics.
 - Day and night cycle with no dead time: upgrades any time; nights bring glowing rare waste, nocturnal wildlife and tree planting.
 - Respawning waste (slower as the forest heals), passive income from restoration, combos and critical pickups.
 - Automation: visible volunteers and drones that collect waste, plus a compost plant; offline progress panel.
@@ -19,7 +19,12 @@
 - "Renacer del bioma" prestige: earn Seeds and spend them in a 20-node permanent talent tree; choose which unlocked biome to restart in.
 - 43 achievements mapped to Steam ids, an achievements panel, short first-hour missions and a skippable tutorial.
 - Versioned local save in `user://trush_save.json` (autosave every 30 s and on exit; migrates the old `trush_save.cfg`).
-- All balance and content is data-driven from `data/*.json` (see [docs/ECONOMY.md](docs/ECONOMY.md)).
+- Main menu (continue, new game, options, credits), pause menu and an options screen: mouse sensitivity, invert Y, FOV, master/music/effects/ambience volume, graphics quality, fullscreen and language. Keyboard and gamepad navigation.
+- Spanish and English (`i18n/translations.csv`, regenerated with `python tools/i18n_extract.py`).
+- Game feel: floating numbers, leaf particles, bag bounce, pickup sound that rises with the combo, animated station, and a world that visibly greens up (ground color, flowers, fog clearing) as it is restored.
+- `AudioManager` with Music/SFX/Ambient buses; until final audio arrives, effects are synthesized at runtime (see [docs/ASSETS_NEEDED.md](docs/ASSETS_NEEDED.md)).
+- Vegetation, grass, rocks and flowers drawn with `MultiMeshInstance3D` and shared materials; every primitive model can be swapped for a `.glb` declared in `data/art/models.json`.
+- All balance and content is data-driven from `data/*.json` (see [docs/ECONOMY.md](docs/ECONOMY.md)). `tools/simulate_economy.gd` simulates 10 hours of play headless and exports a per-minute CSV.
 
 ## Controls
 
@@ -30,7 +35,9 @@
 - **E**: deposit the bag near the recycling station
 - **F**: take a photo of the animal in the crosshair
 - **T**: plant a native tree (at night)
-- **Esc**: release mouse; click to capture again
+- **Tab** or **right click**: release the mouse to use the shop; click to capture again
+- **Esc**: pause menu (options, save and quit)
+- **Gamepad**: left stick move, right stick look, RT collect, A deposit, X photo, Y plant, Back mouse, Start pause
 
 ## Run locally
 
