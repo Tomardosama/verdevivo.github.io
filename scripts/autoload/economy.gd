@@ -81,7 +81,8 @@ func display_quantity(upgrade_id: String, level: int, money: float, mode: int) -
 
 # --- Stats derivados -----------------------------------------------------
 
-## Valor de un stat: (base + Σadd) × Πmult × (1 + Σpercent).
+## Valor de un stat: (base + Σadd) × Πmult × (1 + Σpercent). "milestone" multiplica
+## por su valor cada `every` niveles.
 ## Suman mejoras/automatización (por nivel), talentos (por rango) y los bonos de
 ## las especies fotografiadas (una vez cada una, escalados por species_bonus_multiplier).
 func stat_value(stat: String, levels: Dictionary) -> float:
@@ -125,6 +126,10 @@ func _accumulate(totals: Dictionary, effects: Variant, stat: String, level: int)
 		match str(effect.get("op", "add")):
 			"mult":
 				totals["mult"] = float(totals["mult"]) * pow(amount, level)
+			"milestone":
+				# ×value cada `every` niveles (hitos): 10 niveles = un salto, no un interés compuesto.
+				var every := maxi(1, int(effect.get("every", 10)))
+				totals["mult"] = float(totals["mult"]) * pow(amount, floori(float(level) / float(every)))
 			"percent":
 				totals["percent"] = float(totals["percent"]) + amount * level
 			_:
@@ -179,14 +184,31 @@ func tree_cost(planted: int) -> float:
 
 # --- Renacer y talentos --------------------------------------------------
 
-## Semillas por renacer: floor((dinero del ciclo / divisor) ^ exponente × multiplicadores),
-## mínimo min_seeds. Con exponente < 1 cada ciclo más rico da más, pero cada vez menos por peso.
-func seeds_for(cycle_money: float) -> int:
-	var divisor := maxf(1.0, float(GameData.balance("rebirth.seed_divisor", 100.0)))
-	var exponent := clampf(float(GameData.balance("rebirth.seed_exponent", 0.5)), 0.05, 1.0)
-	var multiplier := current_stat("seed_multiplier") * float(GameData.biome.get("seed_multiplier", 1.0))
-	var seeds := int(floor(pow(maxf(0.0, cycle_money) / divisor, exponent) * multiplier + 0.0001))
-	return maxi(int(GameData.balance("rebirth.min_seeds", 1)), seeds)
+## Semillas al renacer, por lo logrado en el ciclo (no por el dinero):
+## - restaurar el bioma: restore_seeds × seed_multiplier del bioma × repeat_factor^(veces ya restaurado);
+## - la primera vez que se restaura ese bioma: + first_restore_bonus;
+## - jefes y fragmentos derrotados: su reward_seeds × el mismo repeat_factor^n;
+## - especies fotografiadas por primera vez en el ciclo: seeds_per_new_photo cada una.
+## El total se multiplica por los talentos (seed_multiplier) y nunca baja de min_seeds.
+func cycle_seeds() -> Dictionary:
+	var biome_id := GameState.current_biome
+	var times := int(GameState.biome_restore_counts.get(biome_id, 0))
+	var repeat := pow(clampf(float(GameData.balance("rebirth.repeat_factor", 0.5)), 0.0, 1.0), times)
+	var restore := float(GameData.balance("rebirth.restore_seeds", 4.0)) * float(GameData.biome.get("seed_multiplier", 1.0)) * repeat
+	var first := float(GameData.balance("rebirth.first_restore_bonus", 0.0)) if times == 0 else 0.0
+	var bosses := 0.0
+	for boss_id: Variant in GameState.boss_state:
+		var state: Variant = GameState.boss_state[boss_id]
+		if state is Dictionary and bool((state as Dictionary).get("defeated", false)):
+			bosses += float(GameData.get_boss(str(boss_id)).get("reward_seeds", 0)) * repeat
+	var photos := float(GameData.balance("rebirth.seeds_per_new_photo", 1.0)) * GameState.cycle_new_photos
+	var multiplier := current_stat("seed_multiplier")
+	var total := int(floor((restore + first + bosses + photos) * multiplier + 0.0001))
+	return {
+		"restore": restore, "first": first, "bosses": bosses, "photos": photos,
+		"multiplier": multiplier, "times_restored": times,
+		"total": maxi(int(GameData.balance("rebirth.min_seeds", 1)), total),
+	}
 
 
 func talent_max_rank(talent_id: String) -> int:

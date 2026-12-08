@@ -25,12 +25,26 @@ func initial_trash() -> int:
 
 ## Residuos recogidos en el ciclo / meta, más lo que aporta cada árbol nativo plantado.
 func restoration_percent() -> int:
+	var raw := raw_restoration_percent()
+	if is_boss_gate_closed():
+		return mini(raw, int(GameData.boss_rule("gate_percent", 90)))
+	return raw
+
+
+## Restauración sin el tope del jefe: residuos del ciclo + árboles plantados.
+func raw_restoration_percent() -> int:
 	var total := total_trash()
 	if total <= 0:
 		return 100
 	var from_trash := float(GameState.cycle_trash_collected) / float(total) * 100.0
 	var from_trees := float(GameData.balance("planting.restoration_per_tree", 0.0)) * GameState.planted_trees.size()
 	return mini(100, int(round(from_trash + from_trees)))
+
+
+## Mientras el jefe de basura del bioma (y sus fragmentos) siga en pie, la
+## restauración no pasa de boss_rules.gate_percent.
+func is_boss_gate_closed() -> bool:
+	return not GameState.boss_cleared and not GameData.boss_for_biome(GameState.current_biome).is_empty()
 
 
 ## Desbloquea todo lo que ya cumpla su condición. Con `silent` no emite señales ni
@@ -95,6 +109,7 @@ func photograph(species_id: String) -> bool:
 	if species.is_empty():
 		return false
 	GameState.species_photographed.append(species_id)
+	GameState.cycle_new_photos += 1
 	GameState.increment_stat("photos_taken")
 	species_photographed.emit(species)
 	evaluate()
@@ -243,7 +258,7 @@ func can_rebirth() -> bool:
 
 
 func rebirth_seed_preview() -> int:
-	return Economy.seeds_for(GameState.cycle_money_earned)
+	return int(Economy.cycle_seeds().get("total", 0))
 
 
 ## Renace en `target_biome` (debe estar desbloqueado). Da Semillas y reinicia el ciclo:
@@ -255,6 +270,7 @@ func perform_rebirth(target_biome: String) -> int:
 	if not GameState.biomes_unlocked.has(target_biome):
 		target_biome = GameState.current_biome
 	var gained := rebirth_seed_preview()
+	GameState.biome_restore_counts[GameState.current_biome] = int(GameState.biome_restore_counts.get(GameState.current_biome, 0)) + 1
 	GameState.seeds += gained
 	GameState.seeds_lifetime += gained
 	GameState.prestige_count += 1

@@ -11,6 +11,8 @@ const WORLD_SCRIPT := preload("res://scripts/environment/world_builder.gd")
 const SPAWNER_SCRIPT := preload("res://scripts/environment/trash_spawner.gd")
 const HELPER_SCRIPT := preload("res://scripts/automation/helper_actor.gd")
 const PAUSE_SCRIPT := preload("res://scripts/ui/pause_menu.gd")
+const BOSS_MANAGER_SCRIPT := preload("res://scripts/environment/boss_manager.gd")
+const BOSS_DROP_SPREAD: float = 3.5
 const COMBO_PITCH_STEP: float = 0.04
 const COMBO_PITCH_MAX_STEPS: int = 15
 const MONEY_COLOR := Color(1.0, 0.86, 0.35)
@@ -30,6 +32,7 @@ var hud: TRushHUD
 var pause_menu: TRushPauseMenu
 var helpers_root: Node3D
 var _vacuum_sound_cooldown: float = 0.0
+var boss_manager: TRushBossManager
 var session_start_time: float = 0.0
 var buy_mode: int = 1
 var combo_count: int = 0
@@ -59,6 +62,10 @@ func _ready() -> void:
 	helpers_root.name = "Helpers"
 	add_child(helpers_root)
 	_spawn_player()
+	boss_manager = BOSS_MANAGER_SCRIPT.new() as TRushBossManager
+	boss_manager.name = "Bosses"
+	add_child(boss_manager)
+	boss_manager.setup(player)
 	_create_hud()
 	pause_menu = PAUSE_SCRIPT.new() as TRushPauseMenu
 	pause_menu.name = "PauseMenu"
@@ -102,6 +109,7 @@ func _process(delta: float) -> void:
 			combo_count = 0
 			hud.update_combo(0, 1.0)
 	hud.update_phase(GameState.is_day, int(ceil(duration - GameState.phase_time)))
+	_update_boss_hud()
 	_process_tutorial(delta)
 	_hud_refresh_timer -= delta
 	if _hud_refresh_timer <= 0.0:
@@ -138,6 +146,11 @@ func _spawn_player() -> void:
 	player.photo_range = float(GameData.balance("photo.range", 45.0))
 	# Antes de conectar señales: si no, inventory_changed pisaría la bolsa guardada.
 	player.restore_bag(GameState.bag_count, GameState.bag_reward_total)
+	player.max_health = float(GameData.player_rule("max_health", 100.0))
+	player.regen_per_second = float(GameData.player_rule("regen_per_second", 8.0))
+	player.regen_delay = float(GameData.player_rule("regen_delay_seconds", 4.0))
+	player.invulnerable_seconds = float(GameData.player_rule("invulnerable_seconds", 0.8))
+	player.restore_health()
 
 
 func _create_hud() -> void:
@@ -165,6 +178,17 @@ func _connect_systems() -> void:
 	player.photo_requested.connect(_on_photo_requested)
 	player.jumped.connect(func() -> void: AudioManager.play_sfx("jump"))
 	player.vacuum_tick.connect(_on_vacuum_tick)
+	player.damaged.connect(_on_player_damaged)
+	player.health_changed.connect(func(current: float, maximum: float) -> void:
+		hud.update_health(current, maximum, boss_manager.engaged_boss() != null))
+	player.fainted.connect(_on_player_fainted)
+	boss_manager.boss_spawned.connect(_on_boss_spawned)
+	boss_manager.boss_defeated.connect(_on_boss_defeated)
+	boss_manager.all_cleared.connect(_on_bosses_cleared)
+	boss_manager.player_hit.connect(player.take_damage)
+	boss_manager.drops_requested.connect(_on_boss_drops)
+	boss_manager.attack_started.connect(func(_boss: TRushTrashBoss) -> void: AudioManager.play_sfx("boss_telegraph"))
+	boss_manager.wave_started.connect(func(_boss: TRushTrashBoss) -> void: AudioManager.play_sfx("boss_shockwave"))
 	hud.upgrade_requested.connect(_buy_upgrade)
 	hud.buy_mode_changed.connect(_on_buy_mode_changed)
 	hud.talent_requested.connect(_on_talent_requested)
@@ -202,6 +226,7 @@ func _update_restoration_visuals() -> void:
 	var percent := ProgressionManager.restoration_percent()
 	hud.update_progress(percent, _biome_name())
 	world.set_restoration(percent / 100.0)
+	boss_manager.check_spawn(percent)
 	Platform.set_presence("playing", GameState.current_biome, int(percent))
 
 
@@ -278,12 +303,78 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	_register_collection(trash)
 
 
-## Mientras la aspiradora está encendida: zumbido periódico (y daño a los jefes).
+## Mientras la aspiradora está encendida: zumbido periódico y daño a los jefes.
 func _on_vacuum_tick(delta: float) -> void:
+	var damage := float(GameData.balance("vacuum.boss_damage_per_second", 18.0)) * Economy.current_stat("vacuum_power") * delta
+	var camera_forward := -player.game_camera.global_basis.z if player.game_camera else -player.global_basis.z
+	var hit := boss_manager.vacuum_damage(player.global_position, camera_forward, player.vacuum_radius * float(GameData.balance("vacuum.boss_range_factor", 1.5)), player.vacuum_cone_dot, damage)
+	if hit != null and _vacuum_sound_cooldown <= 0.0:
+		AudioManager.play_sfx("boss_hit", randf_range(0.9, 1.1))
 	_vacuum_sound_cooldown -= delta
 	if _vacuum_sound_cooldown <= 0.0:
 		_vacuum_sound_cooldown = float(GameData.balance("vacuum.sound_interval", 0.32))
 		AudioManager.play_sfx("vacuum")
+
+
+# --- Jefes de basura y vida ----------------------------------------------
+
+func _update_boss_hud() -> void:
+	var boss := boss_manager.engaged_boss()
+	if boss == null:
+		hud.update_boss("", 0.0, false)
+		return
+	hud.update_boss("%s · %s" % [boss.display_name(), tr(str(boss.definition.get("title", "")))] if boss.definition.has("title") else boss.display_name(), boss.health_ratio(), true)
+
+
+func _on_boss_spawned(boss: TRushTrashBoss, is_root: bool) -> void:
+	if not is_root:
+		return
+	AudioManager.play_sfx("boss_roar")
+	hud.show_message(tr("¡Apareció %s! Frena la restauración en %d%%. Aspirala y saltá (Espacio) para esquivar sus ondas.") % [boss.display_name(), int(GameData.boss_rule("gate_percent", 90))])
+
+
+func _on_boss_defeated(boss: TRushTrashBoss) -> void:
+	AudioManager.play_sfx("boss_defeated")
+	TRushFX.burst(self, boss.global_position + Vector3(0, 1.5, 0), LEAF_COLOR, 40)
+	var children: Array = boss.definition.get("split", [])
+	if not children.is_empty():
+		hud.show_message(tr("¡%s se deshizo en %d pedazos! Aspiralos también.") % [boss.display_name(), children.size()])
+	ProgressionManager.evaluate()
+
+
+func _on_bosses_cleared(root: Dictionary) -> void:
+	var reward := GameState.cycle_money_earned * float(root.get("reward_cycle_fraction", 0.0))
+	if reward > 0.0:
+		GameState.add_money(reward)
+	hud.show_message(tr("¡Venciste a %s! Recompensa: %s. El bioma ya puede llegar al 100%%.") % [tr(str(root.get("name", ""))), Economy.format_money(reward)])
+	_update_restoration_visuals()
+	ProgressionManager.evaluate()
+	GameState.save_game()
+
+
+## El jefe suelta residuos a su alrededor a medida que pierde vida.
+func _on_boss_drops(location: Vector3, count: int) -> void:
+	for index in range(count):
+		var angle := _rng.randf() * TAU
+		var offset := Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(1.5, BOSS_DROP_SPREAD)
+		spawner.spawn_at(Vector3(location.x + offset.x, 0.0, location.z + offset.z))
+
+
+func _on_player_damaged(_amount: float) -> void:
+	AudioManager.play_sfx("player_hurt")
+	hud.flash_damage()
+
+
+## Sin vida: se pierde lo que había en la bolsa y se vuelve a la estación.
+func _on_player_fainted() -> void:
+	AudioManager.play_sfx("player_faint")
+	var lost := player.bag_count
+	player.collect_bag_contents()
+	player.global_position = PLAYER_SPAWN
+	player.velocity = Vector3.ZERO
+	player.restore_health()
+	GameState.increment_stat("faints")
+	hud.show_message(tr("Te desmayaste: perdiste %d residuos de la bolsa y volviste a la estación.") % lost)
 
 
 ## Sonido que sube de tono con el combo, número flotante y hojitas.
@@ -630,8 +721,28 @@ func _rebirth_info() -> Dictionary:
 	return {
 		"can": ProgressionManager.can_rebirth(), "percent": ProgressionManager.restoration_percent(),
 		"seeds_preview": ProgressionManager.rebirth_seed_preview(), "seeds": GameState.seeds,
+		"seeds_breakdown": _seeds_breakdown_text(),
 		"current_biome": GameState.current_biome, "biomes": biomes,
 	}
+
+
+## De dónde salen las Semillas de este ciclo (se muestra en el panel de Renacer).
+func _seeds_breakdown_text() -> String:
+	var seeds := Economy.cycle_seeds()
+	var lines: Array[String] = []
+	var times := int(seeds.get("times_restored", 0))
+	if times == 0:
+		lines.append(tr("Restaurar el bioma: +%s (+%s por ser la primera vez)") % [String.num(float(seeds.get("restore", 0.0)), 1), String.num(float(seeds.get("first", 0.0)), 0)])
+	else:
+		lines.append(tr("Restaurar el bioma: +%s (ya lo restauraste %d veces: rinde menos)") % [String.num(float(seeds.get("restore", 0.0)), 1), times])
+	lines.append(tr("Jefes de basura vencidos: +%s") % String.num(float(seeds.get("bosses", 0.0)), 1))
+	lines.append(tr("Especies nuevas fotografiadas: +%s") % String.num(float(seeds.get("photos", 0.0)), 0))
+	if float(seeds.get("multiplier", 1.0)) > 1.0:
+		lines.append(tr("Talentos: ×%s") % String.num(float(seeds.get("multiplier", 1.0)), 2))
+	if ProgressionManager.is_boss_gate_closed():
+		lines.append(tr("La montaña de basura frena la restauración en %d%%: vencela con la aspiradora.") % int(GameData.boss_rule("gate_percent", 90)))
+	return "
+".join(lines)
 
 
 func _stats_text() -> String:

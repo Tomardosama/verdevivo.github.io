@@ -26,6 +26,10 @@ Llegó la noche: aparecen residuos que brillan y fauna nocturna. Plantá árbole
 Seguí restaurando y completá el bestiario.,Seguí restaurando y completá el bestiario.,Keep restoring and complete the bestiary.
 ¡Residuo raro! %s vale %s,¡Residuo raro! %s vale %s,Rare find! %s is worth %s
 ¡Crítico! ×%s en %s,¡Crítico! ×%s en %s,Critical! ×%s on %s
+¡Apareció %s! Frena la restauración en %d%%. Aspirala y saltá (Espacio) para esquivar sus ondas.,¡Apareció %s! Frena la restauración en %d%%. Aspirala y saltá (Espacio) para esquivar sus ondas.,%s has appeared! It holds restoration at %d%%. Vacuum it and jump (Space) to dodge its shockwaves.
+¡%s se deshizo en %d pedazos! Aspiralos también.,¡%s se deshizo en %d pedazos! Aspiralos también.,%s broke into %d pieces! Vacuum them up too.
+¡Venciste a %s! Recompensa: %s. El bioma ya puede llegar al 100%%.,¡Venciste a %s! Recompensa: %s. El bioma ya puede llegar al 100%%.,You defeated %s! Reward: %s. The biome can now reach 100%%.
+Te desmayaste: perdiste %d residuos de la bolsa y volviste a la estación.,Te desmayaste: perdiste %d residuos de la bolsa y volviste a la estación.,You fainted: you lost %d pieces of waste from your bag and woke up at the station.
 ¡Reciclaje completado! +%s,¡Reciclaje completado! +%s,Recycling complete! +%s
 No hay ningún animal en la mira. Acercate y apuntá con la mira.,No hay ningún animal en la mira. Acercate y apuntá con la mira.,No animal in your sights. Get closer and aim with the crosshair.
 Ya tenés la ficha completa de %s.,Ya tenés la ficha completa de %s.,You already have the full entry for %s.
@@ -49,6 +53,12 @@ Logro desbloqueado: %s,Logro desbloqueado: %s,Achievement unlocked: %s
 Misión cumplida: %s%s,Misión cumplida: %s%s,Mission complete: %s%s
 Nuevo bioma disponible para renacer: %s,Nuevo bioma disponible para renacer: %s,New biome available for rebirth: %s
 ¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.,¡%s restaurado al 100%%! Ya podés renacer y ganar Semillas.,%s is 100%% restored! You can now be reborn and earn Seeds.
+Restaurar el bioma: +%s (+%s por ser la primera vez),Restaurar el bioma: +%s (+%s por ser la primera vez),Restoring the biome: +%s (+%s for the first time)
+Restaurar el bioma: +%s (ya lo restauraste %d veces: rinde menos),Restaurar el bioma: +%s (ya lo restauraste %d veces: rinde menos),Restoring the biome: +%s (restored %d times already: it yields less)
+Jefes de basura vencidos: +%s,Jefes de basura vencidos: +%s,Garbage bosses defeated: +%s
+Especies nuevas fotografiadas: +%s,Especies nuevas fotografiadas: +%s,New species photographed: +%s
+Talentos: ×%s,Talentos: ×%s,Talents: ×%s
+La montaña de basura frena la restauración en %d%%: vencela con la aspiradora.,La montaña de basura frena la restauración en %d%%: vencela con la aspiradora.,The garbage mountain holds restoration at %d%%: defeat it with the vacuum.
 Fondos: %s,Fondos: %s,Funds: %s
 Ganado en total: %s,Ganado en total: %s,Total earned: %s
 Residuos recuperados: %d,Residuos recuperados: %d,Waste recovered: %d
@@ -114,7 +124,7 @@ Bonus permanente: %s,Bonus permanente: %s,Permanent bonus: %s
 🌱 Semillas disponibles: %d. Los talentos son permanentes: se conservan al renacer.,🌱 Semillas disponibles: %d. Los talentos son permanentes: se conservan al renacer.,🌱 Seeds available: %d. Talents are permanent: they are kept when you are reborn.
 %d 🌱,%d 🌱,%d 🌱
 ¡Bioma restaurado! Si renacés ganás %d Semillas.,¡Bioma restaurado! Si renacés ganás %d Semillas.,Biome restored! If you are reborn you earn %d Seeds.
-Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.,Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.,Restore the biome to 100%% to be reborn (now %d%%). Seeds come from the money earned this cycle: right now you would get %d.
+Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen de lo que lográs en el ciclo: ahora serían %d.,Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen de lo que lográs en el ciclo: ahora serían %d.,Restore the biome to 100%% to be reborn (now %d%%). Seeds come from what you achieve in the cycle: right now you would get %d.
 "Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados.","Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados.","Resets: money, upgrades, automation, waste, zones, compost and planted trees."
 "Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas.","Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas.","Kept: Seeds, talents, bestiary and photos, achievements, unlocked biomes and statistics."
 ELEGÍ DÓNDE RENACER,ELEGÍ DÓNDE RENACER,CHOOSE WHERE TO BE REBORN
@@ -236,6 +246,14 @@ Uruguay natural,Uruguay natural,Natural Uruguay
 Restaurá los cuatro biomas.,Restaurá los cuatro biomas.,Restore all four biomes.
 Cliente frecuente,Cliente frecuente,Regular customer
 Hacé 100 depósitos en la estación.,Hacé 100 depósitos en la estación.,Make 100 deposits at the station.
+Succión a pleno,Succión a pleno,Full suction
+Comprá la aspiradora.,Comprá la aspiradora.,Buy the vacuum.
+A todo pulmón,A todo pulmón,Deep breath
+Aspirá 500 residuos.,Aspirá 500 residuos.,Vacuum up 500 pieces of waste.
+Basura vencida,Basura vencida,Garbage defeated
+Derrotá a una montaña de basura o a uno de sus pedazos.,Derrotá a una montaña de basura o a uno de sus pedazos.,Defeat a garbage mountain or one of its pieces.
+Cazamontañas,Cazamontañas,Mountain hunter
+Derrotá 12 montañas de basura o pedazos.,Derrotá 12 montañas de basura o pedazos.,Defeat 12 garbage mountains or pieces.
 Voluntarios,Voluntarios,Volunteers
 "Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Neighbours who walk the forest, pick up waste and bring it to the station."
 Drones de recolección,Drones de recolección,Collection drones
@@ -266,6 +284,22 @@ Los residuos flotan y la corriente los mueve: hay que alcanzarlos.,Los residuos 
 Orilla del bañado,Orilla del bañado,Marsh shore
 Isla de juncos,Isla de juncos,Reed island
 Monte de ombúes,Monte de ombúes,Ombú grove
+Raíz Negra,Raíz Negra,Black Root
+La montaña de basura del bosque,La montaña de basura del bosque,The forest's garbage mountain
+Raicilla de Bolsa,Raicilla de Bolsa,Bag Rootlet
+Brote de Lata,Brote de Lata,Can Sprout
+Barro Plástico,Barro Plástico,Plastic Mud
+La montaña de basura del bañado,La montaña de basura del bañado,The marsh's garbage mountain
+Camalote Sucio,Camalote Sucio,Dirty Water Hyacinth
+Bidón Errante,Bidón Errante,Wandering Jerrycan
+Marea Negra,Marea Negra,Black Tide
+La montaña de basura de la costa,La montaña de basura de la costa,The coast's garbage mountain
+Red Fantasma,Red Fantasma,Ghost Net
+Tapita Furiosa,Tapita Furiosa,Furious Bottle Cap
+Tolvanera,Tolvanera,Dust Devil
+La montaña de basura del pastizal,La montaña de basura del pastizal,The grassland's garbage mountain
+Bolsa Voladora,Bolsa Voladora,Flying Bag
+Alambre Suelto,Alambre Suelto,Loose Wire
 TRush,TRush,TRush
 Un juego de restauración ecológica con fauna nativa de Uruguay.,Un juego de restauración ecológica con fauna nativa de Uruguay.,An ecological restoration game with native wildlife from Uruguay.
 Diseño y desarrollo,Diseño y desarrollo,Design and development
@@ -300,6 +334,8 @@ Fotografiá una especie con F,Fotografiá una especie con F,Photograph a species
 "De noche, plantá un árbol con T","De noche, plantá un árbol con T","At night, plant a tree with T"
 Comprá la compostadora,Comprá la compostadora,Buy the composter
 Llegá al 35% y abrí una nueva zona,Llegá al 35% y abrí una nueva zona,Reach 35% and open a new zone
+Comprá la aspiradora en la tienda (Mejoras),Comprá la aspiradora en la tienda (Mejoras),Buy the vacuum in the shop (Upgrades)
+Vencé a la montaña de basura con la aspiradora (saltá para esquivar),Vencé a la montaña de basura con la aspiradora (saltá para esquivar),Defeat the garbage mountain with the vacuum (jump to dodge)
 Restaurá el 100% del bioma,Restaurá el 100% del bioma,Restore 100% of the biome
 Renacé el bioma para ganar Semillas,Renacé el bioma para ganar Semillas,Rebirth the biome to earn Seeds
 Gastá Semillas en tu primer talento,Gastá Semillas en tu primer talento,Spend Seeds on your first talent
@@ -537,7 +573,7 @@ Capacidad de bolsa,Capacidad de bolsa,Bag capacity
 La bolsa carga 2 residuos más por nivel.,La bolsa carga 2 residuos más por nivel.,The bag holds 2 more pieces of waste per level.
  residuos, residuos, pieces
 Valor de reciclaje,Valor de reciclaje,Recycling value
-Cada depósito vale un 8% más por nivel (multiplicativo).,Cada depósito vale un 8% más por nivel (multiplicativo).,Each deposit is worth 8% more per level (multiplicative).
+"Cada depósito vale +10% del valor base por nivel, y cada 25 niveles se duplica. Rinde cada vez menos por peso.","Cada depósito vale +10% del valor base por nivel, y cada 25 niveles se duplica. Rinde cada vez menos por peso.","Each deposit is worth +10% of the base value per level, doubling every 25 levels. Each coin spent yields a little less."
 Aspiradora,Aspiradora,Vacuum
 Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.,Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.,Hold click (or RT) to vacuum up the waste in front of you. It also damages garbage mountains.
 ¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante.,¡Aspiradora lista! Mantené apretado el clic (o RT) para aspirar todo lo que tenés adelante.,Vacuum ready! Hold click (or RT) to suck up everything in front of you.

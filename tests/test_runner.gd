@@ -60,6 +60,9 @@ func _run() -> void:
 	_test_platform_cloud()
 	await _test_loading_screen()
 	_test_export_and_version()
+	_test_boss_gate_and_migration()
+	await _test_boss_fight()
+	await _test_vacuum_and_faint()
 
 	_cleanup()
 	print("")
@@ -120,6 +123,9 @@ func _test_data_loaded() -> void:
 		for effect: Dictionary in upgrade.get("effects", []):
 			if str(effect.get("op", "")) == "mult":
 				_check(float(upgrade.get("growth", 0.0)) > float(effect.get("value", 1.0)), "%s: el precio crece más rápido que su multiplicador" % upgrade.get("id"))
+			elif str(effect.get("op", "")) == "milestone":
+				var per_level := pow(float(effect.get("value", 1.0)), 1.0 / maxf(1.0, float(effect.get("every", 1))))
+				_check(float(upgrade.get("growth", 0.0)) > per_level, "%s: el precio crece más rápido que sus hitos" % upgrade.get("id"))
 
 
 func _test_upgrade_pricing() -> void:
@@ -152,13 +158,16 @@ func _test_stats() -> void:
 	_begin("Stats derivados y multiplicador de reciclaje")
 	var economy := _autoload("Economy")
 	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 0}), 1.0), "multiplicador base ×1")
-	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 2}), 1.1664), "valor nivel 2 = ×1.08²")
+	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 2}), 1.2), "valor nivel 2 = 1 + 0.1·2 (suma, no interés compuesto)")
+	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 24}), 3.4), "valor nivel 24 = ×3.4, todavía sin hito")
+	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 25}), 7.0), "nivel 25: hito ×2 → (1 + 2.5) × 2")
+	_check(_near(economy.call("stat_value", "value_multiplier", {"value": 50}), 24.0), "nivel 50: dos hitos → 6 × 4")
 	_check(_near(economy.call("stat_value", "bag_capacity", {"capacity": 3}), 11.0), "bolsa nivel 3 = 5 + 2·3")
 	_check(_near(economy.call("stat_value", "walk_speed", {"speed": 2}), 6.4), "velocidad nivel 2 = 5 + 0.7·2")
 	_check(_near(economy.call("stat_value", "day_duration", {"day": 1}), 240.0), "turno nivel 1 = 210 + 30")
 	var game_state := _autoload("GameState")
 	game_state.call("set_upgrade_level", "value", 1)
-	_check(_near(economy.call("deposit_value", 100.0), 108.0), "depósito de 100 con valor nivel 1 = 108")
+	_check(_near(economy.call("deposit_value", 100.0), 110.0), "depósito de 100 con valor nivel 1 = 110")
 	game_state.call("reset_to_defaults")
 
 
@@ -210,7 +219,7 @@ func _test_save_roundtrip() -> void:
 	_check(dynamic.size() == 1 and int(dynamic[0]["id"]) == dynamic_id and bool(dynamic[0]["rare"]), "residuo reaparecido (raro) restaurado")
 	_check(int(game_state.get("next_dynamic_id")) == dynamic_id + 1, "contador de ids dinámicos restaurado")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 4, "save_version = 4 en el archivo")
+	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 5, "save_version = 5 en el archivo")
 	_cleanup()
 
 
@@ -336,7 +345,7 @@ func _test_v2_migration() -> void:
 		"stats": {"lifetime_trash": 30, "play_time_seconds": 100.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v2)
-	_check(int(migrated.get("save_version", 0)) == 4, "save_version sube hasta 4")
+	_check(int(migrated.get("save_version", 0)) == 5, "save_version sube hasta 5")
 	_check(int((migrated["world"] as Dictionary).get("cycle_trash_collected", -1)) == 4, "restauración del ciclo = índices recogidos")
 	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
 	game_state.call("from_dict", migrated)
@@ -479,11 +488,11 @@ func _test_talent_and_species_stats() -> void:
 	(game_state.get("talents") as Dictionary)["manos_agiles"] = 2
 	_check(_near(economy.call("current_stat", "value_multiplier"), 1.2), "Manos ágiles rango 2 = ×1.2")
 	game_state.call("set_upgrade_level", "value", 1)
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * 1.2), "mejora ×1.08 combinada con talento +20%")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.1 * 1.2), "mejora ×1.1 combinada con talento +20%")
 	(game_state.get("species_photographed") as Array).append("bird")
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * 1.25), "foto del hornero suma +5% (total +25%)")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.1 * 1.25), "foto del hornero suma +5% (total +25%)")
 	(game_state.get("talents") as Dictionary)["red_guardaparques"] = 1
-	_check(_near(economy.call("current_stat", "value_multiplier"), 1.08 * (1.0 + 0.2 + 0.075)), "Red de guardaparques: bonus de especies ×1.5")
+	_check(_near(economy.call("current_stat", "value_multiplier"), 1.1 * (1.0 + 0.2 + 0.075)), "Red de guardaparques: bonus de especies ×1.5")
 	(game_state.get("talents") as Dictionary)["vivero"] = 2
 	_check(_near(economy.call("tree_cost", 0), 120.0 * 0.64), "Vivero rango 2: árboles ×0.8²")
 	(game_state.get("talents") as Dictionary)["racha"] = 1
@@ -496,12 +505,27 @@ func _test_seeds_and_talent_purchase() -> void:
 	var economy := _autoload("Economy")
 	var game_state := _autoload("GameState")
 	var progression := _autoload("ProgressionManager")
-	var divisor := float(_autoload("GameData").call("balance", "rebirth.seed_divisor", 100.0))
-	var exponent := float(_autoload("GameData").call("balance", "rebirth.seed_exponent", 0.5))
-	var base_seeds := int(floor(pow(1000000.0 / divisor, exponent) + 0.0001))
-	_check(int(economy.call("seeds_for", 1000000.0)) == base_seeds, "(1M / divisor) ^ exponente = %d Semillas" % base_seeds)
-	_check(int(economy.call("seeds_for", 8000000.0)) > base_seeds, "más dinero del ciclo da más Semillas")
-	_check(int(economy.call("seeds_for", 0.0)) == 1, "mínimo 1 Semilla")
+	var data := _autoload("GameData")
+	var restore := float(data.call("balance", "rebirth.restore_seeds", 4.0))
+	var first := float(data.call("balance", "rebirth.first_restore_bonus", 3.0))
+	var repeat := float(data.call("balance", "rebirth.repeat_factor", 0.5))
+	var per_photo := float(data.call("balance", "rebirth.seeds_per_new_photo", 1.0))
+	var base_total := int(floor(restore + first))
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == base_total, "restaurar el bosque por primera vez = %d Semillas" % base_total)
+	game_state.call("add_money", 1.0e12)
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == base_total, "el dinero del ciclo ya no da Semillas")
+	game_state.set("cycle_new_photos", 3)
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == int(floor(restore + first + 3.0 * per_photo)), "cada especie nueva fotografiada suma")
+	var boss_seeds := 0.0
+	for boss_id: String in data.call("boss_tree_ids", "raiz_negra"):
+		(game_state.get("boss_state") as Dictionary)[boss_id] = {"health": 0.0, "defeated": true, "x": 0.0, "z": 0.0}
+		boss_seeds += float((data.call("get_boss", boss_id) as Dictionary).get("reward_seeds", 0))
+	_check(boss_seeds >= 4.0, "el jefe y sus fragmentos dan Semillas")
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == int(floor(restore + first + 3.0 * per_photo + boss_seeds)), "los jefes vencidos suman sus Semillas")
+	(game_state.get("biome_restore_counts") as Dictionary)["temperate_forest"] = 2
+	var repeated := int(floor(restore * repeat * repeat + boss_seeds * repeat * repeat + 3.0 * per_photo))
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == repeated, "restaurar un bioma repetido rinde menos (%d)" % repeated)
+	game_state.call("reset_to_defaults")
 	_check(not str(progression.call("talent_block_reason", "zancadas")).is_empty(), "Zancadas requiere Manos ágiles")
 	_check(not bool(progression.call("buy_talent", "manos_agiles")), "sin Semillas no se compra")
 	game_state.set("seeds", 4)
@@ -511,13 +535,14 @@ func _test_seeds_and_talent_purchase() -> void:
 	_check(bool(progression.call("buy_talent", "zancadas")), "ahora Zancadas está disponible")
 	_check(int(game_state.call("talent_ranks_total")) == 3, "3 rangos de talento en total")
 	(game_state.get("talents") as Dictionary)["semillero"] = 1
-	_check(int(economy.call("seeds_for", 1000000.0)) == int(floor(pow(1000000.0 / divisor, exponent) * 1.2 + 0.0001)), "Semillero +20% de Semillas")
+	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == int(floor((restore + first) * 1.2 + 0.0001)), "Semillero +20% de Semillas")
 	_cleanup()
 
 
 func _restore_current_biome(game_state: Node) -> void:
 	for index in range(int(_autoload("ProgressionManager").call("total_trash"))):
 		game_state.call("register_collection", index)
+	game_state.set("boss_cleared", true)
 
 
 func _test_rebirth() -> void:
@@ -539,9 +564,11 @@ func _test_rebirth() -> void:
 	_check((game_state.get("biomes_restored") as Array).has("temperate_forest"), "bosque marcado como restaurado")
 	_check((game_state.get("biomes_unlocked") as Array).has("wetland"), "restaurar el bosque desbloquea el Humedal")
 	_check(not (game_state.get("biomes_unlocked") as Array).has("atlantic_coast"), "la Costa sigue bloqueada")
-	var expected_seeds := int(_autoload("Economy").call("seeds_for", float(game_state.get("cycle_money_earned"))))
+	var expected_seeds := int((_autoload("Economy").call("cycle_seeds") as Dictionary)["total"])
 	var gained := int(progression.call("perform_rebirth", "wetland"))
 	_check(gained == expected_seeds and gained >= 5, "Semillas por renacer = fórmula (%d)" % gained)
+	_check(int((game_state.get("biome_restore_counts") as Dictionary).get("temperate_forest", 0)) == 1, "se cuenta que el bosque se restauró una vez")
+	_check(not bool(game_state.get("boss_cleared")) and (game_state.get("boss_state") as Dictionary).is_empty(), "el nuevo ciclo trae su propio jefe")
 	_check(int(game_state.get("seeds")) == gained, "las Semillas se acreditan")
 	_check(int(game_state.get("prestige_count")) == 1, "contador de renaceres")
 	_check(str(game_state.get("current_biome")) == "wetland" and str((data.get("biome") as Dictionary).get("id")) == "wetland", "se cambia al Humedal")
@@ -609,7 +636,7 @@ func _test_v3_migration() -> void:
 		"stats": {"lifetime_trash": 140, "play_time_seconds": 600.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v3)
-	_check(int(migrated.get("save_version", 0)) == 4, "save_version = 4")
+	_check(int(migrated.get("save_version", 0)) == 5, "save_version = 5")
 	game_state.call("from_dict", migrated)
 	_check(str(game_state.get("current_biome")) == "temperate_forest", "sigue en el bosque")
 	_check(int(game_state.get("seeds")) == 0 and (game_state.get("talents") as Dictionary).is_empty(), "sin Semillas ni talentos")
@@ -941,3 +968,144 @@ func _test_export_and_version() -> void:
 			_check(exclude.contains("tests/*") and exclude.contains("tools/*"), "%s no exporta tests ni herramientas" % section)
 			_check(str(presets.get_value(section, "include_filter", "")).contains("data/*.json"), "%s incluye los JSON de data/" % section)
 	_check(platforms.has("Windows Desktop") and platforms.has("Linux"), "presets para Windows y Linux")
+
+
+func _test_boss_gate_and_migration() -> void:
+	_begin("Jefes: datos, freno de la restauración y migración v5")
+	var data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	for biome_id: String in data.call("biome_ids"):
+		var boss: Dictionary = data.call("boss_for_biome", biome_id)
+		_check(not boss.is_empty(), "%s tiene su montaña de basura" % biome_id)
+		var home: Vector3 = data.call("to_vector3", boss.get("home", []))
+		_check(Vector2(home.x, home.z).length() > 15.0 and absf(home.x) < 49.0 and absf(home.z) < 49.0, "%s: el jefe vive lejos de la estación y dentro del mapa" % biome_id)
+		_check((data.call("boss_tree_ids", str(boss.get("id", ""))) as Array).size() == 3, "%s: jefe + 2 fragmentos" % biome_id)
+	var gate := int(data.call("boss_rule", "gate_percent", 90))
+	for index in range(int(progression.call("total_trash"))):
+		game_state.call("register_collection", index)
+	_check(int(progression.call("raw_restoration_percent")) == 100, "sin el tope, el bosque estaría al 100%")
+	_check(int(progression.call("restoration_percent")) == gate, "con el jefe en pie la restauración se frena en %d%%" % gate)
+	_check(not bool(progression.call("can_rebirth")), "no se puede renacer sin vencer al jefe")
+	game_state.set("boss_cleared", true)
+	_check(int(progression.call("restoration_percent")) == 100 and bool(progression.call("can_rebirth")), "vencido el jefe, llega al 100%")
+	game_state.call("save_game")
+	game_state.call("reset_to_defaults")
+	game_state.call("load_game")
+	_check(bool(game_state.get("boss_cleared")), "el jefe vencido se guarda")
+	var old := {
+		"save_version": 4,
+		"economy": {"money": 50.0, "lifetime_money": 900.0},
+		"biomes": {"current": "wetland", "unlocked": ["temperate_forest", "wetland"], "restored": ["temperate_forest"]},
+		"rebirth": {"seeds": 3, "seeds_lifetime": 9, "talents": {}, "cycle_money_earned": 50.0},
+	}
+	var migrated: Dictionary = game_state.call("migrate", old)
+	_check(int(migrated.get("save_version", 0)) == 5, "v4 → v5")
+	_check(int(((migrated["rebirth"] as Dictionary)["restore_counts"] as Dictionary).get("temperate_forest", 0)) == 1, "los biomas ya restaurados cuentan una vez")
+	_check(not bool((migrated["bosses"] as Dictionary)["cleared"]), "el ciclo migrado trae su jefe")
+	_cleanup()
+
+
+func _test_boss_fight() -> void:
+	_begin("Jefes: aparición, ataque, daño de la aspiradora y fragmentos")
+	var data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	var dummy := Node3D.new()
+	root.add_child(dummy)
+	var manager := (load("res://scripts/environment/boss_manager.gd") as GDScript).new() as Node3D
+	root.add_child(manager)
+	manager.call("setup", dummy)
+	var spawn := int(data.call("boss_rule", "spawn_percent", 60))
+	_check(manager.call("check_spawn", spawn - 1) == null, "antes del %d%% no aparece" % spawn)
+	var boss := manager.call("check_spawn", spawn) as Node3D
+	_check(boss != null and (game_state.get("boss_state") as Dictionary).has("raiz_negra"), "al %d%% aparece Raíz Negra" % spawn)
+	_check(manager.call("check_spawn", 100) == null, "no aparece dos veces")
+	await process_frame
+	# Ataque: el jugador en el piso dentro del cono recibe daño; en el aire, no.
+	var hits: Array[float] = []
+	manager.connect("player_hit", func(damage: float) -> void: hits.append(damage))
+	dummy.global_position = boss.global_position + Vector3(0, 0, -6)
+	boss.call("_begin_attack", Vector3(0, 0, -6))
+	boss.call("_start_wave")
+	for step in range(120):
+		boss.call("_advance_wave", 0.05)
+	_check(hits.size() == 1 and hits[0] > 0.0, "la onda lastima una vez al jugador en el piso")
+	var flyer_script := GDScript.new()
+	flyer_script.source_code = "extends Node3D\nfunc is_airborne() -> bool:\n\treturn true\n"
+	flyer_script.reload()
+	var flyer := Node3D.new()
+	flyer.set_script(flyer_script)
+	root.add_child(flyer)
+	flyer.global_position = dummy.global_position
+	boss.set("target", flyer)
+	boss.call("_begin_attack", Vector3(0, 0, -6))
+	boss.call("_start_wave")
+	for step in range(120):
+		boss.call("_advance_wave", 0.05)
+	_check(hits.size() == 1, "saltando se esquiva la onda")
+	boss.set("target", dummy)
+	# Daño de la aspiradora y residuos que suelta.
+	var drops: Array[int] = []
+	manager.connect("drops_requested", func(_at: Vector3, count: int) -> void: drops.append(count))
+	var health := float(boss.get("max_health"))
+	var hit: Variant = manager.call("vacuum_damage", boss.global_position + Vector3(0, 0, 4), Vector3(0, 0, -1), 6.0, 0.5, health * 0.25)
+	_check(hit == boss and _near(float(boss.get("health")), health * 0.75), "la aspiradora le baja la vida")
+	_check(not drops.is_empty() and drops[0] >= 2, "cada 10%% de vida suelta residuos (%d)" % (drops[0] if not drops.is_empty() else 0))
+	_check(manager.call("vacuum_damage", boss.global_position + Vector3(0, 0, 4), Vector3(0, 0, 1), 6.0, 0.5, 10.0) == null, "de espaldas no lo aspira")
+	var cleared: Array[bool] = []
+	manager.connect("all_cleared", func(_root_def: Dictionary) -> void: cleared.append(true))
+	boss.call("apply_vacuum_damage", health)
+	_check(bool((game_state.get("boss_state") as Dictionary)["raiz_negra"]["defeated"]), "Raíz Negra vencida")
+	var pieces: Array = manager.call("active_bosses")
+	_check(pieces.size() == 2, "se divide en 2 fragmentos")
+	_check(cleared.is_empty() and not bool(game_state.get("boss_cleared")), "con fragmentos en pie el bioma sigue frenado")
+	game_state.call("save_game")
+	for piece: Node3D in pieces:
+		piece.call("apply_vacuum_damage", float(piece.get("max_health")))
+	_check(cleared.size() == 1 and bool(game_state.get("boss_cleared")), "sin fragmentos, el bioma se libera")
+	_check(int(game_state.call("stat_counter", "bosses_defeated")) == 3, "se cuentan 3 jefes vencidos")
+	# Al cargar a mitad de pelea, vuelven los fragmentos guardados (no el jefe vencido).
+	game_state.call("load_game")
+	var reloaded := (load("res://scripts/environment/boss_manager.gd") as GDScript).new() as Node3D
+	root.add_child(reloaded)
+	reloaded.call("setup", dummy)
+	_check((reloaded.call("active_bosses") as Array).size() == 2, "al cargar vuelven solo los fragmentos")
+	for node: Node in [manager, reloaded, dummy, flyer]:
+		node.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_vacuum_and_faint() -> void:
+	_begin("Aspiradora y desmayo en la escena principal")
+	var game_state := _autoload("GameState")
+	game_state.call("reset_to_defaults")
+	game_state.call("set_upgrade_level", "vacuum", 1)
+	game_state.call("set_upgrade_level", "capacity", 10)
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var player := main.get("player") as Node3D
+	_check(bool(player.get("vacuum_enabled")), "comprada la aspiradora, el jugador la tiene")
+	player.set("vacuum_radius", 200.0)
+	player.set("vacuum_cone_dot", -1.0)
+	var target := player.call("vacuum_target") as Node3D
+	_check(target != null and target.is_in_group("garbage"), "la aspiradora encuentra un residuo")
+	var vacuumed_before := int(game_state.call("stat_counter", "trash_vacuumed"))
+	player.set("vacuum_pull_seconds", 0.05)
+	player.call("_pull", target)
+	for frame in range(30):
+		await process_frame
+	_check(int(player.get("bag_count")) >= 1, "el residuo aspirado entra en la bolsa")
+	_check(int(game_state.call("stat_counter", "trash_vacuumed")) == vacuumed_before + 1, "se cuenta lo aspirado")
+	player.global_position = Vector3(20, 1, 20)
+	player.call("take_damage", 9999.0)
+	_check(int(player.get("bag_count")) == 0, "desmayarse vacía la bolsa")
+	_check(_near(float(player.get("health")), float(player.get("max_health"))), "y se recupera la vida")
+	_check(player.global_position.distance_to(Vector3(0, 1, 7)) < 1.0, "y vuelve a la estación")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()

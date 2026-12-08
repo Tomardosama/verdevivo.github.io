@@ -57,6 +57,12 @@ var bestiary_tabs: HBoxContainer
 var tutorial_panel: PanelContainer
 var tutorial_label: Label
 var photo_flash_rect: ColorRect
+var damage_flash_rect: ColorRect
+var boss_panel: PanelContainer
+var boss_name_label: Label
+var boss_bar: ProgressBar
+var health_panel: PanelContainer
+var health_bar: ProgressBar
 ## Paneles superpuestos: abrir uno cierra los demás.
 var overlay_panels: Dictionary = {}
 
@@ -225,6 +231,12 @@ func _ready() -> void:
 	photo_flash_rect.color = Color(1, 1, 1, 0)
 	photo_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(photo_flash_rect)
+	damage_flash_rect = ColorRect.new()
+	damage_flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	damage_flash_rect.color = Color(0.8, 0.05, 0.0, 0)
+	damage_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(damage_flash_rect)
+	_build_boss_and_health(root)
 
 	notification_panel = _make_panel(Vector2(560, 62))
 	notification_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -451,6 +463,73 @@ func update_biome(biome_name: String, cycle: int) -> void:
 	biome_label.text = tr("%s · ciclo %d") % [biome_name, cycle + 1]
 
 
+func _build_boss_and_health(root: Control) -> void:
+	boss_panel = _make_panel(Vector2(520, 0))
+	boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_panel.offset_left = -260
+	boss_panel.offset_right = 260
+	boss_panel.offset_top = 100
+	boss_panel.visible = false
+	boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(boss_panel)
+	var boss_box := VBoxContainer.new()
+	boss_box.add_theme_constant_override("separation", 4)
+	boss_panel.add_child(boss_box)
+	boss_name_label = _make_label("", 17, Color(1.0, 0.7, 0.5))
+	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_box.add_child(boss_name_label)
+	boss_bar = _make_bar(Color(0.85, 0.35, 0.2))
+	boss_box.add_child(boss_bar)
+	health_panel = _make_panel(Vector2(320, 0))
+	health_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	health_panel.offset_left = -160
+	health_panel.offset_right = 160
+	health_panel.offset_top = -64
+	health_panel.offset_bottom = -22
+	health_panel.visible = false
+	health_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(health_panel)
+	health_bar = _make_bar(Color(0.45, 0.85, 0.4))
+	health_panel.add_child(health_bar)
+
+
+func _make_bar(fill_color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 16)
+	bar.max_value = 100.0
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(6)
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0, 0, 0, 0.45)
+	background.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", background)
+	return bar
+
+
+## Barra del jefe de basura que está peleando (oculta si no hay ninguno cerca).
+func update_boss(boss_name: String, ratio: float, visible_now: bool) -> void:
+	boss_panel.visible = visible_now
+	if visible_now:
+		boss_name_label.text = boss_name
+		boss_bar.value = clampf(ratio, 0.0, 1.0) * 100.0
+
+
+## Vida del jugador: solo se muestra si no está llena o si hay pelea.
+func update_health(current: float, maximum: float, in_fight: bool) -> void:
+	health_bar.value = current / maxf(1.0, maximum) * 100.0
+	health_panel.visible = in_fight or current < maximum
+
+
+func flash_damage() -> void:
+	damage_flash_rect.color.a = 0.35
+	var tween := create_tween()
+	tween.tween_property(damage_flash_rect, "color:a", 0.0, 0.4)
+
+
 func update_seeds(seeds: int) -> void:
 	seeds_label.text = tr("🌱 Semillas: %d") % seeds
 
@@ -617,7 +696,10 @@ func set_rebirth_info(info: Dictionary) -> void:
 	if can:
 		rebirth_list.add_child(_wrapped_label(tr("¡Bioma restaurado! Si renacés ganás %d Semillas.") % int(info.get("seeds_preview", 0)), 17, SEED_COLOR))
 	else:
-		rebirth_list.add_child(_wrapped_label(tr("Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen del dinero ganado en el ciclo: ahora serían %d.") % [int(info.get("percent", 0)), int(info.get("seeds_preview", 0))], 15))
+		rebirth_list.add_child(_wrapped_label(tr("Restaurá el bioma al 100%% para renacer (ahora %d%%). Las Semillas salen de lo que lográs en el ciclo: ahora serían %d.") % [int(info.get("percent", 0)), int(info.get("seeds_preview", 0))], 15))
+	var breakdown := str(info.get("seeds_breakdown", ""))
+	if not breakdown.is_empty():
+		rebirth_list.add_child(_wrapped_label(breakdown, 13, SEED_COLOR))
 	rebirth_list.add_child(_wrapped_label(tr("Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados."), 13, MUTED_COLOR))
 	rebirth_list.add_child(_wrapped_label(tr("Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas."), 13, MUTED_COLOR))
 	rebirth_list.add_child(_make_label(tr("ELEGÍ DÓNDE RENACER"), 16, GOLD_COLOR))

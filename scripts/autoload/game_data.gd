@@ -12,6 +12,7 @@ const TALENTS_PATH := "res://data/talents/talents.json"
 const MISSIONS_PATH := "res://data/missions/missions.json"
 const TUTORIAL_PATH := "res://data/tutorial/tutorial.json"
 const MODELS_PATH := "res://data/art/models.json"
+const BOSSES_PATH := "res://data/bosses/bosses.json"
 const DEFAULT_BIOME_ID := "temperate_forest"
 
 var economy: Dictionary = {}
@@ -36,6 +37,12 @@ var missions: Array[Dictionary] = []
 var tutorial_steps: Array[Dictionary] = []
 ## Escenas que reemplazan primitivas (data/art/models.json), por categoría e id.
 var models: Dictionary = {}
+## data/bosses/bosses.json: jefes de basura por bioma, reglas y vida del jugador.
+var bosses: Array[Dictionary] = []
+var boss_rules: Dictionary = {}
+var player_rules: Dictionary = {}
+## Todos los jefes y fragmentos por id (los fragmentos llevan "root" con el id del jefe).
+var _boss_index: Dictionary = {}
 var is_loaded: bool = false
 
 
@@ -58,6 +65,13 @@ func load_all() -> void:
 	missions = _dictionary_list(_as_dictionary(read_json(MISSIONS_PATH)).get("missions", []))
 	tutorial_steps = _dictionary_list(_as_dictionary(read_json(TUTORIAL_PATH)).get("steps", []))
 	models = _as_dictionary(read_json(MODELS_PATH))
+	var boss_data := _as_dictionary(read_json(BOSSES_PATH))
+	bosses = _dictionary_list(boss_data.get("bosses", []))
+	boss_rules = _as_dictionary(boss_data.get("rules", {}))
+	player_rules = _as_dictionary(boss_data.get("player", {}))
+	_boss_index = {}
+	for boss in bosses:
+		_index_boss(boss, str(boss.get("id", "")))
 	biome_registry = _dictionary_list(_as_dictionary(read_json(BIOMES_PATH)).get("biomes", []))
 	biome_defs = {}
 	all_species = []
@@ -135,6 +149,45 @@ func get_automation(automation_id: String) -> Dictionary:
 
 
 ## Busca una mejora o una automatización por id.
+func _index_boss(boss: Dictionary, root_id: String) -> void:
+	boss["root"] = root_id
+	_boss_index[str(boss.get("id", ""))] = boss
+	for child in _dictionary_list(boss.get("split", [])):
+		_index_boss(child, root_id)
+
+
+## Jefe de basura del bioma (vacío si no tiene).
+func boss_for_biome(biome_id: String) -> Dictionary:
+	for boss in bosses:
+		if str(boss.get("biome", "")) == biome_id:
+			return boss
+	return {}
+
+
+func get_boss(boss_id: String) -> Dictionary:
+	return _boss_index.get(boss_id, {})
+
+
+## Ids del jefe y de todos sus fragmentos (hay que vencerlos a todos).
+func boss_tree_ids(boss_id: String) -> Array[String]:
+	var ids: Array[String] = []
+	var boss := get_boss(boss_id)
+	if boss.is_empty():
+		return ids
+	ids.append(boss_id)
+	for child in _dictionary_list(boss.get("split", [])):
+		ids.append_array(boss_tree_ids(str(child.get("id", ""))))
+	return ids
+
+
+func boss_rule(key: String, default_value: Variant) -> Variant:
+	return boss_rules.get(key, default_value)
+
+
+func player_rule(key: String, default_value: Variant) -> Variant:
+	return player_rules.get(key, default_value)
+
+
 func get_purchasable(purchasable_id: String) -> Dictionary:
 	return _find_by_id(purchasables, purchasable_id)
 

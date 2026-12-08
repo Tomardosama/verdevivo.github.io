@@ -63,10 +63,12 @@
     "restoration_per_tree": 1.0
   },
   "rebirth": {
-    "seed_divisor": 600,
     "required_restoration": 100,
     "min_seeds": 1,
-    "seed_exponent": 0.25
+    "restore_seeds": 4.0,
+    "repeat_factor": 0.5,
+    "first_restore_bonus": 3,
+    "seeds_per_new_photo": 1
   },
   "photo": {
     "range": 45.0,
@@ -86,6 +88,8 @@
     "hold_seconds": 0.18,
     "max_pulls": 4,
     "value_factor": 0.8,
-    "sound_interval": 0.32
+    "sound_interval": 0.32,
+    "boss_damage_per_second": 18.0,
+    "boss_range_factor": 1.5
   }
 }

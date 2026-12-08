@@ -98,6 +98,26 @@
       "reward_money": 200
     },
     {
+      "id": "m_vacuum",
+      "text": "Comprá la aspiradora en la tienda (Mejoras)",
+      "condition": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "reward_money": 250
+    },
+    {
+      "id": "m_boss",
+      "text": "Vencé a la montaña de basura con la aspiradora (saltá para esquivar)",
+      "condition": {
+        "type": "stat",
+        "stat": "bosses_defeated",
+        "value": 3
+      },
+      "reward_money": 300
+    },
+    {
       "id": "m_restore_100",
       "text": "Restaurá el 100% del bioma",
       "condition": {

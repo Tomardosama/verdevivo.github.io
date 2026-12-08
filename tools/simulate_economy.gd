@@ -28,6 +28,8 @@ const PHOTO_DELAY_SECONDS: float = 60.0
 const TREE_BUDGET_SHARE: float = 0.25    ## un árbol solo si cuesta menos que esto × dinero
 const HELPER_SUPPLY_SHARE: float = 1.0  ## los ayudantes cubren hasta esta parte de la basura nueva
 const EVALUATE_EVERY: int = 5            ## segundos entre evaluaciones de progreso (rendimiento)
+const VACUUM_SHARE: float = 0.75         ## parte de lo recogido con la aspiradora una vez comprada
+const BOSS_UPTIME: float = 0.5           ## parte del tiempo de pelea apuntando (esquivar, acercarse, desmayos)
 
 var data: Node
 var state: Node
@@ -61,6 +63,12 @@ var _bonus_cache: float = 1.0
 ## Stats que solo cambian al comprar o al evaluar: se cachean por rendimiento.
 var _stats: Dictionary = {}
 var _cheapest: float = 0.0
+## Pelea con el jefe del bioma: vida restante de todo el árbol (jefe + fragmentos).
+var boss_health_left: float = -1.0
+var boss_minutes: Array[float] = []
+var _boss_started_at: float = 0.0
+var seeds_by_rebirth: Array[int] = []
+var talents_done_minute: float = -1.0
 
 
 func _initialize() -> void:
@@ -150,6 +158,7 @@ func _start_cycle() -> void:
 	is_day = true
 	cycle_seconds = 0.0
 	photo_queue.clear()
+	boss_health_left = -1.0
 	if not is_equal_approx(target_scale, 1.0):
 		var biome: Dictionary = data.get("biome")
 		if not biome.has("_sim_scaled"):
@@ -182,6 +191,10 @@ func _refresh_cache() -> void:
 		"compost_value": automation.call("compost_value_per_unit"),
 		"passive": automation.call("passive_income_per_second"),
 		"percent": progression.call("restoration_percent"),
+		"raw_percent": progression.call("raw_restoration_percent"),
+		"vacuum": economy.call("current_stat", "vacuum_unlocked") >= 1.0,
+		"vacuum_radius": economy.call("current_stat", "vacuum_radius"),
+		"vacuum_power": economy.call("current_stat", "vacuum_power"),
 	}
 	_cheapest = INF
 	for item: Dictionary in _purchasables():
@@ -194,7 +207,8 @@ func _step(time: float) -> void:
 	cycle_seconds += DT
 	_advance_day_night()
 	_spawn_trash()
-	_collect(time)
+	var fighting := _fight_boss(time)
+	_collect(time, fighting)
 	var units := minf(float(state.get("compost_stock")), float(_stats["compost_units"]) * DT)
 	state.set("compost_stock", float(state.get("compost_stock")) - units)
 	var compost := units * float(_stats["compost_value"])
@@ -236,9 +250,42 @@ func _spawn_trash() -> void:
 		active_trash = minf(active_trash + 1.0, float(max_active))
 
 
+## Jefe del bioma: aparece en spawn_percent y el jugador lo pelea con la aspiradora
+## (sin aspiradora no puede: la sigue esperando). Mientras pelea no junta residuos.
+func _fight_boss(time: float) -> bool:
+	if bool(state.get("boss_cleared")):
+		return false
+	var boss_root: Dictionary = data.call("boss_for_biome", str(state.get("current_biome")))
+	if boss_root.is_empty():
+		return false
+	if int(_stats["percent"]) < int(data.call("boss_rule", "spawn_percent", 60)):
+		return false
+	if boss_health_left < 0.0:
+		boss_health_left = 0.0
+		for boss_id: String in data.call("boss_tree_ids", str(boss_root.get("id", ""))):
+			boss_health_left += float((data.call("get_boss", boss_id) as Dictionary).get("health", 0.0))
+		_boss_started_at = time
+	if not bool(_stats["vacuum"]):
+		return false
+	var dps := float(data.call("balance", "vacuum.boss_damage_per_second", 18.0)) * float(_stats["vacuum_power"]) * BOSS_UPTIME
+	boss_health_left -= dps * DT
+	# Cada 10% de vida suelta residuos (2 el jefe, 1 los fragmentos: promedio 1,5).
+	active_trash += dps * DT / maxf(1.0, float(boss_root.get("health", 100.0))) * 10.0 * 1.5
+	if boss_health_left > 0.0:
+		return true
+	var boss_state: Dictionary = state.get("boss_state")
+	for boss_id: String in data.call("boss_tree_ids", str(boss_root.get("id", ""))):
+		boss_state[boss_id] = {"health": 0.0, "defeated": true, "x": 0.0, "z": 0.0}
+	state.set("boss_cleared", true)
+	state.call("increment_stat", "bosses_defeated", 3)
+	state.call("add_money", float(state.get("cycle_money_earned")) * float(boss_root.get("reward_cycle_fraction", 0.0)))
+	boss_minutes.append((time - _boss_started_at) / 60.0)
+	return false
+
+
 ## Jugador y ayudantes compiten por los residuos activos.
-func _collect(_time: float) -> void:
-	var player_rate := _player_items_per_second()
+func _collect(_time: float, fighting: bool = false) -> void:
+	var player_rate := 0.0 if fighting else _player_items_per_second()
 	var helper_rate := float(_stats["helpers"])
 	var demand := (player_rate + helper_rate) * DT
 	if demand <= 0.0 or active_trash <= 0.0:
@@ -247,7 +294,10 @@ func _collect(_time: float) -> void:
 	active_trash -= collected
 	var player_items := collected * player_rate * DT / demand
 	var helper_items := collected - player_items
-	var player_money := player_items * _reward_cache * _bonus_cache * float(_stats["income"])
+	var vacuum_value := 1.0
+	if bool(_stats["vacuum"]):
+		vacuum_value = lerpf(1.0, float(data.call("balance", "vacuum.value_factor", 1.0)), VACUUM_SHARE)
+	var player_money := player_items * _reward_cache * _bonus_cache * float(_stats["income"]) * vacuum_value
 	var helper_money := helper_items * _reward_cache * float(_stats["income"]) * float(_stats["helper_factor"])
 	state.call("add_money", player_money + helper_money)
 	collected_fraction += collected
@@ -267,8 +317,14 @@ func _player_items_per_second() -> float:
 	var side := float((biome.get("respawn", {}) as Dictionary).get("map_half_extent", 57.0)) * 2.0
 	var speed := lerpf(float(_stats["walk"]), float(_stats["sprint"]), SPRINT_SHARE)
 	var reach := float(_stats["reach"])
+	var pickup := PICKUP_SECONDS
+	if bool(_stats["vacuum"]):
+		# La aspiradora alcanza más lejos y no hace falta apuntar a cada residuo.
+		reach = lerpf(reach, maxf(reach, float(_stats["vacuum_radius"])), VACUUM_SHARE)
+		var rate := float(data.call("balance", "vacuum.pulls_per_second", 1.5)) * float(_stats["vacuum_power"])
+		pickup = lerpf(PICKUP_SECONDS, 1.0 / maxf(0.1, rate), VACUUM_SHARE)
 	var spacing := side / sqrt(maxf(1.0, active_trash))
-	var per_item := maxf(0.0, spacing - reach) / speed + PICKUP_SECONDS
+	var per_item := maxf(0.0, spacing - reach) / speed + pickup
 	var capacity := float(_stats["capacity"])
 	var round_trip := 2.0 * side * STATION_DISTANCE_FACTOR / speed + DEPOSIT_SECONDS
 	return capacity / (capacity * per_item + round_trip) * PLAYER_EFFICIENCY
@@ -352,7 +408,8 @@ func _buy(time: float) -> void:
 func _purchasables() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	for item: Dictionary in data.get("upgrades"):
-		items.append(item)
+		if bool(progression.call("is_purchasable_unlocked", str(item.get("id", "")))):
+			items.append(item)
 	for item: Dictionary in data.get("automation"):
 		var unlock: Dictionary = item.get("unlock", {})
 		if unlock.is_empty() or bool(progression.call("condition_met", unlock)):
@@ -424,21 +481,38 @@ func _seconds_to_next_purchase() -> float:
 
 func _rebirth(time: float) -> void:
 	progression.call("evaluate", true)
+	# El bioma desbloqueado menos restaurado (más Semillas); a igualdad, el más avanzado.
 	var target := str(state.get("current_biome"))
+	var best_count := 1 << 30
+	var counts: Dictionary = state.get("biome_restore_counts")
 	for biome_id: String in data.call("biome_ids"):
-		if (state.get("biomes_unlocked") as Array).has(biome_id) and not (state.get("biomes_restored") as Array).has(biome_id):
+		if not (state.get("biomes_unlocked") as Array).has(biome_id):
+			continue
+		var count := int(counts.get(biome_id, 0)) + (1 if biome_id == str(state.get("current_biome")) else 0)
+		if count <= best_count:
+			best_count = count
 			target = biome_id
-			break
 	var gained: int = progression.call("perform_rebirth", target)
 	if gained < 0:
 		return
+	seeds_by_rebirth.append(gained)
 	data.call("set_biome", target)
 	rebirth_minutes.append(time / 60.0)
 	max_gap_by_cycle.append(0.0)
 	idle_minutes_by_cycle.append(0)
 	last_purchase_time = time
 	_spend_seeds()
+	if talents_done_minute < 0.0 and _talents_complete():
+		talents_done_minute = time / 60.0
 	_start_cycle()
+
+
+func _talents_complete() -> bool:
+	for talent: Dictionary in data.get("talents"):
+		var talent_id := str(talent.get("id", ""))
+		if int(state.call("talent_rank", talent_id)) < int(economy.call("talent_max_rank", talent_id)):
+			return false
+	return true
 
 
 func _spend_seeds() -> void:
@@ -521,7 +595,7 @@ func _print_summary(time: float) -> void:
 	print("Simulación: %.1f h · CSV en %s" % [time / 3600.0, ProjectSettings.globalize_path(out_path)])
 	var previous := 0.0
 	for index in range(rebirth_minutes.size()):
-		print("  Renacer %d al minuto %.1f (ciclo de %.1f min)" % [index + 1, rebirth_minutes[index], rebirth_minutes[index] - previous])
+		print("  Renacer %d al minuto %.1f (ciclo de %.1f min) · +%d Semillas" % [index + 1, rebirth_minutes[index], rebirth_minutes[index] - previous, seeds_by_rebirth[index] if index < seeds_by_rebirth.size() else 0])
 		previous = rebirth_minutes[index]
 	for index in range(max_gap_by_cycle.size()):
 		print("  Ciclo %d: mayor espera entre compras %.0f s · minutos con todo al máximo: %d" % [index + 1, max_gap_by_cycle[index], idle_minutes_by_cycle[index]])
@@ -535,6 +609,12 @@ func _print_summary(time: float) -> void:
 	for key: String in total_income:
 		print("  Ingreso de %s: %.0f%%" % [key, float(total_income[key]) / maxf(1.0, income) * 100.0])
 	print("  Semillas totales: %d · talentos: %d · fotos: %d · dinero total: %s" % [int(state.get("seeds_lifetime")), int(state.call("talent_ranks_total")), (state.get("species_photographed") as Array).size(), economy.call("format_money", float(state.get("lifetime_money")))])
+	if not boss_minutes.is_empty():
+		var fights: Array[String] = []
+		for minutes in boss_minutes:
+			fights.append("%.1f" % minutes)
+		print("  Peleas con jefes (min desde que aparece hasta vencerlo): %s" % ", ".join(fights))
+	print("  Árbol de talentos completo: %s" % ("minuto %.0f" % talents_done_minute if talents_done_minute >= 0.0 else "no en esta corrida"))
 	_print_multiplier_breakdown()
 
 

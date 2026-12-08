@@ -2,13 +2,14 @@ extends Node
 ## Autoload GameState: estado de la partida y guardado versionado en JSON.
 ## Versiones: 1 = antiguo user://trush_save.cfg · 2 = JSON (Fase 1) ·
 ## 3 = residuos que reaparecen, automatización, compost y árboles plantados ·
-## 4 = Renacer (Semillas, talentos), biomas, fotos del bestiario, estadísticas, misiones y tutorial.
+## 4 = Renacer (Semillas, talentos), biomas, fotos del bestiario, estadísticas, misiones y tutorial ·
+## 5 = jefes de basura, especies nuevas del ciclo y veces que se restauró cada bioma (Semillas por logros).
 
 signal money_changed(amount: float)
 signal game_saved
 signal game_loaded
 
-const SAVE_VERSION: int = 4
+const SAVE_VERSION: int = 5
 const DEFAULT_SAVE_PATH := "user://trush_save.json"
 const DEFAULT_LEGACY_SAVE_PATH := "user://trush_save.cfg"
 ## Los residuos que reaparecen usan ids desde aquí para no chocar con los iniciales.
@@ -45,8 +46,16 @@ var phase_time: float = 0.0
 var seeds: int = 0
 var seeds_lifetime: int = 0
 var talents: Dictionary = {}
-## Dinero ganado en el ciclo actual: de acá salen las Semillas al renacer.
+## Dinero ganado en el ciclo actual (estadística; las Semillas ya no salen de acá).
 var cycle_money_earned: float = 0.0
+## Especies fotografiadas por primera vez en este ciclo: dan Semillas al renacer.
+var cycle_new_photos: int = 0
+## Veces que se restauró cada bioma (id → cantidad): restaurar uno repetido da menos Semillas.
+var biome_restore_counts: Dictionary = {}
+## Jefes de basura del ciclo: id → {"health": float, "defeated": bool, "x": float, "z": float}.
+var boss_state: Dictionary = {}
+## Se derrotó al jefe del bioma y a todos sus fragmentos: la restauración puede llegar al 100%.
+var boss_cleared: bool = false
 var current_biome: String = GameData.DEFAULT_BIOME_ID
 var biomes_unlocked: Array[String] = []
 var biomes_restored: Array[String] = []
@@ -110,6 +119,10 @@ func reset_to_defaults() -> void:
 	seeds_lifetime = 0
 	talents = {}
 	cycle_money_earned = 0.0
+	cycle_new_photos = 0
+	biome_restore_counts = {}
+	boss_state = {}
+	boss_cleared = false
 	set_current_biome(GameData.DEFAULT_BIOME_ID)
 	biomes_unlocked.clear()
 	biomes_unlocked.append(GameData.DEFAULT_BIOME_ID)
@@ -223,6 +236,9 @@ func add_compost(units: float) -> void:
 func start_new_cycle(starting_money: float, starting_upgrades: Dictionary) -> void:
 	money = maxf(0.0, starting_money)
 	cycle_money_earned = 0.0
+	cycle_new_photos = 0
+	boss_state = {}
+	boss_cleared = false
 	for purchasable_id: Variant in upgrades.keys():
 		upgrades[purchasable_id] = maxi(0, int(starting_upgrades.get(purchasable_id, 0)))
 	collected_trash_indices.clear()
@@ -261,7 +277,10 @@ func to_dict() -> Dictionary:
 			"seeds_lifetime": seeds_lifetime,
 			"talents": talents.duplicate(),
 			"cycle_money_earned": cycle_money_earned,
+			"cycle_new_photos": cycle_new_photos,
+			"restore_counts": biome_restore_counts.duplicate(),
 		},
+		"bosses": {"state": boss_state.duplicate(true), "cleared": boss_cleared},
 		"biomes": {"current": current_biome, "unlocked": Array(biomes_unlocked), "restored": Array(biomes_restored)},
 		"onboarding": {"mission_index": mission_index, "tutorial_step": tutorial_step, "tutorial_done": tutorial_done},
 		"upgrades": upgrades.duplicate(),
@@ -341,6 +360,24 @@ func from_dict(data: Dictionary) -> void:
 	for counter_name: Variant in counters:
 		stats[str(counter_name)] = int(counters[counter_name])
 	cycle_money_earned = maxf(0.0, float(rebirth.get("cycle_money_earned", 0.0)))
+	cycle_new_photos = maxi(0, int(rebirth.get("cycle_new_photos", 0)))
+	var counts: Variant = rebirth.get("restore_counts", {})
+	if counts is Dictionary:
+		for biome_id: Variant in counts:
+			biome_restore_counts[str(biome_id)] = maxi(0, int((counts as Dictionary)[biome_id]))
+	var bosses: Dictionary = data.get("bosses", {})
+	var saved_bosses: Variant = bosses.get("state", {})
+	if saved_bosses is Dictionary:
+		for boss_id: Variant in saved_bosses:
+			var entry: Variant = (saved_bosses as Dictionary)[boss_id]
+			if entry is Dictionary:
+				boss_state[str(boss_id)] = {
+					"health": maxf(0.0, float((entry as Dictionary).get("health", 0.0))),
+					"defeated": bool((entry as Dictionary).get("defeated", false)),
+					"x": float((entry as Dictionary).get("x", 0.0)),
+					"z": float((entry as Dictionary).get("z", 0.0)),
+				}
+	boss_cleared = bool(bosses.get("cleared", false))
 	last_saved_unix = int(data.get("saved_at_unix", 0))
 
 
@@ -408,6 +445,8 @@ func migrate(data: Dictionary) -> Dictionary:
 		result = _migrate_v2_to_v3(result)
 	if int(result.get("save_version", 1)) < 4:
 		result = _migrate_v3_to_v4(result)
+	if int(result.get("save_version", 1)) < 5:
+		result = _migrate_v4_to_v5(result)
 	if int(result.get("save_version", SAVE_VERSION)) > SAVE_VERSION:
 		push_warning("GameState: el guardado es de una versión más nueva del juego.")
 	return result
@@ -489,6 +528,23 @@ func _migrate_v3_to_v4(old: Dictionary) -> Dictionary:
 	saved_stats["counters"] = {}
 	result["stats"] = saved_stats
 	result["save_version"] = 4
+	return result
+
+
+## v5: aparecen los jefes de basura y las Semillas por logros del ciclo.
+## Cada bioma ya restaurado cuenta como restaurado una vez; el ciclo actual
+## arranca sin jefes derrotados (si ya estaba al 100%, hay que vencer al jefe).
+func _migrate_v4_to_v5(old: Dictionary) -> Dictionary:
+	var result := old.duplicate(true)
+	var rebirth: Dictionary = result.get("rebirth", {})
+	var counts: Dictionary = {}
+	for biome_id: Variant in (result.get("biomes", {}) as Dictionary).get("restored", []):
+		counts[str(biome_id)] = 1
+	rebirth["restore_counts"] = counts
+	rebirth["cycle_new_photos"] = 0
+	result["rebirth"] = rebirth
+	result["bosses"] = {"state": {}, "cleared": false}
+	result["save_version"] = 5
 	return result
 
 

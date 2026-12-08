@@ -17,6 +17,11 @@ signal jumped
 signal vacuum_toggled(active: bool)
 ## Se mantiene la aspiradora encendida; main.gd lo usa para dañar a los jefes de basura.
 signal vacuum_tick(delta: float)
+signal health_changed(current: float, maximum: float)
+## Le pegó un jefe de basura (para el sonido y el destello rojo).
+signal damaged(amount: float)
+## La vida llegó a 0: main.gd vacía la bolsa y lo lleva a la estación.
+signal fainted
 
 ## Capa de física donde está el Area3D de la fauna (ver TRushWildlife.PHOTO_LAYER).
 const PHOTO_MASK: int = 8
@@ -48,6 +53,15 @@ const PHOTO_MASK: int = 8
 @export var vacuum_hold_seconds: float = 0.18
 @export var vacuum_max_pulls: int = 4
 
+@export_group("Health")
+@export var max_health: float = 100.0
+@export var regen_per_second: float = 8.0
+@export var regen_delay: float = 4.0
+@export var invulnerable_seconds: float = 0.8
+
+var health: float = 100.0
+var _since_damage: float = 999.0
+
 var bag_count: int = 0
 var bag_reward_total: float = 0.0
 var camera_pivot: Node3D
@@ -72,6 +86,8 @@ func _ready() -> void:
 	Settings.settings_changed.connect(apply_settings)
 	apply_settings()
 	inventory_changed.emit(bag_count, bag_capacity)
+	health = max_health
+	health_changed.emit(health, max_health)
 
 
 ## Sensibilidad, invertir Y y FOV desde las opciones del jugador.
@@ -133,6 +149,44 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("photo"):
 		photo_requested.emit(_species_in_sight())
 	_update_vacuum(delta)
+	_regenerate(delta)
+
+
+# --- Vida ----------------------------------------------------------------
+
+## En el aire (saltando) las ondas de los jefes no lo alcanzan.
+func is_airborne() -> bool:
+	return not is_on_floor()
+
+
+func take_damage(amount: float) -> void:
+	if amount <= 0.0 or health <= 0.0 or _since_damage < invulnerable_seconds:
+		return
+	_since_damage = 0.0
+	health = maxf(0.0, health - amount)
+	damaged.emit(amount)
+	health_changed.emit(health, max_health)
+	if game_camera:
+		var shake := create_tween()
+		shake.tween_property(game_camera, "rotation:z", 0.06, 0.05)
+		shake.tween_property(game_camera, "rotation:z", -0.04, 0.07)
+		shake.tween_property(game_camera, "rotation:z", 0.0, 0.08)
+	if health <= 0.0:
+		fainted.emit()
+
+
+func restore_health() -> void:
+	health = max_health
+	_since_damage = 999.0
+	health_changed.emit(health, max_health)
+
+
+func _regenerate(delta: float) -> void:
+	_since_damage += delta
+	if health >= max_health or health <= 0.0 or _since_damage < regen_delay:
+		return
+	health = minf(max_health, health + regen_per_second * delta)
+	health_changed.emit(health, max_health)
 
 
 # --- Aspiradora ----------------------------------------------------------

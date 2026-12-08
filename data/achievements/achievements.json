@@ -450,6 +450,50 @@
         "stat": "deposits",
         "value": 100
       }
+    },
+    {
+      "id": "vacuum_bought",
+      "name": "Succión a pleno",
+      "description": "Comprá la aspiradora.",
+      "steam_api_name": "ACH_VACUUM",
+      "condition": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      }
+    },
+    {
+      "id": "vacuum_500",
+      "name": "A todo pulmón",
+      "description": "Aspirá 500 residuos.",
+      "steam_api_name": "ACH_VACUUM_500",
+      "condition": {
+        "type": "stat",
+        "stat": "trash_vacuumed",
+        "value": 500
+      }
+    },
+    {
+      "id": "boss_first",
+      "name": "Basura vencida",
+      "description": "Derrotá a una montaña de basura o a uno de sus pedazos.",
+      "steam_api_name": "ACH_BOSS_FIRST",
+      "condition": {
+        "type": "stat",
+        "stat": "bosses_defeated",
+        "value": 1
+      }
+    },
+    {
+      "id": "boss_12",
+      "name": "Cazamontañas",
+      "description": "Derrotá 12 montañas de basura o pedazos.",
+      "steam_api_name": "ACH_BOSS_12",
+      "condition": {
+        "type": "stat",
+        "stat": "bosses_defeated",
+        "value": 12
+      }
     }
   ]
 }
