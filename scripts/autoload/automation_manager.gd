@@ -92,7 +92,7 @@ func building_placement_error(building_id: String, location: Vector2, zone_locke
 	if water_distance < footprint * 0.75:
 		return tr("No se puede construir dentro del agua: acercala a la orilla.")
 	var max_water := float(placement.get("max_water_distance", 7.0))
-	if water_distance > max_water:
+	if bool(placement.get("needs_water", true)) and water_distance > max_water:
 		return tr("Tiene que ir a la orilla del agua (a menos de %d m).") % int(round(max_water))
 	if location.length() < float(placement.get("min_station_distance", 9.0)):
 		return tr("Demasiado cerca de la estación de reciclaje.")
@@ -125,7 +125,8 @@ func respawn_interval(percent: int) -> float:
 	var respawn: Dictionary = GameData.biome.get("respawn", {})
 	var at_zero := float(respawn.get("interval_at_0", 5.0))
 	var at_full := float(respawn.get("interval_at_100", 15.0))
-	return lerpf(at_zero, at_full, clampf(percent / 100.0, 0.0, 1.0))
+	# Mejora «Red de avisos» (respawn_speed): divide el intervalo.
+	return lerpf(at_zero, at_full, clampf(percent / 100.0, 0.0, 1.0)) / maxf(0.1, Economy.current_stat("respawn_speed"))
 
 
 func trash_supply_per_second() -> float:

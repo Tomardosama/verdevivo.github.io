@@ -462,6 +462,9 @@ func _purchasables() -> Array[Dictionary]:
 		var building_id := str(definition.get("id", ""))
 		if not bool(progression.call("condition_met", definition.get("unlock", {}))):
 			continue
+		# La cesta de frutas da efectos temporales que el simulador no modela.
+		if not definition.has("collect"):
+			continue
 		if int(state.call("building_count", building_id)) < int(definition.get("max_per_biome", 1)):
 			items.append({"id": "build:" + building_id})
 	var built: Array = state.get("buildings")
@@ -485,6 +488,9 @@ func _purchasables() -> Array[Dictionary]:
 func _is_useful(item: Dictionary) -> bool:
 	var item_id := str(item.get("id", ""))
 	var supply: float = automation.call("trash_supply_per_second")
+	# Las frutas no se simulan: alargar su efecto no rinde en el modelo.
+	if item_id == "fruit_duration":
+		return false
 	if item_id == "compost":
 		var units: float = automation.call("compost_units_per_second")
 		return units < supply * 1.2

@@ -66,6 +66,8 @@ func _run() -> void:
 	_test_building_rules()
 	await _test_buildings_in_scene()
 	await _test_crosshair_flashlight_walls()
+	_test_fruits_water_and_extras()
+	await _test_fruit_basket_in_scene()
 
 	_cleanup()
 	print("")
@@ -111,7 +113,7 @@ func _cleanup() -> void:
 func _test_data_loaded() -> void:
 	_begin("Datos cargados desde JSON")
 	var data := _autoload("GameData")
-	_check((data.get("upgrades") as Array).size() == 9, "9 mejoras en upgrades.json")
+	_check((data.get("upgrades") as Array).size() == 11, "11 mejoras en upgrades.json")
 	_check((data.get("automation") as Array).size() == 3, "3 automatizaciones en automation.json")
 	_check((data.get("species") as Array).size() == 10, "10 especies en el bioma activo (bosque)")
 	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
@@ -223,7 +225,7 @@ func _test_save_roundtrip() -> void:
 	_check(dynamic.size() == 1 and int(dynamic[0]["id"]) == dynamic_id and bool(dynamic[0]["rare"]), "residuo reaparecido (raro) restaurado")
 	_check(int(game_state.get("next_dynamic_id")) == dynamic_id + 1, "contador de ids dinámicos restaurado")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 6, "save_version = 6 en el archivo")
+	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 7, "save_version = 7 en el archivo")
 	_cleanup()
 
 
@@ -357,7 +359,7 @@ func _test_v2_migration() -> void:
 		"stats": {"lifetime_trash": 30, "play_time_seconds": 100.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v2)
-	_check(int(migrated.get("save_version", 0)) == 6, "save_version sube hasta 6")
+	_check(int(migrated.get("save_version", 0)) == 7, "save_version sube hasta 7")
 	_check(int((migrated["world"] as Dictionary).get("cycle_trash_collected", -1)) == 4, "restauración del ciclo = índices recogidos")
 	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
 	game_state.call("from_dict", migrated)
@@ -656,7 +658,7 @@ func _test_v3_migration() -> void:
 		"stats": {"lifetime_trash": 140, "play_time_seconds": 600.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v3)
-	_check(int(migrated.get("save_version", 0)) == 6, "save_version = 6")
+	_check(int(migrated.get("save_version", 0)) == 7, "save_version = 7")
 	game_state.call("from_dict", migrated)
 	_check(str(game_state.get("current_biome")) == "temperate_forest", "sigue en el bosque")
 	_check(int(game_state.get("seeds")) == 0 and (game_state.get("talents") as Dictionary).is_empty(), "sin Semillas ni talentos")
@@ -1045,7 +1047,7 @@ func _test_boss_gate_and_migration() -> void:
 		"rebirth": {"seeds": 3, "seeds_lifetime": 9, "talents": {}, "cycle_money_earned": 50.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", old)
-	_check(int(migrated.get("save_version", 0)) == 6, "v4 → v6")
+	_check(int(migrated.get("save_version", 0)) == 7, "v4 → v7")
 	_check(int(((migrated["rebirth"] as Dictionary)["restore_counts"] as Dictionary).get("temperate_forest", 0)) == 1, "los biomas ya restaurados cuentan una vez")
 	_check(not bool((migrated["bosses"] as Dictionary)["cleared"]), "el ciclo migrado trae su jefe")
 	_cleanup()
@@ -1205,7 +1207,7 @@ func _test_building_rules() -> void:
 	game_state.call("start_new_cycle", 0.0, {})
 	_check((game_state.get("buildings") as Array).is_empty(), "al renacer se reinician")
 	var migrated: Dictionary = game_state.call("migrate", {"save_version": 5, "world": {"planted_trees": []}})
-	_check(int(migrated.get("save_version", 0)) == 6 and (migrated["world"] as Dictionary).get("buildings", null) is Array, "v5 → v6 agrega la lista de construcciones")
+	_check(int(migrated.get("save_version", 0)) == 7 and (migrated["world"] as Dictionary).get("buildings", null) is Array, "v5 → v6 agrega la lista de construcciones")
 	_cleanup()
 
 
@@ -1286,7 +1288,7 @@ func _test_buildings_in_scene() -> void:
 	await create_timer(1.2).timeout
 	_check(int(game_state.call("stat_counter", "purifier_collected")) > absorbed_before, "la depuradora junta sola los residuos cercanos")
 	var rows: Array = main.call("_building_rows")
-	_check(rows.size() == 4, "la lista muestra encabezado, explicación, construir y la depuradora #1")
+	_check(rows.size() == 7, "la lista muestra la depuradora #1 y la sección de la cesta de frutas")
 	main.queue_free()
 	await process_frame
 	await process_frame
@@ -1342,6 +1344,146 @@ func _test_crosshair_flashlight_walls() -> void:
 		var box := (shape as CollisionShape3D).shape as BoxShape3D
 		tall = tall and box.size.y >= 20.0 and minf(box.size.x, box.size.z) >= 3.0
 	_check(walls.get_child_count() == 4 and tall, "las 4 paredes del borde son altas y gruesas")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_fruits_water_and_extras() -> void:
+	_begin("Frutas, reaparición, agua curva y extras de la interfaz")
+	var data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	var economy := _autoload("Economy")
+	var automation := _autoload("AutomationManager")
+	var progression := _autoload("ProgressionManager")
+	game_state.call("reset_to_defaults")
+	var fruits := data.get("fruits") as Array
+	_check(fruits.size() == 6, "6 frutas en fruits.json")
+	var all_effects := true
+	for fruit: Dictionary in fruits:
+		all_effects = all_effects and not (fruit.get("effects", []) as Array).is_empty() and not str(fruit.get("effect_text", "")).is_empty()
+	_check(all_effects, "cada fruta tiene su efecto y su descripción")
+	var basket := data.call("get_building", "fruit_basket") as Dictionary
+	_check(str(basket.get("kind", "")) == "basket" and int(basket.get("max_per_biome", 0)) == 1, "la cesta es una construcción única por bioma")
+	_check(not bool(progression.call("condition_met", basket.get("unlock", {}))), "sin el talento la cesta está bloqueada")
+	(game_state.get("talents") as Dictionary)["cesta_frutas"] = 1
+	_check(bool(progression.call("condition_met", basket.get("unlock", {}))), "el talento Cesta de frutas (Semillas) la desbloquea")
+	_check(float(economy.call("building_cost", "fruit_basket", 0)) == 0.0, "construirla es gratis")
+	# Efecto temporal: el butiá acelera al jugador mientras dura.
+	var walk := float(economy.call("current_stat", "walk_speed"))
+	(game_state.get("active_boosts") as Dictionary)["butia"] = 30.0
+	_check(_near(float(economy.call("current_stat", "walk_speed")), walk * 1.35, 0.001), "comer butiá da +35% de velocidad")
+	# Duración mejorable en la tienda.
+	var base_duration := float(economy.call("current_stat", "fruit_duration"))
+	game_state.call("set_upgrade_level", "fruit_duration", 2)
+	_check(_near(float(economy.call("current_stat", "fruit_duration")), base_duration + 30.0, 0.001), "Frutas maduras alarga la duración (+15 s por nivel)")
+	# El efecto activo se guarda (formato v7).
+	game_state.call("save_game")
+	game_state.call("reset_to_defaults")
+	_check((game_state.get("active_boosts") as Dictionary).is_empty(), "reiniciar borra los efectos")
+	game_state.call("load_game")
+	_check(_near(float((game_state.get("active_boosts") as Dictionary).get("butia", 0.0)), 30.0, 0.001), "los efectos activos se guardan y se cargan")
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	_check(saved is Dictionary and (saved as Dictionary).has("boosts"), "el guardado v7 incluye los efectos activos")
+	game_state.call("reset_to_defaults")
+	# Reaparición más rápida con la mejora Red de avisos.
+	var slow := float(automation.call("respawn_interval", 50))
+	game_state.call("set_upgrade_level", "respawn", 5)
+	var fast := float(automation.call("respawn_interval", 50))
+	_check(fast < slow * 0.65, "Red de avisos acorta la espera de reaparición (%.1f s → %.1f s)" % [slow, fast])
+	var vacuum := data.call("get_purchasable", "vacuum") as Dictionary
+	_check(float(vacuum.get("base_cost", 0.0)) >= 1500.0, "la aspiradora cuesta más ($1500)")
+	game_state.call("reset_to_defaults")
+	# Agua con orillas curvas: muchos puntos y sin tramos rectos largos.
+	var areas := data.call("water_areas") as Array
+	_check(not areas.is_empty(), "el bioma tiene cuerpos de agua")
+	var curved := true
+	var inside := true
+	for index in range(areas.size()):
+		var polygon := data.call("water_polygon", index) as PackedVector2Array
+		curved = curved and polygon.size() >= 40
+		var longest := 0.0
+		for i in range(polygon.size()):
+			longest = maxf(longest, polygon[i].distance_to(polygon[(i + 1) % polygon.size()]))
+		curved = curved and longest < 8.0
+		var centroid := Vector2.ZERO
+		for point in polygon:
+			centroid += point
+		centroid /= float(polygon.size())
+		var projected := data.call("water_project_inside", index, centroid + Vector2(500, 500), 0.6) as Vector2
+		inside = inside and Geometry2D.is_point_in_polygon(projected, polygon)
+	_check(curved, "las orillas son curvas (≥40 puntos, sin tramos rectos largos)")
+	_check(inside, "un residuo que deriva fuera vuelve dentro del agua")
+
+
+func _test_fruit_basket_in_scene() -> void:
+	_begin("Cesta de frutas, progreso de logros y ocultar mejoras al máximo")
+	var game_state := _autoload("GameState")
+	var data := _autoload("GameData")
+	game_state.call("reset_to_defaults")
+	game_state.set("tutorial_done", true)
+	(game_state.get("talents") as Dictionary)["cesta_frutas"] = 1
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	await physics_frame
+	var controller := main.get("build_controller") as Node
+	var spot := Vector2.INF
+	for x in range(-40, 41, 4):
+		for z in range(-40, 41, 4):
+			var candidate := Vector2(x, z)
+			if str(main.call("_building_placement_error", "fruit_basket", candidate)).is_empty() and not bool(controller.call("is_blocked", candidate)):
+				spot = candidate
+				break
+		if spot != Vector2.INF:
+			break
+	_check(spot != Vector2.INF, "hay lugar libre para la cesta")
+	if spot == Vector2.INF:
+		main.queue_free()
+		await process_frame
+		_cleanup()
+		return
+	main.call("_on_building_placed", "fruit_basket", spot, 0.0)
+	_check(int(game_state.call("building_count", "fruit_basket")) == 1, "la cesta se construye")
+	var buildings := game_state.get("buildings") as Array
+	var entry := buildings[0] as Dictionary
+	_check((entry.get("fruits", []) as Array).size() == 3, "trae 3 frutas")
+	var buildings_root := main.get("buildings_root") as Node
+	var actor := buildings_root.get_child(0) as Node3D
+	_check(str(actor.get("kind")) == "basket" and not bool(actor.get("collects")), "la cesta no junta residuos")
+	var player := main.get("player") as Node3D
+	player.global_position = Vector3(spot.x + 1.5, player.global_position.y, spot.y)
+	var hud := main.get("hud") as Node
+	main.call("_on_interact_requested")
+	_check(bool(hud.call("is_fruit_choice_open")), "E junto a la cesta abre la elección de fruta")
+	var chosen := str((entry.get("fruits", []) as Array)[0])
+	hud.call("_on_fruit_pressed", 0)
+	_check(not bool(hud.call("is_fruit_choice_open")), "elegir cierra el panel")
+	_check((entry.get("fruits", []) as Array).size() == 2, "la fruta comida sale de la cesta")
+	var boosts := game_state.get("active_boosts") as Dictionary
+	_check(boosts.has(chosen) and _near(float(boosts[chosen]), 45.0, 0.01), "su efecto queda activo 45 s")
+	var regrow := float((data.get("basket_rules") as Dictionary).get("regrow_seconds", 75.0))
+	main.call("_tick_fruits", regrow + 1.0)
+	_check((entry.get("fruits", []) as Array).size() == 3, "con el tiempo vuelve a crecer una fruta")
+	_check(boosts.is_empty(), "y el efecto se termina")
+	# Progreso de los logros.
+	var rows := main.call("_achievement_rows") as Array
+	var with_progress := 0
+	for row: Dictionary in rows:
+		if row.has("ratio") and not str(row.get("progress_text", "")).is_empty():
+			with_progress += 1
+	_check(with_progress == rows.size() and not rows.is_empty(), "cada logro muestra cuánto falta")
+	# Ocultar las mejoras al máximo.
+	game_state.call("set_upgrade_level", "vacuum", 1)
+	var toggle := hud.get("hide_maxed_toggle") as CheckBox
+	toggle.button_pressed = true
+	main.call("_refresh_upgrades")
+	var vacuum_button := (hud.get("upgrade_buttons") as Dictionary).get("vacuum") as Button
+	_check(vacuum_button != null and not vacuum_button.visible, "con la opción activa la aspiradora al máximo se oculta")
+	toggle.button_pressed = false
+	_check(vacuum_button != null and vacuum_button.visible, "y vuelve a verse al desmarcarla")
 	main.queue_free()
 	await process_frame
 	await process_frame

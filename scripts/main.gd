@@ -44,6 +44,9 @@ var _combo_time_left: float = 0.0
 var _hud_refresh_timer: float = 0.0
 var _tutorial_timer: float = 0.0
 var _rng := RandomNumberGenerator.new()
+## Cesta abierta en el panel de elegir fruta (-1 = ninguna).
+var _open_basket: int = -1
+var _boost_hud_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -127,6 +130,7 @@ func _process(delta: float) -> void:
 	_update_boss_hud()
 	hud.update_crosshair(player.aim_state, player.vacuum_active, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not player.build_mode)
 	_process_tutorial(delta)
+	_tick_fruits(delta)
 	_hud_refresh_timer -= delta
 	if _hud_refresh_timer <= 0.0:
 		_hud_refresh_timer = HUD_REFRESH_SECONDS
@@ -192,6 +196,7 @@ func _create_hud() -> void:
 func _connect_systems() -> void:
 	player.inventory_changed.connect(_on_inventory_changed)
 	player.deposit_requested.connect(_on_deposit_requested)
+	player.interact_requested.connect(_on_interact_requested)
 	player.collect_requested.connect(_on_collect_requested)
 	player.plant_requested.connect(_on_plant_requested)
 	player.photo_requested.connect(_on_photo_requested)
@@ -219,6 +224,7 @@ func _connect_systems() -> void:
 	hud.panel_opened.connect(_refresh_panel)
 	hud.build_requested.connect(_on_build_requested)
 	hud.building_upgrade_requested.connect(_upgrade_building)
+	hud.fruit_chosen.connect(_on_fruit_chosen)
 	build_controller.status_changed.connect(hud.update_build_status)
 	build_controller.placement_requested.connect(_on_building_placed)
 	build_controller.placement_rejected.connect(func(reason: String) -> void:
@@ -715,11 +721,27 @@ func _refresh_bestiary() -> void:
 func _achievement_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for achievement in GameData.achievements:
+		var condition: Dictionary = achievement.get("condition", {})
+		var target := maxf(1.0, float(condition.get("value", 1)))
+		var current := minf(ProgressionManager.condition_current(condition), target)
 		rows.append({
 			"name": achievement.get("name", ""), "description": achievement.get("description", ""),
 			"unlocked": GameState.achievements.has(str(achievement.get("id", ""))),
+			"ratio": current / target,
+			"progress_text": _progress_text(str(condition.get("type", "")), current, target),
 		})
 	return rows
+
+
+## "3 / 10", "45% / 100%" o "$1.2K / $100K" según qué mide la condición.
+func _progress_text(condition_type: String, current: float, target: float) -> String:
+	match condition_type:
+		"lifetime_money":
+			return "%s / %s" % [Economy.format_money(current), Economy.format_money(target)]
+		"restoration_percent":
+			return "%d%% / %d%%" % [int(current), int(target)]
+		_:
+			return "%s / %s" % [Economy.format_number(floorf(current)), Economy.format_number(target)]
 
 
 func _talent_branches() -> Array[Dictionary]:
@@ -988,6 +1010,8 @@ func _spawn_building(index: int) -> TRushBuilding:
 	building.rotation.y = float(entry.get("rot", 0.0))
 	building.collect_wanted.connect(_on_building_collect)
 	building.trash_absorbed.connect(_on_building_absorbed)
+	if building.kind == "basket":
+		building.set_fruits(entry.get("fruits", []))
 	return building
 
 
@@ -1018,7 +1042,10 @@ func _on_build_requested(building_id: String) -> void:
 	# Primero el panel: el controlador ya emite el primer estado (verde/rojo) al empezar.
 	hud.show_build_mode(tr(str(definition.get("name", building_id))))
 	build_controller.start(definition)
-	hud.show_message(tr("Apuntá a la orilla del agua: en verde se puede construir, en rojo no."))
+	if bool(definition.get("placement", {}).get("needs_water", false)):
+		hud.show_message(tr("Apunta a la orilla del agua: en verde se puede construir, en rojo no."))
+	else:
+		hud.show_message(tr("Apunta a un lugar libre: en verde se puede construir, en rojo no."))
 
 
 func _on_building_placed(building_id: String, location: Vector2, rotation_y: float) -> void:
@@ -1034,13 +1061,20 @@ func _on_building_placed(building_id: String, location: Vector2, rotation_y: flo
 		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(cost))
 		return
 	var index := GameState.add_building(building_id, location, rotation_y)
+	var is_basket := str(GameData.get_building(building_id).get("kind", "")) == "basket"
+	if is_basket:
+		GameState.buildings[index]["fruits"] = _random_fruits(int(GameData.basket_rules.get("slots", 3)))
+		GameState.buildings[index]["regrow"] = 0.0
 	var building := _spawn_building(index)
 	building.pulse()
 	GameState.increment_stat("buildings_built")
 	AudioManager.play_sfx("build_place")
 	TRushFX.burst(self, building.global_position + Vector3(0, 1.5, 0), LEAF_COLOR, 28, 2.0)
 	var name_text := tr(str(GameData.get_building(building_id).get("name", building_id)))
-	hud.show_message(tr("Construiste: %s (-%s). Mejorala desde Automatización.") % [name_text, Economy.format_money(cost)])
+	if is_basket:
+		hud.show_message(tr("Construiste la %s. Acércate y presiona E para elegir una fruta.") % name_text.to_lower())
+	else:
+		hud.show_message(tr("Construiste: %s (-%s). Mejórala desde Automatización.") % [name_text, Economy.format_money(cost)])
 	hud.set_buildings(_building_rows())
 	ProgressionManager.evaluate()
 	GameState.save_game()
@@ -1109,6 +1143,9 @@ func _building_rows() -> Array[Dictionary]:
 		elif built >= maximum:
 			build_row["text"] = "%s\n%s" % [tr("Construir %s") % display_name, tr("Máximo por bioma alcanzado")]
 			build_row["disabled"] = true
+		elif str(definition.get("kind", "")) == "basket":
+			build_row["text"] = "🧺  %s   ·   %s\n%s" % [tr("Construir %s") % display_name, tr("Gratis"), tr("Trae %d frutas: eliges 1 y te da un efecto temporal") % int(GameData.basket_rules.get("slots", 3))]
+			build_row["disabled"] = build_controller.active
 		else:
 			var cost := Economy.building_cost(building_id, built)
 			build_row["text"] = "🏗  %s   ·   %s\n%s" % [tr("Construir %s") % display_name, Economy.format_money(cost), tr("Ingreso %s · junta residuos cerca") % Economy.format_rate(AutomationManager.building_income_at(building_id, 1))]
@@ -1120,6 +1157,11 @@ func _building_rows() -> Array[Dictionary]:
 			if str(entry.get("id", "")) != building_id:
 				continue
 			number += 1
+			if str(definition.get("kind", "")) == "basket":
+				var fruit_count := (entry.get("fruits", []) as Array).size()
+				rows.append({"kind": "upgrade", "id": building_id, "index": i, "disabled": true,
+					"text": "%s #%d · %s\n%s" % [display_name, number, tr("%d / %d frutas") % [fruit_count, int(GameData.basket_rules.get("slots", 3))], tr("Acércate y presiona E para elegir una fruta")]})
+				continue
 			var level := int(entry.get("level", 1))
 			var upgrade_cost := Economy.building_upgrade_cost(building_id, level)
 			var row := {"kind": "upgrade", "id": building_id, "index": i}
@@ -1132,6 +1174,158 @@ func _building_rows() -> Array[Dictionary]:
 				row["disabled"] = upgrade_cost > GameState.money
 			rows.append(row)
 	return rows
+
+
+# --- Cesta de frutas -------------------------------------------------------
+
+## Frutas distintas al azar para llenar una cesta nueva.
+func _random_fruits(count: int) -> Array:
+	var ids: Array = []
+	for fruit in GameData.fruits:
+		ids.append(str(fruit.get("id", "")))
+	ids.shuffle()
+	return ids.slice(0, mini(count, ids.size()))
+
+
+## Una fruta al azar, preferentemente una que la cesta todavía no tenga.
+func _random_fruit_id(exclude: Array) -> String:
+	var options: Array[String] = []
+	for fruit in GameData.fruits:
+		var fruit_id := str(fruit.get("id", ""))
+		if not exclude.has(fruit_id):
+			options.append(fruit_id)
+	if options.is_empty():
+		for fruit in GameData.fruits:
+			options.append(str(fruit.get("id", "")))
+	if options.is_empty():
+		return ""
+	return options[_rng.randi_range(0, options.size() - 1)]
+
+
+## Rebrote de las cestas y cuenta regresiva de los efectos activos.
+func _tick_fruits(delta: float) -> void:
+	var slots := int(GameData.basket_rules.get("slots", 3))
+	var regrow_seconds := maxf(1.0, float(GameData.basket_rules.get("regrow_seconds", 75.0)))
+	var regrown := false
+	for i in range(GameState.buildings.size()):
+		var entry := GameState.buildings[i]
+		if str(GameData.get_building(str(entry.get("id", ""))).get("kind", "")) != "basket":
+			continue
+		var fruits: Array = entry.get("fruits", [])
+		if fruits.size() >= slots:
+			continue
+		entry["regrow"] = float(entry.get("regrow", 0.0)) + delta
+		if float(entry["regrow"]) < regrow_seconds:
+			continue
+		entry["regrow"] = 0.0
+		var fruit_id := _random_fruit_id(fruits)
+		if fruit_id.is_empty():
+			continue
+		fruits.append(fruit_id)
+		entry["fruits"] = fruits
+		regrown = true
+		var actor := _building_actor(i)
+		if actor != null:
+			actor.set_fruits(fruits)
+			actor.pulse()
+	if regrown:
+		hud.set_buildings(_building_rows())
+	if GameState.active_boosts.is_empty():
+		return
+	var expired: Array[String] = []
+	for fruit_id: Variant in GameState.active_boosts.keys():
+		var left := float(GameState.active_boosts[fruit_id]) - delta
+		GameState.active_boosts[fruit_id] = left
+		if left <= 0.0:
+			expired.append(str(fruit_id))
+	for fruit_id in expired:
+		GameState.active_boosts.erase(fruit_id)
+		hud.show_message(tr("Se terminó el efecto de %s.") % tr(str(GameData.get_fruit(fruit_id).get("name", fruit_id))))
+	if not expired.is_empty():
+		_apply_upgrades()
+	_boost_hud_timer -= delta
+	if _boost_hud_timer <= 0.0 or not expired.is_empty():
+		_boost_hud_timer = 0.25
+		_refresh_boosts_hud()
+
+
+func _refresh_boosts_hud() -> void:
+	var parts := PackedStringArray()
+	for fruit_id: Variant in GameState.active_boosts:
+		var fruit := GameData.get_fruit(str(fruit_id))
+		parts.append("● %s · %d s\n   %s" % [tr(str(fruit.get("name", fruit_id))), int(ceil(float(GameState.active_boosts[fruit_id]))), tr(str(fruit.get("effect_text", "")))])
+	hud.update_boosts("\n".join(parts))
+
+
+## Índice de la cesta más cercana al alcance del jugador (-1 si no hay).
+func _nearest_basket() -> int:
+	var best := -1
+	var best_distance := float(GameData.basket_rules.get("interact_radius", 3.2))
+	var feet := Vector2(player.global_position.x, player.global_position.z)
+	for node in buildings_root.get_children():
+		var building := node as TRushBuilding
+		if building == null or building.kind != "basket" or building.index < 0:
+			continue
+		var distance := feet.distance_to(Vector2(building.global_position.x, building.global_position.z))
+		if distance <= best_distance:
+			best_distance = distance
+			best = building.index
+	return best
+
+
+## E cerca de una cesta: abre la elección de fruta.
+func _on_interact_requested() -> void:
+	if build_controller.active or hud.is_fruit_choice_open():
+		return
+	var index := _nearest_basket()
+	if index < 0:
+		return
+	var entry := GameState.buildings[index]
+	var fruits: Array = entry.get("fruits", [])
+	if fruits.is_empty():
+		var regrow_seconds := float(GameData.basket_rules.get("regrow_seconds", 75.0))
+		hud.show_message(tr("La cesta está vacía: la próxima fruta crece en %d s.") % int(ceil(regrow_seconds - float(entry.get("regrow", 0.0)))))
+		return
+	_open_basket = index
+	var options: Array[Dictionary] = []
+	for slot in range(fruits.size()):
+		var fruit := GameData.get_fruit(str(fruits[slot]))
+		options.append({"slot": slot, "name": tr(str(fruit.get("name", fruits[slot]))),
+			"effect": tr(str(fruit.get("effect_text", ""))),
+			"color": GameData.to_color(fruit.get("color", []), Color.WHITE)})
+	hud.show_fruit_choice(options, Economy.current_stat("fruit_duration"))
+
+
+## Come la fruta elegida: su efecto dura `fruit_duration` segundos (no se acumula, se renueva).
+func _on_fruit_chosen(slot: int) -> void:
+	var index := _open_basket
+	_open_basket = -1
+	if index < 0 or index >= GameState.buildings.size():
+		return
+	var entry := GameState.buildings[index]
+	var fruits: Array = entry.get("fruits", [])
+	if slot < 0 or slot >= fruits.size():
+		return
+	var fruit_id := str(fruits[slot])
+	fruits.remove_at(slot)
+	entry["fruits"] = fruits
+	var fruit := GameData.get_fruit(fruit_id)
+	var duration := Economy.current_stat("fruit_duration")
+	GameState.active_boosts[fruit_id] = maxf(float(GameState.active_boosts.get(fruit_id, 0.0)), duration)
+	GameState.increment_stat("fruits_eaten")
+	_apply_upgrades()
+	var color := GameData.to_color(fruit.get("color", []), LEAF_COLOR)
+	var actor := _building_actor(index)
+	if actor != null:
+		actor.set_fruits(fruits)
+		actor.pulse()
+		TRushFX.burst(self, actor.global_position + Vector3(0, 1.2, 0), color, 18, 1.4)
+	AudioManager.play_sfx("purchase")
+	hud.show_message(tr("Comiste %s: %s durante %d s.") % [tr(str(fruit.get("name", fruit_id))), tr(str(fruit.get("effect_text", ""))), int(round(duration))])
+	_refresh_boosts_hud()
+	hud.set_buildings(_building_rows())
+	ProgressionManager.evaluate()
+	GameState.save_game()
 
 
 ## Cartel de la compostera junto a la estación.

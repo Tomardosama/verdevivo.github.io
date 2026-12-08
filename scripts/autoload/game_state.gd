@@ -9,7 +9,7 @@ signal money_changed(amount: float)
 signal game_saved
 signal game_loaded
 
-const SAVE_VERSION: int = 6
+const SAVE_VERSION: int = 7
 const DEFAULT_SAVE_PATH := "user://trush_save.json"
 const DEFAULT_LEGACY_SAVE_PATH := "user://trush_save.cfg"
 ## Los residuos que reaparecen usan ids desde aquí para no chocar con los iniciales.
@@ -41,6 +41,8 @@ var compost_stock: float = 0.0
 var planted_trees: Array[Vector2] = []
 ## Construcciones del ciclo: {"id", "x", "z", "rot", "level"} (se pierden al renacer).
 var buildings: Array[Dictionary] = []
+## Frutas comidas con efecto activo: id de fruta → segundos que le quedan.
+var active_boosts: Dictionary = {}
 var lifetime_trash: int = 0
 var is_day: bool = true
 var phase_time: float = 0.0
@@ -115,6 +117,7 @@ func reset_to_defaults() -> void:
 	compost_stock = 0.0
 	planted_trees.clear()
 	buildings.clear()
+	active_boosts = {}
 	lifetime_trash = 0
 	is_day = true
 	phase_time = 0.0
@@ -269,6 +272,7 @@ func start_new_cycle(starting_money: float, starting_upgrades: Dictionary) -> vo
 	compost_stock = 0.0
 	planted_trees.clear()
 	buildings.clear()
+	active_boosts = {}
 	is_day = true
 	phase_time = 0.0
 	money_changed.emit(money)
@@ -315,6 +319,7 @@ func to_dict() -> Dictionary:
 			"phase_time": phase_time,
 		},
 		"automation": {"compost_stock": compost_stock},
+		"boosts": active_boosts.duplicate(),
 		"stats": {"lifetime_trash": lifetime_trash, "play_time_seconds": play_time_seconds, "counters": stats.duplicate()},
 	}
 
@@ -372,11 +377,24 @@ func from_dict(data: Dictionary) -> void:
 	for entry: Variant in world.get("buildings", []):
 		if entry is Dictionary and not GameData.get_building(str((entry as Dictionary).get("id", ""))).is_empty():
 			var item: Dictionary = entry
-			add_building(str(item.get("id", "")), Vector2(float(item.get("x", 0.0)), float(item.get("z", 0.0))), float(item.get("rot", 0.0)), int(item.get("level", 1)))
+			var index := add_building(str(item.get("id", "")), Vector2(float(item.get("x", 0.0)), float(item.get("z", 0.0))), float(item.get("rot", 0.0)), int(item.get("level", 1)))
+			# Cesta de frutas: qué frutas tiene y cuánto falta para la próxima.
+			if item.get("fruits", null) is Array:
+				var basket_fruits: Array = []
+				for fruit_id: Variant in item["fruits"]:
+					if not GameData.get_fruit(str(fruit_id)).is_empty():
+						basket_fruits.append(str(fruit_id))
+				buildings[index]["fruits"] = basket_fruits
+				buildings[index]["regrow"] = maxf(0.0, float(item.get("regrow", 0.0)))
 	is_day = bool(world.get("is_day", true))
 	phase_time = maxf(0.0, float(world.get("phase_time", 0.0)))
 	var automation: Dictionary = data.get("automation", {})
 	compost_stock = maxf(0.0, float(automation.get("compost_stock", 0.0)))
+	var saved_boosts: Variant = data.get("boosts", {})
+	if saved_boosts is Dictionary:
+		for fruit_id: Variant in saved_boosts:
+			if not GameData.get_fruit(str(fruit_id)).is_empty() and float((saved_boosts as Dictionary)[fruit_id]) > 0.0:
+				active_boosts[str(fruit_id)] = float((saved_boosts as Dictionary)[fruit_id])
 	var saved_stats: Dictionary = data.get("stats", {})
 	lifetime_trash = int(saved_stats.get("lifetime_trash", collected_trash_indices.size()))
 	play_time_seconds = float(saved_stats.get("play_time_seconds", 0.0))
@@ -473,6 +491,8 @@ func migrate(data: Dictionary) -> Dictionary:
 		result = _migrate_v4_to_v5(result)
 	if int(result.get("save_version", 1)) < 6:
 		result = _migrate_v5_to_v6(result)
+	if int(result.get("save_version", 1)) < 7:
+		result = _migrate_v6_to_v7(result)
 	if int(result.get("save_version", SAVE_VERSION)) > SAVE_VERSION:
 		push_warning("GameState: el guardado es de una versión más nueva del juego.")
 	return result
@@ -598,4 +618,13 @@ func _migrate_v5_to_v6(old: Dictionary) -> Dictionary:
 		world["buildings"] = []
 	result["world"] = world
 	result["save_version"] = 6
+	return result
+
+
+## v7: Cesta de frutas. Aparecen los efectos activos de las frutas (vacío al migrar).
+func _migrate_v6_to_v7(old: Dictionary) -> Dictionary:
+	var result := old.duplicate(true)
+	if not result.has("boosts"):
+		result["boosts"] = {}
+	result["save_version"] = 7
 	return result

@@ -78,7 +78,7 @@
       "id": "vacuum",
       "name": "Aspiradora",
       "description": "Mantené apretado el clic (o RT) para aspirar los residuos que tenés adelante. También daña a las montañas de basura.",
-      "base_cost": 600,
+      "base_cost": 1500,
       "growth": 1.15,
       "max_level": 1,
       "unlock": {
@@ -151,6 +151,27 @@
       }
     },
     {
+      "id": "respawn",
+      "name": "Red de avisos",
+      "description": "Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.",
+      "base_cost": 250,
+      "growth": 1.24,
+      "max_level": 12,
+      "effects": [
+        {
+          "stat": "respawn_speed",
+          "op": "percent",
+          "value": 0.15
+        }
+      ],
+      "display": {
+        "stat": "respawn_speed",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": " reaparición"
+      }
+    },
+    {
       "id": "range",
       "name": "Alcance de recolección",
       "description": "Recogés residuos desde más lejos.",
@@ -211,6 +232,32 @@
         "decimals": 0,
         "prefix": "",
         "suffix": " h"
+      }
+    },
+    {
+      "id": "fruit_duration",
+      "name": "Frutas maduras",
+      "description": "Las frutas de la cesta rinden más: sus efectos duran más tiempo.",
+      "base_cost": 400,
+      "growth": 1.3,
+      "max_level": 10,
+      "unlock": {
+        "type": "talent",
+        "id": "cesta_frutas",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "fruit_duration",
+          "op": "add",
+          "value": 15
+        }
+      ],
+      "display": {
+        "stat": "fruit_duration",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s por fruta"
       }
     }
   ]

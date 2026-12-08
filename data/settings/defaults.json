@@ -10,6 +10,7 @@
   "quality": 2,
   "fullscreen": false,
   "language": "es",
+  "hide_maxed_upgrades": false,
   "ranges": {
     "mouse_sensitivity": [0.0005, 0.008],
     "fov": [60.0, 110.0]

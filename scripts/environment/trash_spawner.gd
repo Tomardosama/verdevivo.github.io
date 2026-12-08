@@ -323,8 +323,9 @@ func _drift(delta: float, speed: float) -> void:
 			location.x = rect.position.x
 		elif location.x < rect.position.x:
 			location.x = rect.end.x
-		location.z = clampf(location.z, rect.position.y, rect.end.y)
-		trash.move_to(location)
+		# El agua tiene orillas curvas: lo que se sale vuelve al agua más cercana.
+		var inside := GameData.water_project_inside(trash.water_index, Vector2(location.x, location.z))
+		trash.move_to(Vector3(inside.x, location.y, inside.y))
 
 
 ## Costa: la marea deja una línea de residuos en la orilla (puede pasar el máximo simultáneo).

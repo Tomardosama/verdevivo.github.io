@@ -91,6 +91,10 @@ func stat_value(stat: String, levels: Dictionary) -> float:
 		_accumulate(totals, upgrade.get("effects", []), stat, int(levels.get(upgrade.get("id", ""), 0)))
 	for talent in GameData.talents:
 		_accumulate(totals, talent.get("effects", []), stat, int(GameState.talents.get(talent.get("id", ""), 0)))
+	# Frutas de la cesta: efectos temporales activos.
+	for fruit_id: Variant in GameState.active_boosts:
+		if float(GameState.active_boosts[fruit_id]) > 0.0:
+			_accumulate(totals, GameData.get_fruit(str(fruit_id)).get("effects", []), stat, 1)
 	if not GameState.species_photographed.is_empty() and stat != "species_bonus_multiplier":
 		var bonus_scale := species_bonus_scale()
 		for species_id in GameState.species_photographed:

@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS_PATH := "user://settings.cfg"
 const SECTION := "settings"
 const KEYS: Array[String] = [
 	"mouse_sensitivity", "gamepad_look_speed", "invert_y", "fov", "master_volume", "music_volume",
-	"sfx_volume", "ambient_volume", "quality", "fullscreen", "language",
+	"sfx_volume", "ambient_volume", "quality", "fullscreen", "language", "hide_maxed_upgrades",
 ]
 const BUS_FOR_VOLUME := {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX", "ambient_volume": "Ambient"}
 

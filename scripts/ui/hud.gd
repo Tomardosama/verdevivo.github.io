@@ -12,6 +12,8 @@ signal panel_opened(panel_id: String)
 ## Construcciones: entrar al modo construir o mejorar la construcción número `index`.
 signal build_requested(building_id: String)
 signal building_upgrade_requested(index: int)
+## Cesta de frutas: el jugador eligió la fruta del hueco `slot`.
+signal fruit_chosen(slot: int)
 
 const BUY_MAX: int = -1
 const MESSAGE_DURATION: float = 3.8
@@ -48,11 +50,17 @@ var _building_buttons: Array[Button] = []
 var build_panel: PanelContainer
 var build_title_label: Label
 var build_status_label: Label
+var fruit_panel: PanelContainer
+var fruit_box: VBoxContainer
+var boosts_label: Label
 var tab_buttons: Dictionary = {}
 var offline_panel: PanelContainer
 var offline_label: Label
 var upgrade_buttons: Dictionary = {}
 var buy_mode_buttons: Dictionary = {}
+var hide_maxed_toggle: CheckBox
+## Ids de mejoras/automatizaciones que ya están al máximo (para ocultarlas).
+var _maxed_ids: Dictionary = {}
 var bestiary_panel: PanelContainer
 var bestiary_list: VBoxContainer
 var stats_panel: PanelContainer
@@ -119,13 +127,17 @@ func _ready() -> void:
 	income_label = _make_label("", 14, Color(0.62, 0.90, 0.62))
 	combo_label = _make_label("", 16, Color(1.0, 0.84, 0.40))
 	combo_label.visible = false
+	boosts_label = _make_label("", 14, Color(1.0, 0.72, 0.42))
+	boosts_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	boosts_label.custom_minimum_size = Vector2(COLUMN_WIDTH - 32, 0)
+	boosts_label.visible = false
 	bag_label = _make_label("", 18)
 	progress_label = _make_label("", 17)
 	phase_label = _make_label("", 17)
 	mission_label = _make_label("", 14)
 	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mission_label.custom_minimum_size = Vector2(COLUMN_WIDTH - 32, 0)
-	for label in [biome_label, money_label, seeds_label, income_label, combo_label, progress_label, phase_label, mission_label]:
+	for label in [biome_label, money_label, seeds_label, income_label, combo_label, boosts_label, progress_label, phase_label, mission_label]:
 		status_box.add_child(label)
 
 	var upgrades_panel := _make_panel()
@@ -161,6 +173,15 @@ func _ready() -> void:
 		mode_button.pressed.connect(_on_buy_mode_pressed.bind(mode))
 		mode_row.add_child(mode_button)
 		buy_mode_buttons[mode] = mode_button
+	hide_maxed_toggle = CheckBox.new()
+	hide_maxed_toggle.text = tr("Ocultar al máximo")
+	hide_maxed_toggle.add_theme_font_size_override("font_size", 12)
+	hide_maxed_toggle.tooltip_text = tr("Oculta las mejoras que ya llegaron a su nivel máximo.")
+	hide_maxed_toggle.button_pressed = Settings.get_bool("hide_maxed_upgrades")
+	hide_maxed_toggle.toggled.connect(func(on: bool) -> void:
+		Settings.set_value("hide_maxed_upgrades", on)
+		_apply_maxed_visibility())
+	mode_row.add_child(hide_maxed_toggle)
 	shop_scroll = ScrollContainer.new()
 	shop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -184,6 +205,7 @@ func _ready() -> void:
 	scroll_box.add_child(building_box)
 	_show_tab("upgrades")
 	_build_build_panel(root)
+	_build_fruit_panel(root)
 	rebirth_button = _make_button(tr("🌱  RENACER DEL BIOMA"))
 	rebirth_button.pressed.connect(toggle_panel.bind("rebirth"))
 	shop_box.add_child(rebirth_button)
@@ -417,6 +439,7 @@ func refresh_upgrades(rows: Array[Dictionary]) -> void:
 			continue
 		var title := "%s · %s %d" % [display_name, tr("Nv."), int(row.get("level", 0))]
 		if bool(row.get("maxed", false)):
+			_maxed_ids[str(row.get("id", ""))] = true
 			button.text = "%s  (%s)\n%s" % [title, tr("MÁX."), row.get("current_text", "")]
 			button.disabled = true
 			continue
@@ -424,6 +447,7 @@ func refresh_upgrades(rows: Array[Dictionary]) -> void:
 		var quantity_text := "  +%d" % quantity if quantity > 1 else ""
 		button.text = "%s%s\n%s → %s   ·   %s" % [title, quantity_text, row.get("current_text", ""), row.get("next_text", ""), row.get("cost_text", "")]
 		button.disabled = not bool(row.get("affordable", false))
+	_apply_maxed_visibility()
 
 
 # --- Construcciones ------------------------------------------------------
@@ -511,6 +535,72 @@ func _build_build_panel(root: Control) -> void:
 	var help := _make_label(tr("Clic izq.: construir   ·   R / rueda: girar   ·   Clic der. / Esc: cancelar"), 13, MUTED_COLOR)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(help)
+
+
+# --- Cesta de frutas -----------------------------------------------------
+
+func _build_fruit_panel(root: Control) -> void:
+	fruit_panel = _make_panel(Vector2(520, 0))
+	fruit_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	fruit_panel.offset_left = -260
+	fruit_panel.offset_right = 260
+	fruit_panel.offset_top = -170
+	fruit_panel.visible = false
+	root.add_child(fruit_panel)
+	fruit_box = VBoxContainer.new()
+	fruit_box.add_theme_constant_override("separation", 10)
+	fruit_panel.add_child(fruit_box)
+
+
+## Muestra las frutas de la cesta para elegir una. Cada opción: {slot, name, effect, color}.
+func show_fruit_choice(options: Array[Dictionary], duration_seconds: float) -> void:
+	_clear(fruit_box)
+	var title := _make_label(tr("CESTA DE FRUTAS"), 22, GOLD_COLOR)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fruit_box.add_child(title)
+	var hint := TRushUI.wrapped_label(tr("Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.") % int(round(duration_seconds)), 15, MUTED_COLOR)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fruit_box.add_child(hint)
+	for option in options:
+		var button := _make_button("●  %s
+%s" % [str(option.get("name", "")), str(option.get("effect", ""))])
+		button.custom_minimum_size = Vector2(0, 58)
+		button.add_theme_color_override("font_color", (option.get("color", Color.WHITE) as Color).lerp(Color.WHITE, 0.35))
+		button.pressed.connect(_on_fruit_pressed.bind(int(option.get("slot", 0))))
+		fruit_box.add_child(button)
+	var close_button := _make_button(tr("Ahora no"))
+	close_button.pressed.connect(hide_fruit_choice)
+	fruit_box.add_child(close_button)
+	fruit_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func hide_fruit_choice() -> void:
+	if fruit_panel == null or not fruit_panel.visible:
+		return
+	fruit_panel.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func is_fruit_choice_open() -> bool:
+	return fruit_panel != null and fruit_panel.visible
+
+
+func _on_fruit_pressed(slot: int) -> void:
+	hide_fruit_choice()
+	fruit_chosen.emit(slot)
+
+
+## Efectos de frutas activos con los segundos que les quedan (vacío = se oculta).
+func update_boosts(text: String) -> void:
+	boosts_label.visible = not text.is_empty()
+	boosts_label.text = text
+
+
+func _apply_maxed_visibility() -> void:
+	var hide_maxed := hide_maxed_toggle != null and hide_maxed_toggle.button_pressed
+	for upgrade_id: Variant in upgrade_buttons:
+		(upgrade_buttons[upgrade_id] as Button).visible = not (hide_maxed and _maxed_ids.has(upgrade_id))
 
 
 func _show_tab(tab: String) -> void:
@@ -793,6 +883,20 @@ func set_achievements(rows: Array[Dictionary]) -> void:
 		var done := bool(row.get("unlocked", false))
 		var line := _wrapped_label("%s  %s\n%s" % ["🏆" if done else "🔒", tr(str(row.get("name", ""))), tr(str(row.get("description", "")))], 14, GOLD_COLOR if done else MUTED_COLOR)
 		achievements_list.add_child(line)
+		if done:
+			continue
+		# Progreso: barra + "actual / objetivo" para saber cuánto falta.
+		var progress_row := HBoxContainer.new()
+		progress_row.add_theme_constant_override("separation", 8)
+		achievements_list.add_child(progress_row)
+		var bar := _make_bar(Color(0.45, 0.78, 0.45))
+		bar.custom_minimum_size = Vector2(0, 10)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = 1.0
+		bar.value = clampf(float(row.get("ratio", 0.0)), 0.0, 1.0)
+		progress_row.add_child(bar)
+		progress_row.add_child(_make_label(str(row.get("progress_text", "")), 12, MUTED_COLOR))
 
 
 # --- Talentos ------------------------------------------------------------

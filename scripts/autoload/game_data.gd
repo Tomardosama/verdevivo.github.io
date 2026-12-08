@@ -14,6 +14,7 @@ const TUTORIAL_PATH := "res://data/tutorial/tutorial.json"
 const MODELS_PATH := "res://data/art/models.json"
 const BOSSES_PATH := "res://data/bosses/bosses.json"
 const BUILDINGS_PATH := "res://data/buildings/buildings.json"
+const FRUITS_PATH := "res://data/fruits/fruits.json"
 const DEFAULT_BIOME_ID := "temperate_forest"
 
 var economy: Dictionary = {}
@@ -42,10 +43,18 @@ var models: Dictionary = {}
 var bosses: Array[Dictionary] = []
 ## data/buildings/buildings.json: construcciones que el jugador coloca en el mapa.
 var buildings: Array[Dictionary] = []
+## data/fruits/fruits.json: frutas de la cesta (efecto temporal) y reglas de la cesta.
+var fruits: Array[Dictionary] = []
+var basket_rules: Dictionary = {}
 var boss_rules: Dictionary = {}
 var player_rules: Dictionary = {}
 ## Todos los jefes y fragmentos por id (los fragmentos llevan "root" con el id del jefe).
 var _boss_index: Dictionary = {}
+## Contorno curvo de cada área de agua del bioma activo (índice → PackedVector2Array).
+var _water_polygons: Dictionary = {}
+const WATER_POINTS: int = 72
+## Ola de la orilla del mar: el agua profunda empieza entre 0 y SHORE_WAVE m adentro del rectángulo.
+const SHORE_WAVE: float = 5.0
 var is_loaded: bool = false
 
 
@@ -74,6 +83,9 @@ func load_all() -> void:
 	tutorial_steps = _dictionary_list(_as_dictionary(read_json(TUTORIAL_PATH)).get("steps", []))
 	models = _as_dictionary(read_json(MODELS_PATH))
 	buildings = _dictionary_list(_as_dictionary(read_json(BUILDINGS_PATH)).get("buildings", []))
+	var fruit_data := _as_dictionary(read_json(FRUITS_PATH))
+	fruits = _dictionary_list(fruit_data.get("fruits", []))
+	basket_rules = _as_dictionary(fruit_data.get("basket", {}))
 	var boss_data := _as_dictionary(read_json(BOSSES_PATH))
 	bosses = _dictionary_list(boss_data.get("bosses", []))
 	boss_rules = _as_dictionary(boss_data.get("rules", {}))
@@ -105,6 +117,7 @@ func set_biome(biome_id: String) -> void:
 		biome_id = DEFAULT_BIOME_ID
 	biome = biome_defs.get(biome_id, {})
 	species = species_of(biome_id)
+	_water_polygons.clear()
 
 
 func current_biome_id() -> String:
@@ -159,6 +172,10 @@ func get_automation(automation_id: String) -> Dictionary:
 
 func get_building(building_id: String) -> Dictionary:
 	return _find_by_id(buildings, building_id)
+
+
+func get_fruit(fruit_id: String) -> Dictionary:
+	return _find_by_id(fruits, fruit_id)
 
 
 ## Busca una mejora o una automatización por id.
@@ -296,25 +313,123 @@ func water_areas() -> Array[Dictionary]:
 
 
 ## Índice del área de agua que contiene (x, z), o -1. Con `deep_only` solo cuenta el agua profunda.
+## Usa el contorno curvo (water_polygon), que siempre cabe dentro del rectángulo del JSON.
 func water_area_index(x: float, z: float, deep_only: bool = false) -> int:
 	var areas := water_areas()
+	var point := Vector2(x, z)
 	for i in range(areas.size()):
 		var area := areas[i]
 		if deep_only and not bool(area.get("deep", false)):
 			continue
-		if water_rect(area).has_point(Vector2(x, z)):
+		if water_rect(area).has_point(point) and Geometry2D.is_point_in_polygon(point, water_polygon(i)):
 			return i
 	return -1
 
 
-## Distancia en metros al área de agua más cercana (0 si está adentro; INF si el bioma no tiene agua).
+## Contorno curvo del área de agua `index` (sentido antihorario, dentro de su rectángulo).
+## - Lagunas (casi cuadradas): una mancha redondeada con bordes ondulados.
+## - Arroyos y cañadas (alargados): una franja que serpentea, con las puntas redondeadas.
+## - Mar (agua profunda): el rectángulo, con la orilla hacia el mapa en olas suaves.
+## La forma sale del id del área: siempre es la misma para el mismo bioma.
+func water_polygon(index: int) -> PackedVector2Array:
+	if _water_polygons.has(index):
+		return _water_polygons[index]
+	var areas := water_areas()
+	var polygon := PackedVector2Array()
+	if index < 0 or index >= areas.size():
+		return polygon
+	var area := areas[index]
+	var rect := water_rect(area)
+	var center := rect.get_center()
+	var half := rect.size * 0.5
+	var phase := float(hash(str(area.get("id", ""))) % 1000) * 0.0123
+	if bool(area.get("deep", false)):
+		polygon = _sea_polygon(rect, phase)
+	else:
+		var along_x := half.x >= half.y
+		var long_half := half.x if along_x else half.y
+		var short_half := half.y if along_x else half.x
+		var elongated := long_half > short_half * 2.0
+		for i in range(WATER_POINTS):
+			var angle := TAU * float(i) / WATER_POINTS
+			var c := cos(angle)
+			var s := sin(angle)
+			# Superelipse (rectángulo de puntas redondeadas) en coordenadas -1..1.
+			var u := signf(c) * pow(absf(c), 0.5)
+			var v := signf(s) * pow(absf(s), 0.5)
+			var wobble := 0.07 * sin(angle * 3.0 + phase) + 0.05 * sin(angle * 5.0 + phase * 2.3)
+			var local := Vector2.ZERO
+			if elongated:
+				# Ancho al 70% y un serpenteo de hasta el 25% del ancho: nunca sale del rectángulo.
+				var along := u * (long_half - short_half * 0.2)
+				var across := v * short_half * (0.7 + wobble)
+				across += short_half * 0.25 * sin(along / long_half * PI * 2.0 + phase)
+				local = Vector2(along, across) if along_x else Vector2(across, along)
+			else:
+				# Laguna: casi una elipse (más redonda que la franja) con la orilla más irregular.
+				var round_u := signf(c) * pow(absf(c), 0.8)
+				var round_v := signf(s) * pow(absf(s), 0.8)
+				var scale := 0.82 + wobble * 1.4
+				local = Vector2(round_u * half.x, round_v * half.y) * scale
+			polygon.append(center + local)
+	_water_polygons[index] = polygon
+	return polygon
+
+
+func _sea_polygon(rect: Rect2, phase: float) -> PackedVector2Array:
+	var polygon := PackedVector2Array()
+	var center := rect.get_center()
+	# Lado del rectángulo que mira al centro del mapa: ahí va la orilla ondulada.
+	var toward := -center.normalized() if center.length() > 0.5 else Vector2(0, -1)
+	var corners := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
+	for i in range(4):
+		var from: Vector2 = corners[i]
+		var to: Vector2 = corners[(i + 1) % 4]
+		var mid := (from + to) * 0.5
+		var faces_map := (mid - center).normalized().dot(toward) > 0.9
+		if not faces_map:
+			polygon.append(from)
+			continue
+		var steps := maxi(8, int(from.distance_to(to) / 2.0))
+		for step in range(steps):
+			var t := float(step) / steps
+			var point := from.lerp(to, t)
+			var along := point.x + point.y
+			var wave := 0.5 + 0.3 * sin(along / 9.0 + phase) + 0.2 * sin(along / 4.3 + phase * 1.7)
+			polygon.append(point - toward * SHORE_WAVE * clampf(wave, 0.0, 1.0))
+	if Geometry2D.is_polygon_clockwise(polygon):
+		polygon.reverse()
+	return polygon
+
+
+## Punto dentro del área de agua más cercano a `point` (para lo que flota y se sale).
+func water_project_inside(index: int, point: Vector2, margin: float = 0.6) -> Vector2:
+	var polygon := water_polygon(index)
+	if polygon.is_empty() or Geometry2D.is_point_in_polygon(point, polygon):
+		return point
+	var best := point
+	var best_distance := INF
+	for i in range(polygon.size()):
+		var closest := Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
+		var distance := closest.distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best = closest
+	var inward := (water_rect(water_areas()[index]).get_center() - best).normalized()
+	return best + inward * margin
+
+
+## Distancia en metros a la orilla más cercana (0 si está en el agua; INF si el bioma no tiene agua).
 func distance_to_water(x: float, z: float) -> float:
+	if water_area_index(x, z) >= 0:
+		return 0.0
 	var best := INF
 	var point := Vector2(x, z)
-	for area in water_areas():
-		var rect := water_rect(area)
-		var closest := Vector2(clampf(x, rect.position.x, rect.end.x), clampf(z, rect.position.y, rect.end.y))
-		best = minf(best, closest.distance_to(point))
+	for index in range(water_areas().size()):
+		var polygon := water_polygon(index)
+		for i in range(polygon.size()):
+			var closest := Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
+			best = minf(best, closest.distance_to(point))
 	return best
 
 

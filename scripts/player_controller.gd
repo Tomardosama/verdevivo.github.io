@@ -5,6 +5,8 @@ class_name TRushPlayer
 
 signal inventory_changed(current: int, capacity: int)
 signal deposit_requested
+## E lejos de la estación: main decide si hay algo cerca para usar (p. ej. la cesta).
+signal interact_requested
 ## El jugador apunta a un residuo; main.gd decide la recompensa (combo, crítico) y llama a add_to_bag.
 signal collect_requested(trash: TrashPickup)
 signal plant_requested(location: Vector2)
@@ -554,6 +556,7 @@ func _request_deposit() -> void:
 			if bag_count > 0:
 				deposit_requested.emit()
 			return
+	interact_requested.emit()
 
 
 ## Vacía la bolsa y devuelve la recompensa bruta acumulada.

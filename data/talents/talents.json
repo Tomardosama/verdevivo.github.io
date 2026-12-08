@@ -247,6 +247,24 @@
       ]
     },
     {
+      "id": "cesta_frutas",
+      "name": "Cesta de frutas",
+      "description": "Podés construir una cesta con frutas nativas (gratis, una por bioma). Cada fruta da un efecto temporal distinto.",
+      "branch": "comunidad",
+      "tier": 1,
+      "costs": [
+        3
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "fruit_basket",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
       "id": "botas_trabajo",
       "name": "Botas de trabajo",
       "description": "Ayudantes un 20% más rápidos por rango.",

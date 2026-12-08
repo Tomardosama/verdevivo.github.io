@@ -354,32 +354,64 @@ func _build_lighting() -> void:
 
 ## Planos de agua; el agua profunda (mar) además lleva un muro invisible.
 func _build_water() -> void:
-	for area in GameData.water_areas():
+	var areas := GameData.water_areas()
+	for index in range(areas.size()):
+		var area := areas[index]
 		var rect := GameData.water_rect(area)
 		var water := MeshInstance3D.new()
 		water.name = "Water_" + str(area.get("id", ""))
-		var plane := PlaneMesh.new()
-		plane.size = rect.size
-		water.mesh = plane
-		water.position = Vector3(rect.get_center().x, WATER_HEIGHT, rect.get_center().y)
+		water.mesh = _water_mesh(GameData.water_polygon(index))
+		water.position = Vector3(0.0, WATER_HEIGHT, 0.0)
 		var material := StandardMaterial3D.new()
 		material.albedo_color = GameData.to_color(area.get("color", []), Color(0.2, 0.4, 0.5, 0.85))
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.metallic = 0.3
 		material.roughness = 0.15
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		water.material_override = material
 		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(water)
 		if bool(area.get("deep", false)):
+			# El muro empieza donde la ola más alta: se puede pisar la orilla mojada.
+			var toward := rect.get_center().normalized()
+			var wall_rect := rect.grow_individual(
+				-GameData.SHORE_WAVE if toward.x > 0.9 else 0.0, -GameData.SHORE_WAVE if toward.y > 0.9 else 0.0,
+				-GameData.SHORE_WAVE if toward.x < -0.9 else 0.0, -GameData.SHORE_WAVE if toward.y < -0.9 else 0.0)
 			var wall := StaticBody3D.new()
 			wall.name = "DeepWater_" + str(area.get("id", ""))
-			wall.position = Vector3(rect.get_center().x, DEEP_WALL_HEIGHT * 0.5, rect.get_center().y)
+			wall.position = Vector3(wall_rect.get_center().x, DEEP_WALL_HEIGHT * 0.5, wall_rect.get_center().y)
 			var shape := CollisionShape3D.new()
 			var box := BoxShape3D.new()
-			box.size = Vector3(rect.size.x, DEEP_WALL_HEIGHT, rect.size.y)
+			box.size = Vector3(wall_rect.size.x, DEEP_WALL_HEIGHT, wall_rect.size.y)
 			shape.shape = box
 			wall.add_child(shape)
 			add_child(wall)
+
+
+## Malla plana con el contorno curvo del agua (en coordenadas del mundo).
+func _water_mesh(polygon: PackedVector2Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var indices := Geometry2D.triangulate_polygon(polygon)
+	if indices.is_empty():
+		return mesh
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for point in polygon:
+		vertices.append(Vector3(point.x, 0.0, point.y))
+		normals.append(Vector3.UP)
+		uvs.append(point * 0.1)
+	# Cara frontal hacia arriba: el contorno es antihorario en XZ, que visto desde +Y
+	# queda horario, como Godot espera para la cara de adelante.
+	var front := indices
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = front
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _populate_ground_detail(rng: RandomNumberGenerator) -> void:

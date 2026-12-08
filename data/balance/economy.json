@@ -29,7 +29,10 @@
     "start_zones_open": 0,
     "seed_multiplier": 1.0,
     "species_bonus_multiplier": 1.0,
-    "flashlight_level": 0
+    "flashlight_level": 0,
+    "respawn_speed": 1.0,
+    "fruit_duration": 45,
+    "fruit_basket": 0
   },
   "station": {
     "deposit_radius": 3.5

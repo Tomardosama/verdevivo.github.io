@@ -161,6 +161,8 @@ func condition_current(condition: Dictionary) -> float:
 			return 1.0 if GameState.biomes_restored.has(str(condition.get("biome", ""))) else 0.0
 		"biomes_restored_count":
 			return GameState.biomes_restored.size()
+		"talent":
+			return GameState.talent_rank(str(condition.get("id", "")))
 		_:
 			push_warning("ProgressionManager: tipo de condición desconocido '%s'." % condition.get("type", ""))
 			return 0.0
@@ -181,6 +183,8 @@ func condition_text(condition: Dictionary) -> String:
 			return tr("Se desbloquea al ganar %s en total") % Economy.format_money(value)
 		"prestige_count":
 			return tr("Se desbloquea tras renacer %d veces") % int(value)
+		"talent":
+			return tr("Se desbloquea con el talento %s") % tr(str(GameData.get_talent(str(condition.get("id", ""))).get("name", "")))
 		"biome_restored":
 			return tr("Se desbloquea al restaurar %s") % tr(str(GameData.get_biome(str(condition.get("biome", ""))).get("display_name", "")))
 		"purchasable_level":

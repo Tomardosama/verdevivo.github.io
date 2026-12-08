@@ -17,6 +17,15 @@ const BODY_RADIUS: float = 1.85
 const BODY_HEIGHT: float = 1.9
 
 var building_id: String = ""
+## "purifier" (depuradora) o "basket" (cesta de frutas): define forma y comportamiento.
+var kind: String = "purifier"
+## Solo las que tienen "collect" en el JSON juntan residuos solas.
+var collects: bool = false
+var body_radius: float = BODY_RADIUS
+var body_height: float = BODY_HEIGHT
+var _fruit_root: Node3D
+var _fruit_count: int = 0
+var _fruit_slots: int = 3
 ## Índice en GameState.buildings (-1 en el fantasma).
 var index: int = -1
 var level: int = 1
@@ -40,9 +49,15 @@ static var _shared_materials: Dictionary = {}
 
 func configure(definition: Dictionary, building_index: int, building_level: int, as_ghost: bool = false) -> void:
 	building_id = str(definition.get("id", ""))
+	kind = str(definition.get("kind", "purifier"))
+	collects = definition.has("collect")
 	index = building_index
 	ghost = as_ghost
 	max_level = maxi(1, int(definition.get("max_level", 1)))
+	_fruit_slots = int(GameData.basket_rules.get("slots", 3))
+	if kind == "basket":
+		body_radius = 0.8
+		body_height = 1.0
 	var collect: Dictionary = definition.get("collect", {})
 	collect_interval = maxf(0.5, float(collect.get("interval_seconds", 5.0)))
 	collect_radius = float(collect.get("radius", 9.0))
@@ -56,7 +71,7 @@ func configure(definition: Dictionary, building_index: int, building_level: int,
 func _process(delta: float) -> void:
 	if _rotor:
 		_rotor.rotate_y(delta * ROTOR_SPEED * (1.0 + level * 0.15))
-	if ghost:
+	if ghost or not collects:
 		return
 	_timer += delta
 	if _timer >= collect_interval:
@@ -68,11 +83,48 @@ func set_level(value: int) -> void:
 	level = clampi(value, 1, max_level)
 	if _water_material:
 		_water_material.albedo_color = DIRTY_WATER.lerp(CLEAN_WATER, float(level) / max_level)
-	if _label:
-		var text := tr("Depuradora")
+	_update_label()
+
+
+func _update_label() -> void:
+	if _label == null:
+		return
+	if kind == "basket":
+		var basket_text := tr("Cesta de frutas")
 		if not ghost:
-			text += "\n" + (tr("Nv. %d") % level if level < max_level else tr("Nv. MÁX"))
-		_label.text = text
+			basket_text += " · %d/%d\n%s" % [_fruit_count, _fruit_slots, tr("[E] elegir fruta") if _fruit_count > 0 else tr("Creciendo…")]
+		_label.text = basket_text
+		return
+	var text := tr("Depuradora")
+	if not ghost:
+		text += "\n" + (tr("Nv. %d") % level if level < max_level else tr("Nv. MÁX"))
+	_label.text = text
+
+
+## Cesta: muestra una esfera por fruta (con su color y una hojita).
+func set_fruits(fruit_ids: Array) -> void:
+	_fruit_count = fruit_ids.size()
+	if _fruit_root != null:
+		for child in _fruit_root.get_children():
+			child.queue_free()
+		var leaf := _shared_material("fruit_leaf", Color(0.3, 0.6, 0.25))
+		for i in range(fruit_ids.size()):
+			var fruit := GameData.get_fruit(str(fruit_ids[i]))
+			var angle := TAU * float(i) / maxf(1.0, float(_fruit_slots)) + 0.4
+			var spot := Vector3(cos(angle) * 0.3, 0.0, sin(angle) * 0.3)
+			var color := GameData.to_color(fruit.get("color", []), Color(1, 0.5, 0.2))
+			var ball := MeshInstance3D.new()
+			ball.mesh = _sphere(0.17)
+			ball.material_override = _shared_material("fruit_" + str(fruit_ids[i]), color)
+			ball.position = spot
+			_fruit_root.add_child(ball)
+			var stem := MeshInstance3D.new()
+			stem.mesh = _box(Vector3(0.1, 0.02, 0.05))
+			stem.material_override = leaf
+			stem.position = spot + Vector3(0.04, 0.17, 0.0)
+			stem.rotation.z = 0.4
+			_fruit_root.add_child(stem)
+	_update_label()
 
 
 ## Tiñe el fantasma: verde si se puede construir ahí, rojo si no.
@@ -117,6 +169,12 @@ func _build_visual() -> void:
 		_ghost_material.no_depth_test = false
 	if custom != null and not ghost:
 		add_child(custom.instantiate())
+		if kind == "basket":
+			_fruit_root = Node3D.new()
+			_fruit_root.position.y = 0.7
+			add_child(_fruit_root)
+	elif kind == "basket":
+		_build_basket()
 	else:
 		var concrete := _shared_material("concrete", Color(0.62, 0.62, 0.58))
 		var tank := _shared_material("tank", Color(0.86, 0.9, 0.86))
@@ -155,7 +213,7 @@ func _build_visual() -> void:
 		# Luz de "funcionando".
 		_part(_sphere(0.12), Vector3(0, 1.55, 0.85), _lamp_material)
 	_label = Label3D.new()
-	_label.position.y = 2.7
+	_label.position.y = 2.7 if kind != "basket" else 1.6
 	_label.font_size = 72
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.modulate = Color(0.85, 1.0, 0.9)
@@ -174,11 +232,33 @@ func _build_collision() -> void:
 	add_child(_body)
 	var shape := CollisionShape3D.new()
 	var cylinder := CylinderShape3D.new()
-	cylinder.radius = BODY_RADIUS
-	cylinder.height = BODY_HEIGHT
+	cylinder.radius = body_radius
+	cylinder.height = body_height
 	shape.shape = cylinder
-	shape.position.y = BODY_HEIGHT * 0.5
+	shape.position.y = body_height * 0.5
 	_body.add_child(shape)
+
+
+## Canasta de mimbre con asa; las frutas van arriba (set_fruits).
+func _build_basket() -> void:
+	var wicker := _shared_material("wicker", Color(0.62, 0.42, 0.2))
+	var wicker_dark := _shared_material("wicker_dark", Color(0.45, 0.28, 0.12))
+	var cloth := _shared_material("basket_cloth", Color(0.85, 0.3, 0.28))
+	_part(_cylinder(0.72, 0.56, 0.6), Vector3(0, 0.3, 0), wicker)
+	for band in range(3):
+		var y := 0.12 + band * 0.2
+		var radius := lerpf(0.56, 0.72, y / 0.6) + 0.02
+		_part(_cylinder(radius, radius, 0.05), Vector3(0, y, 0), wicker_dark)
+	# Paño asomando por el borde.
+	_part(_cylinder(0.66, 0.66, 0.06), Vector3(0, 0.6, 0), cloth)
+	var handle := TorusMesh.new()
+	handle.inner_radius = 0.56
+	handle.outer_radius = 0.64
+	var handle_node := _part(handle, Vector3(0, 0.62, 0), wicker_dark)
+	handle_node.rotation.x = PI * 0.5
+	_fruit_root = Node3D.new()
+	_fruit_root.position.y = 0.72
+	add_child(_fruit_root)
 
 
 func _part(mesh: Mesh, location: Vector3, material: Material, parent: Node3D = null) -> MeshInstance3D:
