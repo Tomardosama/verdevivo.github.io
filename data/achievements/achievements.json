@@ -1,0 +1,32 @@
+{
+  "achievements": [
+    {
+      "id": "restore_25",
+      "name": "Primeros brotes",
+      "description": "Restaurá el 25% del bioma.",
+      "steam_api_name": "ACH_RESTORE_25",
+      "condition": {"type": "restoration_percent", "value": 25}
+    },
+    {
+      "id": "restore_50",
+      "name": "Manos a la tierra",
+      "description": "Restaurá el 50% del bioma.",
+      "steam_api_name": "ACH_RESTORE_50",
+      "condition": {"type": "restoration_percent", "value": 50}
+    },
+    {
+      "id": "restore_75",
+      "name": "Guardián del bosque",
+      "description": "Restaurá el 75% del bioma.",
+      "steam_api_name": "ACH_RESTORE_75",
+      "condition": {"type": "restoration_percent", "value": 75}
+    },
+    {
+      "id": "restore_100",
+      "name": "Ecosistema restaurado",
+      "description": "Restaurá el 100% del bioma.",
+      "steam_api_name": "ACH_RESTORE_100",
+      "condition": {"type": "restoration_percent", "value": 100}
+    }
+  ]
+}

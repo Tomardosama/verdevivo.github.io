@@ -1,0 +1,22 @@
+{
+  "starting_money": 0,
+  "base_stats": {
+    "walk_speed": 5.0,
+    "sprint_speed": 8.0,
+    "bag_capacity": 5,
+    "interaction_range": 5.0,
+    "value_multiplier": 1.0,
+    "day_duration": 210,
+    "night_duration": 90
+  },
+  "station": {
+    "deposit_radius": 3.5
+  },
+  "prestige": {
+    "money_reward_per_prestige": 100
+  },
+  "save": {
+    "autosave_interval": 30
+  },
+  "buy_modes": [1, 10, -1]
+}

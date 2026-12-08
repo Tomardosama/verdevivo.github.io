@@ -4,25 +4,31 @@
       "id": "bird",
       "name": "Hornero",
       "scientific_name": "Furnarius rufus",
+      "description": "Ave nativa que construye nidos de barro y ayuda a mantener el equilibrio del ecosistema.",
       "habitat": "Bosques abiertos, parques y áreas rurales de Sudamérica.",
       "ecological_role": "Consume pequeños invertebrados y construye nidos de barro.",
-      "unlock_percent": 25
+      "unlock_percent": 25,
+      "unlock_message": "¡Regresó el hornero al bosque!"
     },
     {
       "id": "fox",
       "name": "Zorro gris",
       "scientific_name": "Lycalopex gymnocercus",
+      "description": "Mamífero omnívoro que dispersa semillas y contribuye al control de pequeños animales.",
       "habitat": "Pastizales, matorrales y ambientes abiertos.",
       "ecological_role": "Omnívoro que participa en redes tróficas y dispersión de semillas.",
-      "unlock_percent": 60
+      "unlock_percent": 60,
+      "unlock_message": "¡Se observó un zorro gris en el bioma!"
     },
     {
       "id": "deer",
       "name": "Venado de campo",
       "scientific_name": "Ozotoceros bezoarticus",
+      "description": "Herbívoro nativo de pastizales y ambientes abiertos; su presencia indica un hábitat más saludable.",
       "habitat": "Pastizales naturales y sabanas abiertas.",
       "ecological_role": "Herbívoro nativo cuya presencia depende de hábitats bien conservados.",
-      "unlock_percent": 100
+      "unlock_percent": 100,
+      "unlock_message": "¡El venado de campo volvió al ecosistema! Bioma restaurado."
     }
   ]
 }
