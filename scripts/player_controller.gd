@@ -1,9 +1,11 @@
 extends CharacterBody3D
 class_name TRushPlayer
+## Jugador en primera persona. Las acciones de input se definen en project.godot.
+## Sus stats (velocidad, capacidad, alcance) los fija main.gd a partir de Economy.
 
 signal inventory_changed(current: int, capacity: int)
 signal deposit_requested
-signal trash_collected(value: int)
+signal trash_collected(spawn_index: int, bag_space: int, reward: float)
 
 @export_group("Movement")
 @export var walk_speed: float = 5.0
@@ -15,12 +17,14 @@ signal trash_collected(value: int)
 @export_group("Inventory")
 @export var bag_capacity: int = 5
 @export var interaction_range: float = 5.0
+@export var deposit_radius: float = 3.5
 
 var bag_count: int = 0
-var bag_reward_total: int = 0
+var bag_reward_total: float = 0.0
 var collection_enabled: bool = true
 var camera_pivot: Node3D
 var game_camera: Camera3D
+
 
 func _ready() -> void:
 	camera_pivot = get_node_or_null("CameraPivot")
@@ -29,24 +33,8 @@ func _ready() -> void:
 		push_error("TRushPlayer: faltan CameraPivot o Camera3D.")
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_create_input_actions()
 	inventory_changed.emit(bag_count, bag_capacity)
 
-func _create_input_actions() -> void:
-	var actions := {
-		"move_forward": KEY_W,
-		"move_back": KEY_S,
-		"move_left": KEY_A,
-		"move_right": KEY_D,
-		"sprint": KEY_SHIFT,
-		"deposit": KEY_E
-	}
-	for action_name in actions:
-		if not InputMap.has_action(action_name):
-			InputMap.add_action(action_name)
-		var key_event := InputEventKey.new()
-		key_event.physical_keycode = actions[action_name]
-		InputMap.action_add_event(action_name, key_event)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -69,6 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				deg_to_rad(camera_max_angle)
 			)
 
+
 func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (global_basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
@@ -82,6 +71,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if Input.is_action_just_pressed("deposit"):
 		_request_deposit()
+
 
 func _try_collect() -> void:
 	if bag_count >= bag_capacity or game_camera == null:
@@ -97,38 +87,48 @@ func _try_collect() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
-	var target := hit.get("collider") as Node
+	var target := hit.get("collider") as TrashPickup
 	if target == null or not target.is_in_group("garbage"):
 		return
-	var value := int(target.get("trash_value"))
-	var reward := int(target.get("reward_value"))
-	if value <= 0 or bag_count + value > bag_capacity:
+	var space := target.trash_value
+	if space <= 0 or bag_count + space > bag_capacity:
 		return
-	bag_count += value
-	bag_reward_total += maxi(reward, 1)
-	if game_camera:
-		var original_fov := game_camera.fov
-		var collect_tween := create_tween()
-		collect_tween.tween_property(game_camera, "fov", original_fov - 3.0, 0.07)
-		collect_tween.tween_property(game_camera, "fov", original_fov, 0.16)
+	bag_count += space
+	bag_reward_total += maxf(target.reward_value, 1.0)
+	var original_fov := game_camera.fov
+	var collect_tween := create_tween()
+	collect_tween.tween_property(game_camera, "fov", original_fov - 3.0, 0.07)
+	collect_tween.tween_property(game_camera, "fov", original_fov, 0.16)
+	target.remove_from_group("garbage")
 	target.queue_free()
 	inventory_changed.emit(bag_count, bag_capacity)
-	trash_collected.emit(value)
+	trash_collected.emit(target.spawn_index, space, target.reward_value)
+
 
 func _request_deposit() -> void:
 	for station in get_tree().get_nodes_in_group("recycling_station"):
-		if station is Node3D and global_position.distance_to(station.global_position) <= 3.5:
+		if station is Node3D and global_position.distance_to((station as Node3D).global_position) <= deposit_radius:
 			if bag_count > 0:
 				deposit_requested.emit()
 			return
 
-func collect_bag_contents() -> int:
+
+## Vacía la bolsa y devuelve la recompensa bruta acumulada.
+func collect_bag_contents() -> float:
 	var amount := bag_reward_total
 	bag_count = 0
-	bag_reward_total = 0
+	bag_reward_total = 0.0
 	inventory_changed.emit(bag_count, bag_capacity)
 	return amount
 
-func increase_capacity(amount: int) -> void:
-	bag_capacity += amount
+
+## Restaura la bolsa guardada al cargar la partida.
+func restore_bag(count: int, reward_total: float) -> void:
+	bag_count = maxi(0, count)
+	bag_reward_total = maxf(0.0, reward_total)
+	inventory_changed.emit(bag_count, bag_capacity)
+
+
+func set_capacity(capacity: int) -> void:
+	bag_capacity = maxi(1, capacity)
 	inventory_changed.emit(bag_count, bag_capacity)

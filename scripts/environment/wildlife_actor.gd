@@ -94,10 +94,10 @@ func _build_fox() -> void:
 	_part(self, tail, Vector3(0.0, 0.58, 0.85), orange, Vector3(0.7, 0.7, 1.8))
 
 func _build_deer() -> void:
-	var tan := Color(0.55, 0.36, 0.20)
+	var tan_color := Color(0.55, 0.36, 0.20)
 	var dark := Color(0.25, 0.16, 0.1)
-	_part(self, SphereMesh.new(), Vector3(0, 1.0, 0), tan, Vector3(0.42, 0.48, 0.78))
-	_part(self, SphereMesh.new(), Vector3(0, 1.35, -0.62), tan, Vector3(0.25, 0.32, 0.28))
+	_part(self, SphereMesh.new(), Vector3(0, 1.0, 0), tan_color, Vector3(0.42, 0.48, 0.78))
+	_part(self, SphereMesh.new(), Vector3(0, 1.35, -0.62), tan_color, Vector3(0.25, 0.32, 0.28))
 	for side in [-1.0, 1.0]:
 		_part(self, CylinderMesh.new(), Vector3(side * 0.2, 0.45, -0.32), dark, Vector3(0.08, 1.0, 0.08))
 		_part(self, CylinderMesh.new(), Vector3(side * 0.2, 1.7, -0.62), dark, Vector3(0.035, 0.55, 0.035))
