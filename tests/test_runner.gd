@@ -37,6 +37,11 @@ func _run() -> void:
 	_test_legacy_migration()
 	_test_progression()
 	_test_input_map()
+	_test_v2_migration()
+	_test_respawn_and_supply()
+	_test_offline_progress()
+	_test_combo_and_costs()
+	await _test_spawner_persistence()
 	await _test_main_scene_determinism()
 
 	_cleanup()
@@ -83,12 +88,14 @@ func _cleanup() -> void:
 func _test_data_loaded() -> void:
 	_begin("Datos cargados desde JSON")
 	var data := _autoload("GameData")
-	_check((data.get("upgrades") as Array).size() == 5, "5 mejoras en upgrades.json")
-	_check((data.get("species") as Array).size() == 3, "3 especies cargadas vía species_file")
-	_check((data.get("waste_types") as Array).size() == 4, "4 tipos de residuo")
+	_check((data.get("upgrades") as Array).size() == 6, "6 mejoras en upgrades.json")
+	_check((data.get("automation") as Array).size() == 3, "3 automatizaciones en automation.json")
+	_check((data.get("species") as Array).size() == 6, "6 especies (3 nocturnas) vía species_file")
+	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
+	_check((data.call("night_waste_types") as Array).size() == 2, "2 tipos de residuo nocturnos")
 	_check((data.get("achievements") as Array).size() >= 4, "logros cargados")
 	_check(int((data.get("biome") as Dictionary).get("trash_target", 0)) == 48, "trash_target del bioma = 48")
-	for upgrade: Dictionary in data.get("upgrades"):
+	for upgrade: Dictionary in data.get("purchasables"):
 		var growth := float(upgrade.get("growth", 0.0))
 		_check(growth >= 1.12 and growth <= 1.20, "growth de %s en rango 1.12–1.20" % upgrade.get("id"))
 
@@ -157,6 +164,11 @@ func _test_save_roundtrip() -> void:
 	for index in [0, 5, 7]:
 		game_state.call("mark_trash_collected", index)
 	game_state.set("lifetime_trash", 40)
+	game_state.set("cycle_trash_collected", 9)
+	game_state.set("compost_stock", 17.5)
+	game_state.call("set_upgrade_level", "volunteers", 3)
+	(game_state.get("planted_trees") as Array).append(Vector2(12.0, -8.5))
+	var dynamic_id := int(game_state.call("add_dynamic_trash", "battery", Vector3(4.0, 0.0, 9.0), true))
 	_check(bool(game_state.call("save_game")), "save_game devuelve true")
 	_check(FileAccess.file_exists(TEST_SAVE), "se creó el JSON")
 	game_state.call("reset_to_defaults")
@@ -168,8 +180,15 @@ func _test_save_roundtrip() -> void:
 	_check(_near(game_state.get("bag_reward_total"), 19.0), "bolsa: recompensa restaurada")
 	_check((game_state.get("achievements") as Array).has("restore_25"), "logros restaurados")
 	_check((game_state.get("collected_trash_indices") as Array) == [0, 5, 7], "residuos recogidos restaurados")
+	_check(int(game_state.get("cycle_trash_collected")) == 9, "contador de restauración del ciclo restaurado")
+	_check(_near(game_state.get("compost_stock"), 17.5), "stock de compost restaurado")
+	_check(int(game_state.call("upgrade_level", "volunteers")) == 3, "nivel de automatización restaurado")
+	_check((game_state.get("planted_trees") as Array) == [Vector2(12.0, -8.5)], "árboles plantados restaurados")
+	var dynamic: Array = game_state.get("dynamic_trash")
+	_check(dynamic.size() == 1 and int(dynamic[0]["id"]) == dynamic_id and bool(dynamic[0]["rare"]), "residuo reaparecido (raro) restaurado")
+	_check(int(game_state.get("next_dynamic_id")) == dynamic_id + 1, "contador de ids dinámicos restaurado")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 2, "save_version = 2 en el archivo")
+	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 3, "save_version = 3 en el archivo")
 	_cleanup()
 
 
@@ -192,6 +211,7 @@ func _test_legacy_migration() -> void:
 	_check((game_state.get("species_unlocked") as Array) == ["bird"], "nombre 'Hornero' → id 'bird'")
 	_check((game_state.get("unlocked_zones") as Array).has("arroyo"), "zonas migradas")
 	_check((game_state.get("collected_trash_indices") as Array).size() == 13, "13 residuos → índices 0..12")
+	_check(int(game_state.get("cycle_trash_collected")) == 13, "v1→v3: restauración del ciclo = 13")
 	_check(FileAccess.file_exists(TEST_SAVE), "la migración escribe el JSON nuevo")
 	_cleanup()
 
@@ -204,7 +224,7 @@ func _test_progression() -> void:
 	var on_achievement := func(achievement: Dictionary) -> void: emitted.append(str(achievement.get("id")))
 	progression.connect("achievement_unlocked", on_achievement)
 	for index in range(12):
-		game_state.call("mark_trash_collected", index)
+		game_state.call("register_collection", index)
 	_check(int(progression.call("restoration_percent")) == 25, "12/48 = 25%")
 	progression.call("evaluate")
 	_check((game_state.get("species_unlocked") as Array).has("bird"), "hornero desbloqueado al 25%")
@@ -223,7 +243,7 @@ func _test_progression() -> void:
 
 func _test_input_map() -> void:
 	_begin("InputMap definido en project.godot")
-	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E}
+	var expected := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT, "deposit": KEY_E, "plant_tree": KEY_T}
 	for action: String in expected:
 		_check(InputMap.has_action(action), "existe la acción %s" % action)
 		var keys: Array[int] = []
@@ -271,3 +291,109 @@ func _spawn_main_and_capture() -> Dictionary:
 	await process_frame
 	await process_frame
 	return result
+
+
+# --- Fase 2 --------------------------------------------------------------
+
+func _test_v2_migration() -> void:
+	_begin("Migración v2 → v3")
+	var game_state := _autoload("GameState")
+	var v2 := {
+		"save_version": 2,
+		"economy": {"money": 50.0, "lifetime_money": 80.0},
+		"progress": {"prestige_count": 0, "species_unlocked": ["bird"], "unlocked_zones": ["claro"], "achievements": ["restore_25"]},
+		"upgrades": {"speed": 1},
+		"bag": {"count": 1, "reward_total": 5.0},
+		"world": {"collected_trash_indices": [3, 4, 5, 6], "is_day": false, "phase_time": 12.0},
+		"stats": {"lifetime_trash": 30, "play_time_seconds": 100.0},
+	}
+	var migrated: Dictionary = game_state.call("migrate", v2)
+	_check(int(migrated.get("save_version", 0)) == 3, "save_version sube a 3")
+	_check(int((migrated["world"] as Dictionary).get("cycle_trash_collected", -1)) == 4, "restauración del ciclo = índices recogidos")
+	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
+	game_state.call("from_dict", migrated)
+	_check(int(game_state.call("upgrade_level", "volunteers")) == 0, "automatización nueva arranca en 0")
+	_check(int(_autoload("ProgressionManager").call("restoration_percent")) == 8, "4/48 ≈ 8% de restauración")
+	_cleanup()
+
+
+func _test_respawn_and_supply() -> void:
+	_begin("Reaparición más lenta con bosque sano y producción de ayudantes")
+	var automation := _autoload("AutomationManager")
+	var game_state := _autoload("GameState")
+	var at_zero := float(automation.call("respawn_interval", 0))
+	var at_full := float(automation.call("respawn_interval", 100))
+	_check(_near(at_zero, 3.0) and _near(at_full, 10.0), "intervalo 3 s al 0% y 10 s al 100%")
+	_check(float(automation.call("respawn_interval", 50)) > at_zero, "un bosque más sano ensucia menos")
+	var supply := float(automation.call("trash_supply_per_second"))
+	_check(_near(supply, 1.0 / 3.0), "oferta de basura al 0% = 1/3 por segundo")
+	_check(float(automation.call("helper_income_per_second", "volunteers", 0)) == 0.0, "0 voluntarios no producen")
+	var one := float(automation.call("helper_income_per_second", "volunteers", 1))
+	_check(one > 0.0, "1 voluntario produce")
+	var many := float(automation.call("helper_income_per_second", "volunteers", 20))
+	var reward := float(automation.call("average_helper_reward"))
+	_check(_near(many, supply * reward), "20 voluntarios quedan limitados por la basura disponible")
+	game_state.call("set_upgrade_level", "compost", 2)
+	_check(_near(automation.call("compost_income_per_second"), 2 * 0.1 * 6.0), "compostadora nivel 2 = 0.2 u/s × $6")
+	game_state.set("compost_stock", 1.0)
+	var produced := float(automation.call("process_compost", 10.0))
+	_check(_near(produced, 6.0) and _near(game_state.get("compost_stock"), 0.0), "la compostadora no procesa más material del que hay")
+	_check(not bool(_autoload("ProgressionManager").call("is_purchasable_unlocked", "drones")), "drones bloqueados al 0%")
+	_cleanup()
+
+
+func _test_offline_progress() -> void:
+	_begin("Progreso offline con tope")
+	var automation := _autoload("AutomationManager")
+	var game_state := _autoload("GameState")
+	game_state.set("cycle_trash_collected", 24)
+	game_state.call("set_upgrade_level", "volunteers", 2)
+	var report: Dictionary = automation.call("compute_offline", 20.0 * 3600.0)
+	_check(bool(report["capped"]), "20 h superan el tope base de 8 h")
+	_check(_near(report["counted_seconds"], 8.0 * 3600.0), "se cuentan 8 h")
+	var expected_passive := 50 * 0.04 * 8.0 * 3600.0 * 0.8
+	_check(_near(report["passive"], expected_passive), "ingreso por restauración al 50% durante 8 h al 80%%")
+	_check(float(report["helpers"]) > 0.0, "los voluntarios producen offline")
+	game_state.call("set_upgrade_level", "offline", 4)
+	var longer: Dictionary = automation.call("compute_offline", 20.0 * 3600.0)
+	_check(_near(longer["counted_seconds"], 12.0 * 3600.0), "Bitácora de campo nivel 4 amplía el tope a 12 h")
+	var money_before := float(game_state.get("money"))
+	automation.call("apply_offline", longer)
+	_check(_near(float(game_state.get("money")) - money_before, longer["total"]), "aplicar suma el total al dinero")
+	_cleanup()
+
+
+func _test_combo_and_costs() -> void:
+	_begin("Combo, árboles y formato de tasas")
+	var economy := _autoload("Economy")
+	_check(_near(economy.call("combo_multiplier", 1), 1.0), "combo ×1 sin bonus")
+	_check(_near(economy.call("combo_multiplier", 3), 1.2), "combo ×3 = +20%")
+	_check(_near(economy.call("combo_multiplier", 50), 2.0), "el combo tiene tope ×2")
+	_check(_near(economy.call("tree_cost", 0), 120.0), "primer árbol cuesta 120")
+	_check(_near(economy.call("tree_cost", 2), 120.0 * pow(1.12, 2)), "el coste de árboles crece")
+	_check(str(economy.call("format_rate", 0.42)) == "+$0.42/s", "tasa chica con decimales")
+	_check(str(economy.call("format_rate", 2500.0)) == "+$2.50K/s", "tasa grande con sufijo")
+	_check(str(economy.call("format_duration", 7500.0)) == "2 h 05 min", "duración en horas")
+
+
+func _test_spawner_persistence() -> void:
+	_begin("Residuos que reaparecen: se guardan y se quitan al recogerlos")
+	var game_state := _autoload("GameState")
+	var spawner: Node3D = (load("res://scripts/environment/trash_spawner.gd") as GDScript).new()
+	spawner.set("respawn_enabled", false)
+	root.add_child(spawner)
+	spawner.call("setup")
+	_check(int(spawner.call("active_count")) == 48, "48 residuos iniciales")
+	var trash: Node = spawner.call("spawn_random")
+	_check(trash != null and int(trash.get("spawn_index")) >= 1000000, "el residuo nuevo usa un id dinámico")
+	_check((game_state.get("dynamic_trash") as Array).size() == 1, "el residuo nuevo queda en el guardado")
+	game_state.call("register_collection", int(trash.get("spawn_index")))
+	_check((game_state.get("dynamic_trash") as Array).is_empty(), "recogerlo lo saca del guardado")
+	_check(int(game_state.get("cycle_trash_collected")) == 1, "y suma restauración")
+	game_state.call("add_dynamic_trash", "oil_drum", Vector3(10, 0, 10), false)
+	spawner.call("setup")
+	await process_frame
+	_check(int(spawner.call("active_count")) == 49, "al recargar vuelven los 48 iniciales + 1 dinámico")
+	spawner.queue_free()
+	await process_frame
+	_cleanup()

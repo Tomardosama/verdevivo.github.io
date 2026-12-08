@@ -10,7 +10,9 @@
 - Four collectible waste categories with different recycling rewards.
 - Upgraded recycling station with animated deposit feedback.
 - Rounded HUD panels, timed notifications, mission prompts, pause menu and session statistics.
-- Day and night phases: waste collection during the day, upgrades during the night.
+- Day and night cycle with no dead time: upgrades any time; nights bring glowing rare waste, nocturnal wildlife and tree planting.
+- Respawning waste (slower as the forest heals), passive income from restoration, combos and critical pickups.
+- Automation: visible volunteers and drones that collect waste, plus a compost plant; offline progress panel.
 - Five upgrade tracks: movement speed, bag capacity, recycling value, collection range and day duration.
 - Forest restoration milestones with more detailed wandering wildlife: hornero, zorro gris and venado de campo.
 - Progressive zone discovery milestones and four restoration achievements.
@@ -24,8 +26,9 @@
 - **W A S D**: move
 - **Mouse**: look
 - **Shift**: sprint
-- **Left click**: collect waste while it is daytime
+- **Left click**: collect waste (day or night)
 - **E**: deposit the bag near the recycling station
+- **T**: plant a native tree (at night)
 - **Esc**: release mouse; click to capture again
 
 ## Run locally
