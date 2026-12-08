@@ -624,8 +624,18 @@ func _print_multiplier_breakdown() -> void:
 	var upgrade_factor := 1.0
 	for item: Dictionary in data.get("upgrades"):
 		for effect: Dictionary in item.get("effects", []):
-			if str(effect.get("stat", "")) == "value_multiplier" and str(effect.get("op", "")) == "mult":
-				upgrade_factor *= pow(float(effect.get("value", 1.0)), int(state.call("upgrade_level", str(item.get("id", "")))))
+			if str(effect.get("stat", "")) != "value_multiplier":
+				continue
+			var level := int(state.call("upgrade_level", str(item.get("id", ""))))
+			var amount := float(effect.get("value", 1.0))
+			match str(effect.get("op", "")):
+				"mult":
+					upgrade_factor *= pow(amount, level)
+				"milestone":
+					upgrade_factor *= pow(amount, floori(float(level) / float(maxi(1, int(effect.get("every", 1))))))
+				"add":
+					var base := maxf(0.01, float(data.call("base_stat", "value_multiplier")))
+					upgrade_factor *= (base + amount * level) / base
 	var factors := {
 		"mejora Valor de reciclaje": upgrade_factor,
 		"talentos y especies (%)": float(economy.call("current_stat", "value_multiplier")) / upgrade_factor,

@@ -65,10 +65,11 @@
   "rebirth": {
     "required_restoration": 100,
     "min_seeds": 1,
-    "restore_seeds": 4.0,
-    "repeat_factor": 0.5,
-    "first_restore_bonus": 3,
-    "seeds_per_new_photo": 1
+    "restore_seeds": 3.0,
+    "repeat_factor": 0.7,
+    "repeat_floor": 0.4,
+    "first_restore_bonus": 2,
+    "seeds_per_new_photo": 0.5
   },
   "photo": {
     "range": 45.0,

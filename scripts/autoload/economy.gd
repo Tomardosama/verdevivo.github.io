@@ -193,7 +193,10 @@ func tree_cost(planted: int) -> float:
 func cycle_seeds() -> Dictionary:
 	var biome_id := GameState.current_biome
 	var times := int(GameState.biome_restore_counts.get(biome_id, 0))
+	## Repetir un bioma rinde menos, pero nunca baja de repeat_floor: así los ciclos tardíos siguen sumando.
 	var repeat := pow(clampf(float(GameData.balance("rebirth.repeat_factor", 0.5)), 0.0, 1.0), times)
+	if times > 0:
+		repeat = maxf(repeat, clampf(float(GameData.balance("rebirth.repeat_floor", 0.0)), 0.0, 1.0))
 	var restore := float(GameData.balance("rebirth.restore_seeds", 4.0)) * float(GameData.biome.get("seed_multiplier", 1.0)) * repeat
 	var first := float(GameData.balance("rebirth.first_restore_bonus", 0.0)) if times == 0 else 0.0
 	var bosses := 0.0

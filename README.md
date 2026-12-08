@@ -28,7 +28,7 @@
   - de noche aparecen residuos raros que brillan y fauna nocturna;
   - es el momento de plantar árboles con **T**.
 - **Zonas** cerradas por troncos y alambrados que se abren al 35% y al 70% de restauración, con residuos de más valor.
-- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes. Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde la mitad cada vez.
+- **Prestigio** «Renacer del bioma», con un árbol de 20 talentos permanentes. Las Semillas salen de lo que lográs en el ciclo (restaurar el bioma, vencer jefes, fotografiar especies nuevas), no del dinero; restaurar un bioma repetido rinde un 30% menos cada vez (nunca menos del 40%).
 - **Economía:**
   - combos y recogidas críticas;
   - ingreso pasivo según la restauración;

@@ -42,7 +42,7 @@ stat = (base + Σ "add") × Π "mult" × (1 + Σ "percent")
 
 Suman tres fuentes, todas con los mismos tres tipos de efecto:
 
-- **Mejoras y automatización:** cada efecto se multiplica por el nivel (`mult` se eleva al nivel).
+- **Mejoras y automatización:** cada efecto se multiplica por el nivel (`mult` se eleva al nivel). El efecto `milestone` multiplica por `value` una vez cada `every` niveles: `value ^ floor(nivel / every)`.
 - **Talentos:** igual, por rango.
 - **Especies fotografiadas:** su `bonus` cuenta una vez; los `add`/`percent` se escalan por `species_bonus_multiplier` (talento *Red de guardaparques*).
 
@@ -50,12 +50,14 @@ Suman tres fuentes, todas con los mismos tres tipos de efecto:
 
 ```
 ingreso = Σ recompensa de cada residuo en la bolsa × value_multiplier × value_multiplier del bioma
-value_multiplier = 1.08 ^ nivel de "Valor de reciclaje" × (1 + talentos y especies en %)
+value_multiplier = (1 + 0.1 × nivel de "Valor de reciclaje") × 2 ^ floor(nivel / 25) × (1 + talentos y especies en %)
 ```
+
+«Valor de reciclaje» suma +10% del valor base por nivel y se duplica cada 25 niveles (hitos). Antes era ×1.08 compuesto por nivel: con precio ×1.16 la mejora seguía pagándose sola demasiado tiempo y a los pocos Renaceres el progreso era trivial. Ahora cada nivel rinde cada vez menos en proporción (nivel 10 → ×2, nivel 24 → ×3.4, nivel 25 → ×7, nivel 50 → ×24) mientras el precio sigue creciendo ×1.15, y el hito es una meta visible.
 
 La recompensa de cada residuo ya incluye el `reward_multiplier` de la zona donde estaba (×1.5 en la segunda zona, ×2 en la tercera), y ×5 si es raro.
 
-Antes era `× (1 + nivel)`: +100% por nivel con precios lineales, lo que rompía la economía después de unos pocos niveles.
+Los residuos **aspirados** valen el 80% (`vacuum.value_factor`): la aspiradora es comodidad y alcance, no más dinero por residuo.
 
 **Restauración:**
 
@@ -101,11 +103,20 @@ Si pasaron menos de `offline.min_seconds` (60 s) no se muestra el panel.
 
 **Renacer del bioma** (reemplaza al prestigio con premio en dinero): con el bioma al 100% se elige un bioma desbloqueado y se renace en él.
 
+Las Semillas ya **no dependen del dinero** (con el dinero, dos o tres Renaceres alcanzaban para todo). Se ganan por lo logrado en el ciclo:
+
 ```
-Semillas = max(min_seeds, floor((dinero ganado en el ciclo / seed_divisor) ^ seed_exponent × seed_multiplier × seed_multiplier del bioma))
+repetición = max(repeat_floor, repeat_factor ^ veces que ya restauraste este bioma)   (1 la primera vez)
+Semillas = max(min_seeds, floor((restauración + primera vez + jefes + fotos) × seed_multiplier))
+  restauración = restore_seeds × seed_multiplier del bioma × repetición
+  primera vez  = first_restore_bonus si es la primera vez que restaurás este bioma
+  jefes        = Σ reward_seeds de los jefes vencidos en el ciclo × repetición
+  fotos        = seeds_per_new_photo × especies fotografiadas por primera vez en el ciclo
 ```
 
-Con `seed_divisor` = 2000 y `seed_exponent` = 1/3: $50.000 en el ciclo → 2 Semillas; $1M → 7; $20M → 21. La raíz cúbica hace que un ciclo 10 veces más rico dé ~2.15 veces más Semillas: renacer seguido conviene más que estirar un ciclo.
+Con `restore_seeds` 3, `first_restore_bonus` 2, `repeat_factor` 0.7, `repeat_floor` 0.4 y 0.5 por foto: el primer Bosque con sus 3 jefes y 9 fotos da ~13; un Pastizal restaurado por quinta vez da ~4–5. Conviene ir a biomas nuevos, vencer jefes y fotografiar, no farmear dinero. El panel de Renacer muestra el desglose.
+
+**Jefes (montañas de basura):** `data/bosses/bosses.json`. Al `spawn_percent` (60%) aparece el jefe del bioma; persigue al jugador y cada `interval` s marca un cono rojo y lanza una onda (se esquiva saltando). La aspiradora le baja la vida (`boss_damage_per_second` × fuerza de succión, a `boss_range_factor` × su alcance); cada 10% suelta residuos y al vencerlo se parte en 2 pedazos. **Hasta vencerlos a todos la restauración no pasa del `gate_percent` (90%).** El jugador tiene 100 de vida, regenera 8/s tras 4 s sin daño; si se desmaya pierde la bolsa y vuelve a la estación.
 
 - **Se reinicia:** dinero (arranca en `starting_money`), mejoras y automatización (salvo los voluntarios de *Convocatoria*), residuos, zonas, compost y árboles plantados.
 - **Se conserva:** Semillas, talentos, especies avistadas y fotografiadas, logros, biomas y estadísticas.
@@ -135,7 +146,10 @@ Los biomas avanzados tienen metas más bajas: llegás a ellos con talentos y esp
 |---|---|---|---|---|
 | Velocidad | 40 | 1.15 | 15 | +0.7 m/s caminando, +0.9 m/s corriendo |
 | Capacidad de bolsa | 55 | 1.17 | 20 | +2 residuos |
-| Valor de reciclaje | 70 | 1.16 | — | ×1.08 al ingreso |
+| Valor de reciclaje | 70 | 1.15 | — | +10% al ingreso, ×2 cada 25 niveles |
+| Aspiradora | 600 | — | 1 | Se desbloquea con 30 residuos recogidos; mantené clic para aspirar |
+| Alcance de la aspiradora | 450 | 1.22 | 15 | +0.6 m (base 3 m) |
+| Fuerza de succión | 550 | 1.24 | 20 | +25% de residuos por segundo y de daño a jefes |
 | Alcance de recolección | 45 | 1.14 | 10 | +1 m |
 | Duración del turno | 60 | 1.16 | 10 | +30 s de día |
 | Bitácora de campo | 300 | 1.18 | 16 | +1 h de progreso offline |
@@ -150,7 +164,8 @@ Los biomas avanzados tienen metas más bajas: llegás a ellos con talentos y esp
 |---|---|
 | Árboles | $120 × 1.2^n, hasta 50 por ciclo, +1% de restauración y +3% de ecoturismo cada uno |
 | Ecoturismo | $0.10/s por punto de restauración |
-| Semillas | `seed_divisor` 600, `seed_exponent` 0.25 |
+| Semillas | `restore_seeds` 3, `first_restore_bonus` 2, `repeat_factor` 0.7, `repeat_floor` 0.4, `seeds_per_new_photo` 0.5 |
+| Jefes | aparecen al 60%, tope del 90% hasta vencerlos; 800–1800 de vida según bioma |
 
 **Regla de oro:** toda mejora multiplicativa tiene un precio que crece más rápido que su efecto (`growth` > multiplicador). Con «Valor de reciclaje» a ×1.25 y precio ×1.20 el simulador mostró que la mejora se pagaba sola cada vez más rápido y el dinero llegaba a infinito en 40 minutos. Un test lo vigila.
 
@@ -168,29 +183,33 @@ Usa las fórmulas reales (`Economy`, `AutomationManager`, `ProgressionManager`) 
 
 ### Resultado
 
-| Ciclo | Bioma | Duración | Dinero del ciclo | Semillas acumuladas | Nivel de «Valor» | Árboles |
-|---|---|---|---|---|---|---|
-| 1 | Bosque | **49 min** | $64K | 3 | 27 | 12 |
-| 2 | Humedal | 40 min | $206K | 8 | 39 | 18 |
-| 3 | Costa | 34 min | $600K | 17 | 47 | 27 |
-| 4 | Pastizal | 29 min | $2.1M | 34 | 56 | 34 |
-| 5–8 | Pastizal | 26–28 min | $2.6M–4.1M | 56 → 138 | 57–60 | 36–40 |
-| 9+ | Pastizal | 26 min | ~$4.8M | +30 por ciclo | 61 | 40 |
+| Ciclo | Bioma | Duración | Dinero del ciclo | Semillas del Renacer | Semillas acumuladas | Nivel de «Valor» | Árboles |
+|---|---|---|---|---|---|---|---|
+| 1 | Bosque | **48 min** | $49K | 13 | 13 | 23 | 11 |
+| 2 | Humedal | 39 min | $157K | 15 | 28 | 33 | 18 |
+| 3 | Costa | 34 min | $371K | 17 | 45 | 41 | 23 |
+| 4 | Pastizal | 29 min | $930K | 22 | 67 | 51 | 30 |
+| 5–10 | rotan los 4 | 29–42 min | $120K–$1.2M | 7–10 | 77 → 117 | 52–53 | 19–31 |
+| 11+ | rotan los 4 | 28–41 min | $160K–$1.4M | 5–7 | +6 por ciclo | 53–54 | 21–32 |
 
-- **Primer Renacer a los 49 minutos** (objetivo 45–60).
-- **Siempre hay algo para comprar:** mediana de 1 s entre compras, p95 de 47 s; la mayor espera de cada ciclo va de 90 s (ciclo 1) a 158 s, y aparece al final del ciclo, cuando la restauración ya está cerca del 100% y la siguiente decisión es renacer. Ningún minuto queda «todo al máximo».
-- **De dónde sale el dinero (10 h):** jugador 24%, voluntarios y drones 44%, compostadora 27%, ecoturismo 4%. En el primer ciclo el jugador hace el 98% al principio y baja al ~26% cuando llegan los ayudantes; el ecoturismo y los árboles pesan ~35% del ingreso al final del primer ciclo.
-- **Ningún multiplicador domina:** al final, el multiplicador de un residuo recogido es ×2200, repartido (en escala logarítmica) en mejora de Valor 48%, bioma 21%, combo y crítico 17%, zonas/raros/noche 7%, talentos y especies 7%.
+- **Primer Renacer a los 48 minutos** (objetivo 45–60), con el jefe del Bosque vencido en ~2 min.
+- **Semillas escasas y sostenidas:** los 4 primeros Renaceres (biomas nuevos, jefes, fotos) dan 13–22; después, 5–10 por ciclo gracias al piso de repetición. El **árbol de talentos (111 Semillas) se completa a las ~5 h 50 min** (ciclo 10); antes, con Semillas por dinero, a las 3 h.
+- **Los ciclos no colapsan:** se estabilizan entre 28 y 42 min según el bioma (el simulador renace siempre en el bioma menos restaurado). Antes bajaban a ~26 min fijos en el Pastizal.
+- **Siempre hay algo para comprar:** mediana de 5 s entre compras, p95 de 45 s; la mayor espera de cada ciclo es de 85–129 s, al final del ciclo.
+- **Aspiradora:** se compra hacia el minuto 30; desde ahí el simulador aspira el 75% de lo que junta el jugador. Alcance y succión llegan al máximo en el ciclo 3–4.
+- **Jefes:** el primero tarda ~2 min en caer; con la succión al máximo, ~1 min. Mientras pelea el jugador no junta basura, pero el jefe suelta residuos al perder vida.
+- **De dónde sale el dinero (10 h):** jugador 21%, voluntarios y drones 36%, compostadora 24%, ecoturismo 19%.
+- **Ningún multiplicador domina:** al final, el multiplicador de un residuo recogido es ×250 (antes ×2200), repartido (en escala logarítmica) en mejora de Valor 37% (×7.6, nivel 54), combo y crítico 24%, bioma 20%, talentos y especies 10%, zonas/raros/noche 10%.
 
 ### Cómo se lee la curva
 
 1. **Minutos 0–10: arranque manual.** Todo lo hace el jugador. Las mejoras cuestan $40–$70 y se compran cada pocos segundos (velocidad, bolsa, alcance). El ingreso pasa de ~$120/min a ~$1.100/min.
-2. **Minutos 10–20: llegan los ayudantes.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. La basura empieza a ser el límite: el mapa se vacía y los residuos llegan al ritmo de la reaparición (uno cada 2 s, cada vez más lento a medida que el bosque sana).
-3. **Minutos 20–49: restauración.** La restauración avanza al ritmo de la reaparición (~1.7% por minuto) más 1% por árbol plantado de noche. El dinero va a Valor de reciclaje, más ayudantes y árboles. A la hora del Renacer el ingreso ronda los $2.400/min.
-4. **Ciclos 2–4: un bioma nuevo por ciclo.** Cada bioma paga más (×1.8, ×3, ×5) y sus metas son más bajas, así que el ciclo se acorta (40 → 34 → 29 min) aunque se empiece de cero. Los talentos (voluntarios y capital inicial, ingresos, bolsa) hacen que el arranque sea cada vez más rápido.
-5. **Ciclos 5+: optimización.** Con los cuatro biomas restaurados se renace en el Pastizal. El ciclo se estabiliza en ~26 min, limitado por la reaparición y los 50 árboles. El árbol de talentos (111 Semillas) se completa hacia las 4 h 20 min (ciclo 9).
+2. **Minutos 10–30: llegan los ayudantes y la aspiradora.** Los primeros voluntarios ($150) y la compostadora ($400) se pagan solos. La basura empieza a ser el límite: el mapa se vacía y los residuos llegan al ritmo de la reaparición. Con 30 residuos recogidos se desbloquea la aspiradora ($600).
+3. **Minutos 30–48: restauración y jefe.** Al 60% aparece la montaña de basura; hasta vencerla la restauración se frena en 90%. El dinero va a Valor de reciclaje (cada nivel rinde menos; el hito del nivel 25 llega en el ciclo 2), ayudantes, aspiradora y árboles.
+4. **Ciclos 2–4: un bioma nuevo por ciclo.** Cada bioma paga más (×1.8, ×3, ×5), tiene un jefe más duro y su meta es más baja, así que el ciclo se acorta (39 → 34 → 29 min). Son los ciclos que más Semillas dan.
+5. **Ciclos 5+: rotación.** Repetir un bioma rinde ×0.7 por vez (piso ×0.4), así que conviene rotar. El ciclo depende del bioma: el Pastizal, más rico, se cierra en ~28 min; el Bosque tarda ~41.
 
-Por qué el ciclo no se acorta más: la restauración depende de la basura que aparece. Lo que el jugador puede acelerar con dinero son los árboles (hasta 50% del camino). Es a propósito: el Renacer es un ritmo de ~25–50 minutos, no un clic.
+Por qué el ciclo no se acorta más: la restauración depende de la basura que aparece y del jefe. Lo que el jugador puede acelerar con dinero son los árboles y la aspiradora. Es a propósito: el Renacer es un ritmo de ~25–50 minutos, no un clic.
 
 ## Números grandes
 
@@ -198,6 +217,7 @@ El dinero es `float` de doble precisión (hasta ~1e308). Se muestra con `Economy
 
 ## Pendiente
 
-- **Semillas después del árbol completo.** Desde las ~4 h 20 min las Semillas se acumulan sin uso (~30 por ciclo). Hace falta un sumidero: más talentos, un segundo nivel de prestigio o un bono por Semilla sin gastar (con cuidado de que no domine).
+- **Semillas después del árbol completo.** Desde las ~5 h 50 min las Semillas se acumulan sin uso (~6 por ciclo). Hace falta un sumidero: más talentos, un segundo nivel de prestigio o un bono por Semilla sin gastar (con cuidado de que no domine).
+- **Jefes con jugadores reales.** El simulador asume que el jugador esquiva siempre y pelea con la aspiradora al alcance; conviene medir cuánto tarda alguien nuevo y cuántas veces se desmaya, y ajustar `health` y `attack` en `data/bosses/bosses.json`.
 - **Calibrar con jugadores reales.** El modelo del jugador (velocidad efectiva, 75% de eficiencia) es una estimación; conviene medir en una partida real cuántos residuos por minuto junta alguien nuevo y ajustar `PLAYER_EFFICIENCY`.
 - **Offline:** la simulación es de juego continuo. El progreso offline (ecoturismo, ayudantes y compost al 80%, tope 8 h) no se incluyó en la curva.

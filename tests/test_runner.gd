@@ -525,6 +525,10 @@ func _test_seeds_and_talent_purchase() -> void:
 	(game_state.get("biome_restore_counts") as Dictionary)["temperate_forest"] = 2
 	var repeated := int(floor(restore * repeat * repeat + boss_seeds * repeat * repeat + 3.0 * per_photo))
 	_check(int((economy.call("cycle_seeds") as Dictionary)["total"]) == repeated, "restaurar un bioma repetido rinde menos (%d)" % repeated)
+	var repeat_floor := float(data.call("balance", "rebirth.repeat_floor", 0.0))
+	(game_state.get("biome_restore_counts") as Dictionary)["temperate_forest"] = 12
+	var floored := int(floor(restore * repeat_floor + boss_seeds * repeat_floor + 3.0 * per_photo + 0.0001))
+	_check(repeat_floor > 0.0 and int((economy.call("cycle_seeds") as Dictionary)["total"]) == floored, "repetir mucho un bioma no baja del piso (%d)" % floored)
 	game_state.call("reset_to_defaults")
 	_check(not str(progression.call("talent_block_reason", "zancadas")).is_empty(), "Zancadas requiere Manos ágiles")
 	_check(not bool(progression.call("buy_talent", "manos_agiles")), "sin Semillas no se compra")
