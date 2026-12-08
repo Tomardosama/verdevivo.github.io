@@ -16,7 +16,8 @@
 - Progressive zone discovery milestones and four restoration achievements.
 - Interactive bestiary with educational species descriptions and persistent unlocks.
 - Prestige reset with persistent upgrades and a prestige reward.
-- Local save data in Godot's `user://trush_save.cfg`.
+- Versioned local save in `user://trush_save.json` (autosave every 30 s and on exit; migrates the old `trush_save.cfg`).
+- All balance and content is data-driven from `data/*.json` (see [docs/ECONOMY.md](docs/ECONOMY.md)).
 
 ## Controls
 
