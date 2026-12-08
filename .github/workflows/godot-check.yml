@@ -24,4 +24,9 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Run project startup smoke test
-        run: godot --headless --path . --quit-after 5
+        run: godot --headless --path . --quit-after 10
+
+      - name: Run headless tests (warnings as errors)
+        run: |
+          cp tools/strict_warnings.cfg override.cfg
+          godot --headless --path . -s res://tests/test_runner.gd

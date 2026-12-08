@@ -8,3 +8,6 @@ export_presets.cfg
 .idea/
 .DS_Store
 Thumbs.db
+
+# Override local de configuracion (validacion estricta)
+override.cfg
