@@ -9,6 +9,9 @@ signal rebirth_requested(biome_id: String)
 signal tutorial_skip_requested
 ## Se abrió un panel que muestra datos (main.gd lo rellena en el momento).
 signal panel_opened(panel_id: String)
+## Construcciones: entrar al modo construir o mejorar la construcción número `index`.
+signal build_requested(building_id: String)
+signal building_upgrade_requested(index: int)
 
 const BUY_MAX: int = -1
 const MESSAGE_DURATION: float = 3.8
@@ -38,6 +41,12 @@ var stats_label: Label
 var message_label: Label
 var upgrade_box: VBoxContainer
 var automation_box: VBoxContainer
+var building_box: VBoxContainer
+var _building_layout: String = ""
+var _building_buttons: Array[Button] = []
+var build_panel: PanelContainer
+var build_title_label: Label
+var build_status_label: Label
 var tab_buttons: Dictionary = {}
 var offline_panel: PanelContainer
 var offline_label: Label
@@ -167,8 +176,13 @@ func _ready() -> void:
 	automation_box.add_theme_constant_override("separation", 6)
 	scroll_box.add_child(automation_box)
 	compost_label = _make_label("", 12, MUTED_COLOR)
+	compost_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scroll_box.add_child(compost_label)
+	building_box = VBoxContainer.new()
+	building_box.add_theme_constant_override("separation", 6)
+	scroll_box.add_child(building_box)
 	_show_tab("upgrades")
+	_build_build_panel(root)
 	rebirth_button = _make_button(tr("🌱  RENACER DEL BIOMA"))
 	rebirth_button.pressed.connect(toggle_panel.bind("rebirth"))
 	shop_box.add_child(rebirth_button)
@@ -408,10 +422,98 @@ func refresh_upgrades(rows: Array[Dictionary]) -> void:
 		button.disabled = not bool(row.get("affordable", false))
 
 
+# --- Construcciones ------------------------------------------------------
+
+## rows: [{kind: "header"|"note"|"build"|"upgrade", text, disabled, id (build), index (upgrade), tooltip}]
+## Los botones se recrean solo si cambia la estructura; si no, se actualiza el texto
+## (así no se pierde el foco ni el clic mientras se refresca cada medio segundo).
+func set_buildings(rows: Array[Dictionary]) -> void:
+	var layout := ""
+	for row in rows:
+		layout += "%s:%s:%s|" % [row.get("kind", ""), row.get("id", ""), row.get("index", -1)]
+	if layout != _building_layout:
+		_building_layout = layout
+		_clear(building_box)
+		_building_buttons.clear()
+		for row in rows:
+			var kind := str(row.get("kind", ""))
+			if kind == "header" or kind == "note":
+				var header := _wrapped_label("", 14, GOLD_COLOR) if kind == "header" else _wrapped_label("", 12, MUTED_COLOR)
+				building_box.add_child(header)
+				_building_buttons.append(null)
+				continue
+			var button := _make_button("")
+			button.custom_minimum_size = Vector2(0, 52)
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if str(row.get("kind", "")) == "build":
+				button.pressed.connect(func() -> void: build_requested.emit(str(row.get("id", ""))))
+			else:
+				button.pressed.connect(func() -> void: building_upgrade_requested.emit(int(row.get("index", -1))))
+			building_box.add_child(button)
+			_building_buttons.append(button)
+	var children := building_box.get_children()
+	for i in range(mini(rows.size(), children.size())):
+		var row := rows[i]
+		if children[i] is Label:
+			(children[i] as Label).text = str(row.get("text", ""))
+		elif children[i] is Button:
+			var button := children[i] as Button
+			button.text = str(row.get("text", ""))
+			button.disabled = bool(row.get("disabled", false))
+			button.tooltip_text = str(row.get("tooltip", ""))
+
+
+## Barra inferior del modo construir: qué se construye, si se puede y los controles.
+func show_build_mode(title: String) -> void:
+	build_title_label.text = tr("MODO CONSTRUIR · %s") % title
+	build_status_label.text = ""
+	build_panel.visible = true
+
+
+func update_build_status(valid: bool, reason: String) -> void:
+	if valid:
+		build_status_label.text = tr("✔ Se puede construir acá")
+		build_status_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6))
+	else:
+		build_status_label.text = "✖ " + reason
+		build_status_label.add_theme_color_override("font_color", Color(1.0, 0.5, 0.45))
+
+
+func hide_build_mode() -> void:
+	build_panel.visible = false
+
+
+func _build_build_panel(root: Control) -> void:
+	build_panel = _make_panel(Vector2(560, 0))
+	build_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	build_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	build_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	build_panel.offset_left = -280
+	build_panel.offset_right = 280
+	build_panel.offset_bottom = -96
+	build_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	build_panel.visible = false
+	root.add_child(build_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	build_panel.add_child(box)
+	build_title_label = _make_label("", 17, GOLD_COLOR)
+	build_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(build_title_label)
+	build_status_label = _make_label("", 16)
+	build_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	build_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(build_status_label)
+	var help := _make_label(tr("Clic izq.: construir   ·   R / rueda: girar   ·   Clic der. / Esc: cancelar"), 13, MUTED_COLOR)
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(help)
+
+
 func _show_tab(tab: String) -> void:
 	upgrade_box.visible = tab == "upgrades"
 	automation_box.visible = tab == "automation"
 	compost_label.visible = tab == "automation"
+	building_box.visible = tab == "automation"
 	var button := tab_buttons.get(tab) as Button
 	if button:
 		button.set_pressed_no_signal(true)
@@ -441,7 +543,7 @@ func update_bag(current: int, capacity: int) -> void:
 
 ## Con el mouse liberado (o con mando), pone el foco en la primera compra disponible.
 func focus_shop() -> void:
-	for box: VBoxContainer in [upgrade_box, automation_box]:
+	for box: VBoxContainer in [upgrade_box, automation_box, building_box]:
 		if not box.visible:
 			continue
 		for child in box.get_children():
@@ -468,7 +570,7 @@ func update_combo(count: int, multiplier: float) -> void:
 
 
 func update_compost(stock: float, cap: float) -> void:
-	compost_label.text = tr("Material en la compostadora: %d / %d") % [int(stock), int(cap)]
+	compost_label.text = tr("Compostera (junto a la estación): %d / %d de material. Cada residuo reciclado suma 1.") % [int(stock), int(cap)]
 
 
 func show_offline_report(text: String) -> void:
@@ -722,7 +824,7 @@ func set_rebirth_info(info: Dictionary) -> void:
 	var breakdown := str(info.get("seeds_breakdown", ""))
 	if not breakdown.is_empty():
 		rebirth_list.add_child(_wrapped_label(breakdown, 13, SEED_COLOR))
-	rebirth_list.add_child(_wrapped_label(tr("Se reinicia: dinero, mejoras, automatización, residuos, zonas, compost y árboles plantados."), 13, MUTED_COLOR))
+	rebirth_list.add_child(_wrapped_label(tr("Se reinicia: dinero, mejoras, automatización, construcciones, residuos, zonas, compost y árboles plantados."), 13, MUTED_COLOR))
 	rebirth_list.add_child(_wrapped_label(tr("Se conserva: Semillas, talentos, bestiario y fotos, logros, biomas desbloqueados y estadísticas."), 13, MUTED_COLOR))
 	rebirth_list.add_child(_make_label(tr("ELEGÍ DÓNDE RENACER"), 16, GOLD_COLOR))
 	for biome: Dictionary in info.get("biomes", []):

@@ -176,6 +176,30 @@ func nearest_unclaimed(from: Vector3) -> TrashPickup:
 	return best
 
 
+## Hasta `limit` residuos libres (sin ayudante ni jugador) a menos de `radius` de `center`,
+## los más cercanos primero. Lo usan las depuradoras.
+func unclaimed_near(center: Vector3, radius: float, limit: int) -> Array[TrashPickup]:
+	var found: Array[TrashPickup] = []
+	if limit <= 0:
+		return found
+	var radius_squared := radius * radius
+	for child in get_children():
+		var trash := child as TrashPickup
+		if trash == null or not trash.is_in_group("garbage") or trash.is_claimed():
+			continue
+		if not trash.zone_id.is_empty() and not ProgressionManager.is_zone_unlocked(trash.zone_id):
+			continue
+		var offset := trash.global_position - center
+		offset.y = 0.0
+		if offset.length_squared() <= radius_squared:
+			found.append(trash)
+	found.sort_custom(func(a: TrashPickup, b: TrashPickup) -> bool:
+		return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center))
+	if found.size() > limit:
+		found.resize(limit)
+	return found
+
+
 func _create(spawn_index: int, waste: Dictionary, location: Vector3, rare: bool) -> TrashPickup:
 	var trash := TRASH_SCENE.instantiate() as TrashPickup
 	trash.name = "Trash_%d" % spawn_index

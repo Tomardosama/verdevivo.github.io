@@ -17,6 +17,7 @@ func _process(delta: float) -> void:
 		return
 	_pending_income += passive_income_per_second() * delta
 	_pending_income += process_compost(delta)
+	_pending_income += buildings_income_per_second() * delta
 	_tick_timer += delta
 	if _tick_timer >= float(GameData.balance("passive_income.tick_seconds", 1.0)):
 		_tick_timer = 0.0
@@ -32,7 +33,86 @@ func passive_income_per_second() -> float:
 	var per_percent := float(GameData.balance("passive_income.per_restoration_percent", 0.0))
 	var tree_bonus := float(GameData.balance("passive_income.bonus_per_planted_tree", 0.0)) * GameState.planted_trees.size()
 	var multiplier := Economy.current_stat("passive_multiplier") * Economy.biome_value_multiplier()
-	return ProgressionManager.restoration_percent() * per_percent * (1.0 + tree_bonus) * multiplier
+	return ProgressionManager.restoration_percent() * per_percent * (1.0 + tree_bonus + building_passive_bonus()) * multiplier
+
+
+# --- Construcciones (depuradoras) ----------------------------------------
+
+## Suma de niveles de todas las construcciones de un tipo (o de todas si el id está vacío).
+func building_levels(building_id: String = "") -> int:
+	var total := 0
+	for entry in GameState.buildings:
+		if building_id.is_empty() or str(entry.get("id", "")) == building_id:
+			total += int(entry.get("level", 1))
+	return total
+
+
+## Bonus al ingreso por restauración: passive_bonus_per_level por cada nivel construido.
+func building_passive_bonus() -> float:
+	var bonus := 0.0
+	for entry in GameState.buildings:
+		bonus += float(GameData.get_building(str(entry.get("id", ""))).get("passive_bonus_per_level", 0.0)) * int(entry.get("level", 1))
+	return bonus
+
+
+## Ingreso directo de una construcción a un nivel dado ($/s, ya con multiplicadores).
+func building_income_at(building_id: String, level: int) -> float:
+	return float(GameData.get_building(building_id).get("income_per_level", 0.0)) * level * Economy.income_multiplier()
+
+
+func buildings_income_per_second() -> float:
+	var total := 0.0
+	for entry in GameState.buildings:
+		total += building_income_at(str(entry.get("id", "")), int(entry.get("level", 1)))
+	return total
+
+
+## Motivo por el que no se puede construir `building_id` en `location`, o "" si se puede.
+## `zone_locked`: si ese punto está en una zona todavía cerrada (lo sabe el spawner).
+func building_placement_error(building_id: String, location: Vector2, zone_locked: bool, check_money: bool = true) -> String:
+	var definition := GameData.get_building(building_id)
+	if definition.is_empty():
+		return tr("Construcción desconocida.")
+	if not ProgressionManager.condition_met(definition.get("unlock", {})):
+		return ProgressionManager.condition_text(definition.get("unlock", {}))
+	var maximum := int(definition.get("max_per_biome", 1))
+	if GameState.building_count(building_id) >= maximum:
+		return tr("Ya hay %d: es el máximo por bioma. Mejoralas desde Automatización.") % maximum
+	var placement: Dictionary = definition.get("placement", {})
+	var half := GameData.map_half_size() - float(placement.get("map_margin", 4.0))
+	if absf(location.x) > half or absf(location.y) > half:
+		return tr("Fuera del área del mapa.")
+	if zone_locked:
+		return tr("Esa zona todavía está cerrada.")
+	var footprint := float(placement.get("footprint_radius", 1.6))
+	var water_distance := GameData.distance_to_water(location.x, location.y)
+	if water_distance < footprint * 0.75:
+		return tr("No se puede construir dentro del agua: acercala a la orilla.")
+	var max_water := float(placement.get("max_water_distance", 7.0))
+	if water_distance > max_water:
+		return tr("Tiene que ir a la orilla del agua (a menos de %d m).") % int(round(max_water))
+	if location.length() < float(placement.get("min_station_distance", 9.0)):
+		return tr("Demasiado cerca de la estación de reciclaje.")
+	var min_between := float(placement.get("min_building_distance", 6.0))
+	for entry in GameState.buildings:
+		if Vector2(float(entry.get("x", 0.0)), float(entry.get("z", 0.0))).distance_to(location) < min_between:
+			return tr("Muy cerca de otra construcción.")
+	var min_tree := float(placement.get("min_tree_distance", 2.2))
+	for tree in GameState.planted_trees:
+		if tree.distance_to(location) < min_tree:
+			return tr("Hay un árbol plantado ahí.")
+	if check_money:
+		var cost := Economy.building_cost(building_id, GameState.building_count(building_id))
+		if cost > GameState.money:
+			return tr("Te faltan %s para construirla.") % Economy.format_money(cost - GameState.money)
+	return ""
+
+
+## Cuántos residuos junta sola por pasada una construcción de ese nivel.
+func building_collect_items(building_id: String, level: int) -> int:
+	var collect: Dictionary = GameData.get_building(building_id).get("collect", {})
+	var per_extra := maxi(1, int(collect.get("levels_per_extra_item", 1)))
+	return int(collect.get("items_base", 0)) + floori(float(level - 1) / per_extra)
 
 
 # --- Reaparición de residuos ---------------------------------------------
@@ -133,7 +213,7 @@ func process_compost(delta: float) -> float:
 
 func total_income_per_second() -> float:
 	var compost := compost_income_per_second() if GameState.compost_stock > 0.0 else 0.0
-	return passive_income_per_second() + helpers_income_per_second() + compost
+	return passive_income_per_second() + helpers_income_per_second() + compost + buildings_income_per_second()
 
 
 ## Producción por segundo que mostraría una automatización con `level` niveles.
@@ -162,6 +242,7 @@ func compute_offline(elapsed_seconds: float) -> Dictionary:
 	var passive := passive_income_per_second() * seconds * efficiency
 	var helpers := helpers_income_per_second() * seconds * efficiency
 	var compost := compost_units * compost_value_per_unit() * efficiency
+	var buildings := buildings_income_per_second() * seconds * efficiency
 	return {
 		"elapsed_seconds": elapsed_seconds,
 		"counted_seconds": seconds,
@@ -170,7 +251,8 @@ func compute_offline(elapsed_seconds: float) -> Dictionary:
 		"helpers": helpers,
 		"compost": compost,
 		"compost_units": compost_units,
-		"total": passive + helpers + compost,
+		"buildings": buildings,
+		"total": passive + helpers + compost + buildings,
 	}
 
 

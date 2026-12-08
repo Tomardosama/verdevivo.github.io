@@ -47,7 +47,7 @@
     {
       "id": "compost",
       "name": "Compostadora",
-      "description": "Transforma lo que se recicla en abono que se vende solo. Cada residuo depositado suma material.",
+      "description": "La compostera está al lado de la estación. Cada residuo que reciclás suma 1 de material; la compostadora lo convierte en abono y lo vende sola. Más nivel = vende más rápido.",
       "kind": "processor",
       "base_cost": 400,
       "growth": 1.2,

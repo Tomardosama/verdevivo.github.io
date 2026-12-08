@@ -43,6 +43,10 @@
   "props": {
     "station": "res://assets/models/props/recycling_station.glb",
     "volunteer": "res://assets/models/props/volunteer.glb",
-    "drone": "res://assets/models/props/drone.glb"
+    "drone": "res://assets/models/props/drone.glb",
+    "compost_bin": "res://assets/models/props/compost_bin.glb"
+  },
+  "buildings": {
+    "purifier": "res://assets/models/buildings/stream_purifier.glb"
   }
 }

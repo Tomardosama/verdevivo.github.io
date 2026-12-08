@@ -158,6 +158,9 @@ func _add_gamepad_bindings() -> void:
 	_bind_button("plant_tree", JOY_BUTTON_Y)
 	_bind_button("toggle_cursor", JOY_BUTTON_BACK)
 	_bind_button("pause", JOY_BUTTON_START)
+	# Modo construir: girar la construcción.
+	_bind_key("build_rotate", KEY_R)
+	_bind_button("build_rotate", JOY_BUTTON_RIGHT_SHOULDER)
 
 
 func _bind_axis(action: String, axis: JoyAxis, direction: float) -> void:

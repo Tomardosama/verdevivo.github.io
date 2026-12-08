@@ -63,6 +63,8 @@ func _run() -> void:
 	_test_boss_gate_and_migration()
 	await _test_boss_fight()
 	await _test_vacuum_and_faint()
+	_test_building_rules()
+	await _test_buildings_in_scene()
 
 	_cleanup()
 	print("")
@@ -220,7 +222,7 @@ func _test_save_roundtrip() -> void:
 	_check(dynamic.size() == 1 and int(dynamic[0]["id"]) == dynamic_id and bool(dynamic[0]["rare"]), "residuo reaparecido (raro) restaurado")
 	_check(int(game_state.get("next_dynamic_id")) == dynamic_id + 1, "contador de ids dinámicos restaurado")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 5, "save_version = 5 en el archivo")
+	_check(parsed is Dictionary and int((parsed as Dictionary).get("save_version", 0)) == 6, "save_version = 6 en el archivo")
 	_cleanup()
 
 
@@ -354,7 +356,7 @@ func _test_v2_migration() -> void:
 		"stats": {"lifetime_trash": 30, "play_time_seconds": 100.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v2)
-	_check(int(migrated.get("save_version", 0)) == 5, "save_version sube hasta 5")
+	_check(int(migrated.get("save_version", 0)) == 6, "save_version sube hasta 6")
 	_check(int((migrated["world"] as Dictionary).get("cycle_trash_collected", -1)) == 4, "restauración del ciclo = índices recogidos")
 	_check((migrated["world"] as Dictionary).get("dynamic_trash") == [], "sin residuos dinámicos")
 	game_state.call("from_dict", migrated)
@@ -653,7 +655,7 @@ func _test_v3_migration() -> void:
 		"stats": {"lifetime_trash": 140, "play_time_seconds": 600.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", v3)
-	_check(int(migrated.get("save_version", 0)) == 5, "save_version = 5")
+	_check(int(migrated.get("save_version", 0)) == 6, "save_version = 6")
 	game_state.call("from_dict", migrated)
 	_check(str(game_state.get("current_biome")) == "temperate_forest", "sigue en el bosque")
 	_check(int(game_state.get("seeds")) == 0 and (game_state.get("talents") as Dictionary).is_empty(), "sin Semillas ni talentos")
@@ -1042,7 +1044,7 @@ func _test_boss_gate_and_migration() -> void:
 		"rebirth": {"seeds": 3, "seeds_lifetime": 9, "talents": {}, "cycle_money_earned": 50.0},
 	}
 	var migrated: Dictionary = game_state.call("migrate", old)
-	_check(int(migrated.get("save_version", 0)) == 5, "v4 → v5")
+	_check(int(migrated.get("save_version", 0)) == 6, "v4 → v6")
 	_check(int(((migrated["rebirth"] as Dictionary)["restore_counts"] as Dictionary).get("temperate_forest", 0)) == 1, "los biomas ya restaurados cuentan una vez")
 	_check(not bool((migrated["bosses"] as Dictionary)["cleared"]), "el ciclo migrado trae su jefe")
 	_cleanup()
@@ -1149,6 +1151,141 @@ func _test_vacuum_and_faint() -> void:
 	_check(int(player.get("bag_count")) == 0, "desmayarse vacía la bolsa")
 	_check(_near(float(player.get("health")), float(player.get("max_health"))), "y se recupera la vida")
 	_check(player.global_position.distance_to(Vector3(0, 1, 7)) < 1.0, "y vuelve a la estación")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_building_rules() -> void:
+	_begin("Construcciones: datos, costes, reglas de colocación y guardado v6")
+	var data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	var economy := _autoload("Economy")
+	var automation := _autoload("AutomationManager")
+	var progression := _autoload("ProgressionManager")
+	game_state.call("reset_to_defaults")
+	var purifier: Dictionary = data.call("get_building", "purifier")
+	_check(not purifier.is_empty() and int(purifier.get("max_per_biome", 0)) == 4, "la depuradora existe y admite 4 por bioma")
+	_check(_near(float(economy.call("building_cost", "purifier", 0)), float(purifier.get("base_cost", 0.0))), "la primera cuesta el precio base")
+	_check(float(economy.call("building_cost", "purifier", 1)) > float(economy.call("building_cost", "purifier", 0)), "cada depuradora nueva cuesta más")
+	_check(float(economy.call("building_upgrade_cost", "purifier", int(purifier.get("max_level", 1)))) < 0.0, "al nivel máximo no hay mejora")
+	var bank := Vector2(0, -44)
+	var locked_reason := str(automation.call("building_placement_error", "purifier", bank, false))
+	_check(not locked_reason.is_empty(), "antes del 35% de restauración no se puede construir")
+	var target := int(ceil(int(progression.call("total_trash")) * 0.4))
+	for index in range(target):
+		game_state.call("register_collection", index)
+	game_state.set("money", 1.0e7)
+	_check(str(automation.call("building_placement_error", "purifier", bank, false)).is_empty(), "a la orilla del arroyo se puede (verde)")
+	_check(not str(automation.call("building_placement_error", "purifier", bank, true)).is_empty(), "en una zona cerrada no (rojo)")
+	_check(not str(automation.call("building_placement_error", "purifier", Vector2(0, -50), false)).is_empty(), "dentro del agua no")
+	_check(not str(automation.call("building_placement_error", "purifier", Vector2(20, 20), false)).is_empty(), "lejos del agua no")
+	_check(not str(automation.call("building_placement_error", "purifier", Vector2(0, 80), false)).is_empty(), "fuera del mapa no")
+	game_state.set("money", 10.0)
+	_check(not str(automation.call("building_placement_error", "purifier", bank, false)).is_empty(), "sin plata se ve en rojo")
+	_check(str(automation.call("building_placement_error", "purifier", bank, false, false)).is_empty(), "el resto de las reglas no dependen de la plata")
+	game_state.set("money", 1.0e7)
+	game_state.call("add_building", "purifier", bank, 0.0)
+	_check(not str(automation.call("building_placement_error", "purifier", bank + Vector2(2, 0), false)).is_empty(), "pegada a otra construcción no")
+	_check(float(automation.call("buildings_income_per_second")) > 0.0, "la depuradora da ingreso")
+	_check(_near(float(automation.call("building_passive_bonus")), float(purifier.get("passive_bonus_per_level", 0.0))), "y suma al ingreso por restauración")
+	for i in range(3):
+		game_state.call("add_building", "purifier", Vector2(-12 + i * 8, -44), 0.0)
+	_check(int(game_state.call("building_count", "purifier")) == 4, "4 depuradoras construidas")
+	_check(not str(automation.call("building_placement_error", "purifier", Vector2(14, -44), false)).is_empty(), "la quinta no se puede")
+	_check(int(automation.call("building_collect_items", "purifier", 1)) == 1 and int(automation.call("building_collect_items", "purifier", 10)) == 4, "más nivel, junta más residuos por pasada")
+	((game_state.get("buildings") as Array)[0] as Dictionary)["level"] = 3
+	game_state.call("save_game")
+	game_state.call("reset_to_defaults")
+	game_state.call("load_game")
+	var loaded: Array = game_state.get("buildings")
+	_check(loaded.size() == 4 and int((loaded[0] as Dictionary).get("level", 0)) == 3, "las depuradoras y su nivel se guardan")
+	game_state.call("start_new_cycle", 0.0, {})
+	_check((game_state.get("buildings") as Array).is_empty(), "al renacer se reinician")
+	var migrated: Dictionary = game_state.call("migrate", {"save_version": 5, "world": {"planted_trees": []}})
+	_check(int(migrated.get("save_version", 0)) == 6 and (migrated["world"] as Dictionary).get("buildings", null) is Array, "v5 → v6 agrega la lista de construcciones")
+	_cleanup()
+
+
+func _test_buildings_in_scene() -> void:
+	_begin("Construcciones, obstáculos y robo a voluntarios en la escena principal")
+	var game_state := _autoload("GameState")
+	var progression := _autoload("ProgressionManager")
+	game_state.call("reset_to_defaults")
+	game_state.call("set_upgrade_level", "vacuum", 1)
+	game_state.set("tutorial_done", true)
+	var target := int(ceil(int(progression.call("total_trash")) * 0.4))
+	for index in range(target):
+		game_state.call("register_collection", index)
+	game_state.set("money", 1.0e7)
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var world := main.get("world") as Node3D
+	var obstacles := world.get("obstacles") as Node
+	var shapes := 0
+	var hulls := 0
+	for child in obstacles.get_children():
+		var shape := child as CollisionShape3D
+		if shape != null:
+			shapes += 1
+			if shape.shape is ConvexPolygonShape3D:
+				hulls += 1
+	_check(shapes - hulls > 20, "los árboles tienen tronco sólido (%d)" % (shapes - hulls))
+	_check(hulls > 10, "las rocas tienen un montículo para pasar por arriba (%d)" % hulls)
+	_check(world.get("compost_bin") != null, "hay una compostera física junto a la estación")
+	# Robo: aunque un voluntario reclame todos los residuos, la aspiradora los toma.
+	var player := main.get("player") as Node3D
+	var thief_target := Node.new()
+	main.add_child(thief_target)
+	var spawner := main.get("spawner") as Node
+	for offset: float in [3.0, 5.0, 7.0]:
+		spawner.call("spawn_at", player.global_position + Vector3(offset, 0, -offset))
+	for child in spawner.get_children():
+		if child.is_in_group("garbage"):
+			child.call("claim", thief_target)
+	player.set("vacuum_radius", 300.0)
+	player.set("vacuum_cone_dot", -1.0)
+	_check(player.call("vacuum_target") != null, "la aspiradora le roba la basura a un voluntario")
+	for child in spawner.get_children():
+		if child.is_in_group("garbage"):
+			child.call("release", thief_target)
+	# Modo construir: entra, bloquea la aspiradora y se cancela.
+	var controller := main.get("build_controller") as Node
+	main.call("_on_build_requested", "purifier")
+	_check(bool(controller.get("active")) and bool(player.get("build_mode")), "Construir abre el modo construir")
+	controller.call("cancel")
+	_check(not bool(controller.get("active")) and not bool(player.get("build_mode")), "cancelar vuelve al juego normal")
+	main.call("_on_build_requested", "purifier")
+	var trunk_shape: CollisionShape3D = null
+	for child in obstacles.get_children():
+		if child is CollisionShape3D and (child as CollisionShape3D).shape is CylinderShape3D:
+			trunk_shape = child
+			break
+	await physics_frame
+	await physics_frame
+	_check(trunk_shape != null and bool(controller.call("is_blocked", Vector2(trunk_shape.global_position.x, trunk_shape.global_position.z))), "sobre un tronco se ve en rojo")
+	_check(not bool(controller.call("is_blocked", Vector2(0, -44))), "en la orilla despejada no hay obstáculo")
+	controller.call("cancel")
+	var money_before := float(game_state.get("money"))
+	main.call("_on_building_placed", "purifier", Vector2(0, -44), 0.0)
+	_check(int(game_state.call("building_count", "purifier")) == 1, "colocar la construye")
+	_check(float(game_state.get("money")) < money_before, "y se cobra")
+	var buildings_root := main.get("buildings_root") as Node
+	_check(buildings_root.get_child_count() == 1, "aparece en el mapa")
+	var building := buildings_root.get_child(0) as Node3D
+	main.call("_upgrade_building", 0)
+	_check(int(building.get("level")) == 2 and int(((game_state.get("buildings") as Array)[0] as Dictionary).get("level", 0)) == 2, "se mejora desde la lista")
+	var near_trash := spawner.call("spawn_at", building.global_position + Vector3(3, 0, 0)) as Node3D
+	_check(near_trash != null, "aparece un residuo junto a la depuradora")
+	var absorbed_before := int(game_state.call("stat_counter", "purifier_collected"))
+	main.call("_on_building_collect", building)
+	await create_timer(1.2).timeout
+	_check(int(game_state.call("stat_counter", "purifier_collected")) > absorbed_before, "la depuradora junta sola los residuos cercanos")
+	var rows: Array = main.call("_building_rows")
+	_check(rows.size() == 4, "la lista muestra encabezado, explicación, construir y la depuradora #1")
 	main.queue_free()
 	await process_frame
 	await process_frame

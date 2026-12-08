@@ -9,7 +9,7 @@ signal money_changed(amount: float)
 signal game_saved
 signal game_loaded
 
-const SAVE_VERSION: int = 5
+const SAVE_VERSION: int = 6
 const DEFAULT_SAVE_PATH := "user://trush_save.json"
 const DEFAULT_LEGACY_SAVE_PATH := "user://trush_save.cfg"
 ## Los residuos que reaparecen usan ids desde aquí para no chocar con los iniciales.
@@ -39,6 +39,8 @@ var bag_count: int = 0
 var bag_reward_total: float = 0.0
 var compost_stock: float = 0.0
 var planted_trees: Array[Vector2] = []
+## Construcciones del ciclo: {"id", "x", "z", "rot", "level"} (se pierden al renacer).
+var buildings: Array[Dictionary] = []
 var lifetime_trash: int = 0
 var is_day: bool = true
 var phase_time: float = 0.0
@@ -112,6 +114,7 @@ func reset_to_defaults() -> void:
 	bag_reward_total = 0.0
 	compost_stock = 0.0
 	planted_trees.clear()
+	buildings.clear()
 	lifetime_trash = 0
 	is_day = true
 	phase_time = 0.0
@@ -226,6 +229,21 @@ func remove_dynamic_trash(trash_id: int) -> void:
 			return
 
 
+## Agrega una construcción y devuelve su índice. El nivel queda entre 1 y el máximo del JSON.
+func add_building(building_id: String, location: Vector2, rotation_y: float, level: int = 1) -> int:
+	var max_level := maxi(1, int(GameData.get_building(building_id).get("max_level", 1)))
+	buildings.append({"id": building_id, "x": location.x, "z": location.y, "rot": rotation_y, "level": clampi(level, 1, max_level)})
+	return buildings.size() - 1
+
+
+func building_count(building_id: String) -> int:
+	var count := 0
+	for entry in buildings:
+		if str(entry.get("id", "")) == building_id:
+			count += 1
+	return count
+
+
 func add_compost(units: float) -> void:
 	var cap := float(GameData.get_automation("compost").get("processor", {}).get("stock_cap", 0.0))
 	compost_stock = clampf(compost_stock + units, 0.0, cap)
@@ -250,6 +268,7 @@ func start_new_cycle(starting_money: float, starting_upgrades: Dictionary) -> vo
 	bag_reward_total = 0.0
 	compost_stock = 0.0
 	planted_trees.clear()
+	buildings.clear()
 	is_day = true
 	phase_time = 0.0
 	money_changed.emit(money)
@@ -291,6 +310,7 @@ func to_dict() -> Dictionary:
 			"next_dynamic_id": next_dynamic_id,
 			"cycle_trash_collected": cycle_trash_collected,
 			"planted_trees": trees,
+			"buildings": Array(buildings).duplicate(true),
 			"is_day": is_day,
 			"phase_time": phase_time,
 		},
@@ -349,6 +369,10 @@ func from_dict(data: Dictionary) -> void:
 	for tree: Variant in world.get("planted_trees", []):
 		if tree is Array and (tree as Array).size() >= 2:
 			planted_trees.append(Vector2(float(tree[0]), float(tree[1])))
+	for entry: Variant in world.get("buildings", []):
+		if entry is Dictionary and not GameData.get_building(str((entry as Dictionary).get("id", ""))).is_empty():
+			var item: Dictionary = entry
+			add_building(str(item.get("id", "")), Vector2(float(item.get("x", 0.0)), float(item.get("z", 0.0))), float(item.get("rot", 0.0)), int(item.get("level", 1)))
 	is_day = bool(world.get("is_day", true))
 	phase_time = maxf(0.0, float(world.get("phase_time", 0.0)))
 	var automation: Dictionary = data.get("automation", {})
@@ -447,6 +471,8 @@ func migrate(data: Dictionary) -> Dictionary:
 		result = _migrate_v3_to_v4(result)
 	if int(result.get("save_version", 1)) < 5:
 		result = _migrate_v4_to_v5(result)
+	if int(result.get("save_version", 1)) < 6:
+		result = _migrate_v5_to_v6(result)
 	if int(result.get("save_version", SAVE_VERSION)) > SAVE_VERSION:
 		push_warning("GameState: el guardado es de una versión más nueva del juego.")
 	return result
@@ -562,3 +588,14 @@ static func _fill_strings(target: Array[String], source: Variant) -> void:
 			var text := str(value)
 			if not target.has(text):
 				target.append(text)
+
+
+## v6: aparecen las construcciones (depuradoras). Las partidas viejas arrancan sin ninguna.
+func _migrate_v5_to_v6(old: Dictionary) -> Dictionary:
+	var result := old.duplicate(true)
+	var world: Dictionary = result.get("world", {})
+	if not world.has("buildings"):
+		world["buildings"] = []
+	result["world"] = world
+	result["save_version"] = 6
+	return result

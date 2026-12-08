@@ -182,6 +182,22 @@ func tree_cost(planted: int) -> float:
 	return base * current_stat("tree_cost_multiplier")
 
 
+# --- Construcciones -------------------------------------------------------
+
+## Coste de levantar la construcción número `built` + 1: base × cost_growth^ya_construidas.
+func building_cost(building_id: String, built: int) -> float:
+	var definition := GameData.get_building(building_id)
+	return float(definition.get("base_cost", 0.0)) * pow(maxf(1.0, float(definition.get("cost_growth", 1.0))), maxi(0, built))
+
+
+## Coste de pasar del nivel `level` al siguiente; -1 si ya está al máximo.
+func building_upgrade_cost(building_id: String, level: int) -> float:
+	var definition := GameData.get_building(building_id)
+	if level >= int(definition.get("max_level", 1)):
+		return -1.0
+	return float(definition.get("upgrade_base_cost", 0.0)) * pow(maxf(1.0, float(definition.get("upgrade_growth", 1.0))), maxi(0, level - 1))
+
+
 # --- Renacer y talentos --------------------------------------------------
 
 ## Semillas al renacer, por lo logrado en el ciclo (no por el dinero):

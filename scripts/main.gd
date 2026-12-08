@@ -12,6 +12,8 @@ const SPAWNER_SCRIPT := preload("res://scripts/environment/trash_spawner.gd")
 const HELPER_SCRIPT := preload("res://scripts/automation/helper_actor.gd")
 const PAUSE_SCRIPT := preload("res://scripts/ui/pause_menu.gd")
 const BOSS_MANAGER_SCRIPT := preload("res://scripts/environment/boss_manager.gd")
+const BUILDING_SCRIPT := preload("res://scripts/automation/building_actor.gd")
+const BUILD_CONTROLLER_SCRIPT := preload("res://scripts/automation/build_controller.gd")
 const BOSS_DROP_SPREAD: float = 3.5
 const COMBO_PITCH_STEP: float = 0.04
 const COMBO_PITCH_MAX_STEPS: int = 15
@@ -31,6 +33,8 @@ var player: TRushPlayer
 var hud: TRushHUD
 var pause_menu: TRushPauseMenu
 var helpers_root: Node3D
+var buildings_root: Node3D
+var build_controller: TRushBuildController
 var _vacuum_sound_cooldown: float = 0.0
 var boss_manager: TRushBossManager
 var session_start_time: float = 0.0
@@ -61,6 +65,11 @@ func _ready() -> void:
 	helpers_root = Node3D.new()
 	helpers_root.name = "Helpers"
 	add_child(helpers_root)
+	buildings_root = Node3D.new()
+	buildings_root.name = "Buildings"
+	add_child(buildings_root)
+	for i in range(GameState.buildings.size()):
+		_spawn_building(i)
 	_spawn_player()
 	boss_manager = BOSS_MANAGER_SCRIPT.new() as TRushBossManager
 	boss_manager.name = "Bosses"
@@ -70,6 +79,12 @@ func _ready() -> void:
 	pause_menu = PAUSE_SCRIPT.new() as TRushPauseMenu
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+	# Después del menú de pausa: recibe Esc primero para cancelar el modo construir.
+	build_controller = BUILD_CONTROLLER_SCRIPT.new() as TRushBuildController
+	build_controller.name = "BuildController"
+	build_controller.player = player
+	build_controller.validator = _building_placement_error
+	add_child(build_controller)
 	_restore_unlocked_wildlife()
 	_connect_systems()
 	_apply_upgrades()
@@ -196,6 +211,14 @@ func _connect_systems() -> void:
 	hud.rebirth_requested.connect(_on_rebirth_requested)
 	hud.tutorial_skip_requested.connect(_skip_tutorial)
 	hud.panel_opened.connect(_refresh_panel)
+	hud.build_requested.connect(_on_build_requested)
+	hud.building_upgrade_requested.connect(_upgrade_building)
+	build_controller.status_changed.connect(hud.update_build_status)
+	build_controller.placement_requested.connect(_on_building_placed)
+	build_controller.placement_rejected.connect(func(reason: String) -> void:
+		AudioManager.play_sfx("build_denied")
+		hud.show_message(reason))
+	build_controller.finished.connect(hud.hide_build_mode)
 	spawner.mechanic_event.connect(_on_mechanic_event)
 	player.cursor_toggled.connect(func(released: bool) -> void:
 		if released:
@@ -244,6 +267,8 @@ func _on_mechanic_event(message: String) -> void:
 func _refresh_periodic_hud() -> void:
 	hud.update_income(Economy.format_rate(AutomationManager.total_income_per_second()))
 	hud.update_compost(GameState.compost_stock, float(AutomationManager.compost_config().get("stock_cap", 0.0)))
+	_refresh_compost_bin()
+	hud.set_buildings(_building_rows())
 	hud.update_seeds(GameState.seeds)
 	hud.update_rebirth_button(ProgressionManager.can_rebirth(), ProgressionManager.restoration_percent(), ProgressionManager.rebirth_seed_preview())
 	_refresh_mission()
@@ -497,6 +522,8 @@ func _offline_text(report: Dictionary) -> String:
 	lines.append(tr("Ecoturismo y bonos de carbono: %s") % Economy.format_money(float(report.get("passive", 0.0))))
 	lines.append(tr("Voluntarios y drones: %s") % Economy.format_money(float(report.get("helpers", 0.0))))
 	lines.append(tr("Compostadora: %s") % Economy.format_money(float(report.get("compost", 0.0))))
+	if float(report.get("buildings", 0.0)) > 0.0:
+		lines.append(tr("Depuradoras: %s") % Economy.format_money(float(report.get("buildings", 0.0))))
 	lines.append("")
 	lines.append(tr("Total: %s") % Economy.format_money(float(report.get("total", 0.0))))
 	return "\n".join(lines)
@@ -934,3 +961,176 @@ func _apply_upgrades() -> void:
 		if helper != null:
 			helper.speed = AutomationManager.helper_speed(helper.automation_id)
 			helper.capacity = AutomationManager.helper_capacity(helper.automation_id)
+
+
+# --- Construcciones (depuradoras) -----------------------------------------
+
+func _spawn_building(index: int) -> TRushBuilding:
+	var entry := GameState.buildings[index]
+	var definition := GameData.get_building(str(entry.get("id", "")))
+	var building := BUILDING_SCRIPT.new() as TRushBuilding
+	building.name = "Building_%d" % index
+	buildings_root.add_child(building)
+	building.configure(definition, index, int(entry.get("level", 1)))
+	building.position = Vector3(float(entry.get("x", 0.0)), 0.0, float(entry.get("z", 0.0)))
+	building.rotation.y = float(entry.get("rot", 0.0))
+	building.collect_wanted.connect(_on_building_collect)
+	building.trash_absorbed.connect(_on_building_absorbed)
+	return building
+
+
+func _building_actor(index: int) -> TRushBuilding:
+	for node in buildings_root.get_children():
+		var building := node as TRushBuilding
+		if building != null and building.index == index:
+			return building
+	return null
+
+
+func _building_placement_error(building_id: String, location: Vector2) -> String:
+	var locked := spawner.is_locked_location(Vector3(location.x, 0.0, location.y))
+	return AutomationManager.building_placement_error(building_id, location, locked)
+
+
+func _on_build_requested(building_id: String) -> void:
+	var definition := GameData.get_building(building_id)
+	if definition.is_empty():
+		return
+	if not ProgressionManager.condition_met(definition.get("unlock", {})):
+		hud.show_message(ProgressionManager.condition_text(definition.get("unlock", {})))
+		return
+	if GameState.building_count(building_id) >= int(definition.get("max_per_biome", 1)):
+		hud.show_message(tr("Ya construiste el máximo en este bioma. Mejoralas desde Automatización."))
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Primero el panel: el controlador ya emite el primer estado (verde/rojo) al empezar.
+	hud.show_build_mode(tr(str(definition.get("name", building_id))))
+	build_controller.start(definition)
+	hud.show_message(tr("Apuntá a la orilla del agua: en verde se puede construir, en rojo no."))
+
+
+func _on_building_placed(building_id: String, location: Vector2, rotation_y: float) -> void:
+	# Se valida de nuevo: entre el último cuadro y el clic pudo cambiar el dinero.
+	var error := _building_placement_error(building_id, location)
+	if error.is_empty() and build_controller.is_blocked(location):
+		error = tr("Hay un árbol u otro obstáculo en el medio.")
+	if not error.is_empty():
+		hud.show_message(error)
+		return
+	var cost := Economy.building_cost(building_id, GameState.building_count(building_id))
+	if not GameState.spend_money(cost):
+		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(cost))
+		return
+	var index := GameState.add_building(building_id, location, rotation_y)
+	var building := _spawn_building(index)
+	building.pulse()
+	GameState.increment_stat("buildings_built")
+	AudioManager.play_sfx("build_place")
+	TRushFX.burst(self, building.global_position + Vector3(0, 1.5, 0), LEAF_COLOR, 28, 2.0)
+	var name_text := tr(str(GameData.get_building(building_id).get("name", building_id)))
+	hud.show_message(tr("Construiste: %s (-%s). Mejorala desde Automatización.") % [name_text, Economy.format_money(cost)])
+	hud.set_buildings(_building_rows())
+	ProgressionManager.evaluate()
+	GameState.save_game()
+
+
+func _upgrade_building(index: int) -> void:
+	if index < 0 or index >= GameState.buildings.size():
+		return
+	var entry := GameState.buildings[index]
+	var building_id := str(entry.get("id", ""))
+	var level := int(entry.get("level", 1))
+	var cost := Economy.building_upgrade_cost(building_id, level)
+	if cost < 0.0:
+		hud.show_message(tr("Esa construcción ya está al máximo."))
+		return
+	if not GameState.spend_money(cost):
+		hud.show_message(tr("Fondos insuficientes. Necesitás %s.") % Economy.format_money(cost))
+		return
+	entry["level"] = level + 1
+	GameState.increment_stat("building_upgrades")
+	AudioManager.play_sfx("purchase")
+	var building := _building_actor(index)
+	if building != null:
+		building.set_level(level + 1)
+		building.pulse()
+		TRushFX.burst(self, building.global_position + Vector3(0, 1.5, 0), Color(0.5, 0.85, 1.0), 20, 1.6)
+	hud.show_message(tr("Depuradora #%d mejorada a Nv. %d (-%s).") % [index + 1, level + 1, Economy.format_money(cost)])
+	hud.set_buildings(_building_rows())
+	GameState.save_game()
+
+
+## Cada tanto la depuradora atrae los residuos libres que tiene cerca.
+func _on_building_collect(building: TRushBuilding) -> void:
+	var items := AutomationManager.building_collect_items(building.building_id, building.level)
+	for trash in spawner.unclaimed_near(building.global_position, building.collect_radius, items):
+		building.absorb(trash)
+
+
+func _on_building_absorbed(building: TRushBuilding, trash: TrashPickup) -> void:
+	if not is_instance_valid(trash) or not trash.is_in_group("garbage"):
+		return
+	var collect: Dictionary = GameData.get_building(building.building_id).get("collect", {})
+	var earned := Economy.deposit_value(trash.reward_value) * float(collect.get("value_factor", 1.0))
+	GameState.add_money(earned)
+	GameState.add_compost(1)
+	GameState.increment_stat("purifier_collected")
+	TRushFX.floating_text(self, building.global_position + Vector3(0, 2.2, 0), "+%s" % Economy.format_money(earned), Color(0.6, 0.9, 1.0), 40)
+	_register_collection(trash)
+
+
+## Filas de la sección Construcciones en la pestaña Automatización.
+func _building_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for definition in GameData.buildings:
+		var building_id := str(definition.get("id", ""))
+		var display_name := tr(str(definition.get("name", building_id)))
+		var built := GameState.building_count(building_id)
+		var maximum := int(definition.get("max_per_biome", 1))
+		rows.append({"kind": "header", "id": building_id, "text": "%s · %s %d / %d" % [tr("CONSTRUCCIONES"), display_name, built, maximum]})
+		rows.append({"kind": "note", "id": building_id, "text": tr(str(definition.get("description", "")))})
+		var build_row := {"kind": "build", "id": building_id, "tooltip": tr(str(definition.get("description", "")))}
+		var unlock: Dictionary = definition.get("unlock", {})
+		if not ProgressionManager.condition_met(unlock):
+			build_row["text"] = "🔒  %s\n%s" % [tr("Construir %s") % display_name, ProgressionManager.condition_text(unlock)]
+			build_row["disabled"] = true
+		elif built >= maximum:
+			build_row["text"] = "%s\n%s" % [tr("Construir %s") % display_name, tr("Máximo por bioma alcanzado")]
+			build_row["disabled"] = true
+		else:
+			var cost := Economy.building_cost(building_id, built)
+			build_row["text"] = "🏗  %s   ·   %s\n%s" % [tr("Construir %s") % display_name, Economy.format_money(cost), tr("Ingreso %s · junta residuos cerca") % Economy.format_rate(AutomationManager.building_income_at(building_id, 1))]
+			build_row["disabled"] = cost > GameState.money or build_controller.active
+		rows.append(build_row)
+		var number := 0
+		for i in range(GameState.buildings.size()):
+			var entry := GameState.buildings[i]
+			if str(entry.get("id", "")) != building_id:
+				continue
+			number += 1
+			var level := int(entry.get("level", 1))
+			var upgrade_cost := Economy.building_upgrade_cost(building_id, level)
+			var row := {"kind": "upgrade", "id": building_id, "index": i}
+			var current := Economy.format_rate(AutomationManager.building_income_at(building_id, level))
+			if upgrade_cost < 0.0:
+				row["text"] = "%s #%d · %s\n%s" % [display_name, number, tr("Nv. MÁX"), current]
+				row["disabled"] = true
+			else:
+				row["text"] = "%s #%d · %s %d\n%s → %s   ·   %s" % [display_name, number, tr("Nv."), level, current, Economy.format_rate(AutomationManager.building_income_at(building_id, level + 1)), Economy.format_money(upgrade_cost)]
+				row["disabled"] = upgrade_cost > GameState.money
+			rows.append(row)
+	return rows
+
+
+## Cartel de la compostera junto a la estación.
+func _refresh_compost_bin() -> void:
+	var level := GameState.upgrade_level("compost")
+	var cap := float(AutomationManager.compost_config().get("stock_cap", 0.0))
+	var text := tr("COMPOSTERA")
+	if level <= 0:
+		text += "\n" + tr("Material: %d / %d") % [int(GameState.compost_stock), int(cap)] + "\n" + tr("Comprala en Automatización")
+	else:
+		text += " · " + tr("Nv. %d") % level
+		text += "\n" + tr("Material: %d / %d") % [int(GameState.compost_stock), int(cap)]
+		text += "\n" + (tr("Vende abono: %s") % Economy.format_rate(AutomationManager.compost_income_per_second()) if GameState.compost_stock > 0.0 else tr("Sin material: reciclá residuos"))
+	world.update_compost_bin(text, GameState.compost_stock / cap if cap > 0.0 else 0.0, level > 0)

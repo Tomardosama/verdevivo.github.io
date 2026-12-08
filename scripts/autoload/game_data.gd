@@ -13,6 +13,7 @@ const MISSIONS_PATH := "res://data/missions/missions.json"
 const TUTORIAL_PATH := "res://data/tutorial/tutorial.json"
 const MODELS_PATH := "res://data/art/models.json"
 const BOSSES_PATH := "res://data/bosses/bosses.json"
+const BUILDINGS_PATH := "res://data/buildings/buildings.json"
 const DEFAULT_BIOME_ID := "temperate_forest"
 
 var economy: Dictionary = {}
@@ -39,6 +40,8 @@ var tutorial_steps: Array[Dictionary] = []
 var models: Dictionary = {}
 ## data/bosses/bosses.json: jefes de basura por bioma, reglas y vida del jugador.
 var bosses: Array[Dictionary] = []
+## data/buildings/buildings.json: construcciones que el jugador coloca en el mapa.
+var buildings: Array[Dictionary] = []
 var boss_rules: Dictionary = {}
 var player_rules: Dictionary = {}
 ## Todos los jefes y fragmentos por id (los fragmentos llevan "root" con el id del jefe).
@@ -70,6 +73,7 @@ func load_all() -> void:
 	missions = _dictionary_list(_as_dictionary(read_json(MISSIONS_PATH)).get("missions", []))
 	tutorial_steps = _dictionary_list(_as_dictionary(read_json(TUTORIAL_PATH)).get("steps", []))
 	models = _as_dictionary(read_json(MODELS_PATH))
+	buildings = _dictionary_list(_as_dictionary(read_json(BUILDINGS_PATH)).get("buildings", []))
 	var boss_data := _as_dictionary(read_json(BOSSES_PATH))
 	bosses = _dictionary_list(boss_data.get("bosses", []))
 	boss_rules = _as_dictionary(boss_data.get("rules", {}))
@@ -151,6 +155,10 @@ func get_upgrade(upgrade_id: String) -> Dictionary:
 
 func get_automation(automation_id: String) -> Dictionary:
 	return _find_by_id(automation, automation_id)
+
+
+func get_building(building_id: String) -> Dictionary:
+	return _find_by_id(buildings, building_id)
 
 
 ## Busca una mejora o una automatización por id.
@@ -297,6 +305,17 @@ func water_area_index(x: float, z: float, deep_only: bool = false) -> int:
 		if water_rect(area).has_point(Vector2(x, z)):
 			return i
 	return -1
+
+
+## Distancia en metros al área de agua más cercana (0 si está adentro; INF si el bioma no tiene agua).
+func distance_to_water(x: float, z: float) -> float:
+	var best := INF
+	var point := Vector2(x, z)
+	for area in water_areas():
+		var rect := water_rect(area)
+		var closest := Vector2(clampf(x, rect.position.x, rect.end.x), clampf(z, rect.position.y, rect.end.y))
+		best = minf(best, closest.distance_to(point))
+	return best
 
 
 func is_deep_water(x: float, z: float) -> bool:
