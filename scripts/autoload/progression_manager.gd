@@ -15,7 +15,7 @@ func restoration_percent() -> int:
 	var total := total_trash()
 	if total <= 0:
 		return 100
-	return mini(100, int(round(float(GameState.collected_trash_indices.size()) / float(total) * 100.0)))
+	return mini(100, int(round(float(GameState.cycle_trash_collected) / float(total) * 100.0)))
 
 
 ## Desbloquea todo lo que ya cumpla su condición. Con `silent` no emite señales
@@ -39,7 +39,7 @@ func evaluate(silent: bool = false) -> void:
 		var achievement_id := str(achievement.get("id", ""))
 		if GameState.achievements.has(achievement_id):
 			continue
-		if _condition_met(achievement.get("condition", {}), percent):
+		if condition_met(achievement.get("condition", {}), percent):
 			GameState.achievements.append(achievement_id)
 			if not silent:
 				achievement_unlocked.emit(achievement)
@@ -65,7 +65,28 @@ func achievement_total() -> int:
 	return GameData.achievements.size()
 
 
-func _condition_met(condition: Dictionary, percent: int) -> bool:
+## ¿Ya se puede comprar esta automatización? (condición "unlock" en automation.json)
+func is_purchasable_unlocked(purchasable_id: String) -> bool:
+	var unlock: Dictionary = GameData.get_purchasable(purchasable_id).get("unlock", {})
+	return unlock.is_empty() or GameState.upgrade_level(purchasable_id) > 0 or condition_met(unlock, restoration_percent())
+
+
+func condition_text(condition: Dictionary) -> String:
+	var value := float(condition.get("value", 0))
+	match str(condition.get("type", "")):
+		"restoration_percent":
+			return tr("Se desbloquea al %d%% de restauración") % int(value)
+		"lifetime_trash":
+			return tr("Se desbloquea al recoger %d residuos") % int(value)
+		"lifetime_money":
+			return tr("Se desbloquea al ganar %s en total") % Economy.format_money(value)
+		"prestige_count":
+			return tr("Se desbloquea tras %d prestigios") % int(value)
+		_:
+			return tr("Bloqueado")
+
+
+func condition_met(condition: Dictionary, percent: int) -> bool:
 	var target := float(condition.get("value", 0))
 	match str(condition.get("type", "")):
 		"restoration_percent":

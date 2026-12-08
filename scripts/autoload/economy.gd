@@ -10,7 +10,7 @@ const SUFFIXES: Array[String] = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp",
 # --- Precios -------------------------------------------------------------
 
 func upgrade_cost(upgrade_id: String, level: int) -> float:
-	var upgrade := GameData.get_upgrade(upgrade_id)
+	var upgrade := GameData.get_purchasable(upgrade_id)
 	return float(upgrade.get("base_cost", 0.0)) * pow(_growth(upgrade), level)
 
 
@@ -18,7 +18,7 @@ func upgrade_cost(upgrade_id: String, level: int) -> float:
 func bulk_cost(upgrade_id: String, level: int, count: int) -> float:
 	if count <= 0:
 		return 0.0
-	var upgrade := GameData.get_upgrade(upgrade_id)
+	var upgrade := GameData.get_purchasable(upgrade_id)
 	var growth := _growth(upgrade)
 	var first := upgrade_cost(upgrade_id, level)
 	if is_equal_approx(growth, 1.0):
@@ -27,7 +27,7 @@ func bulk_cost(upgrade_id: String, level: int, count: int) -> float:
 
 
 func remaining_levels(upgrade_id: String, level: int) -> int:
-	var max_level := int(GameData.get_upgrade(upgrade_id).get("max_level", -1))
+	var max_level := int(GameData.get_purchasable(upgrade_id).get("max_level", -1))
 	if max_level < 0:
 		return UNLIMITED_LEVELS
 	return maxi(0, max_level - level)
@@ -43,7 +43,7 @@ func max_affordable(upgrade_id: String, level: int, money: float) -> int:
 	var first := upgrade_cost(upgrade_id, level)
 	if remaining <= 0 or first <= 0.0 or money < first:
 		return 0
-	var growth := _growth(GameData.get_upgrade(upgrade_id))
+	var growth := _growth(GameData.get_purchasable(upgrade_id))
 	var count: int
 	if is_equal_approx(growth, 1.0):
 		count = int(floor(money / first))
@@ -85,7 +85,7 @@ func display_quantity(upgrade_id: String, level: int, money: float, mode: int) -
 func stat_value(stat: String, levels: Dictionary) -> float:
 	var additive := 0.0
 	var multiplier := 1.0
-	for upgrade in GameData.upgrades:
+	for upgrade in GameData.purchasables:
 		var level := int(levels.get(upgrade.get("id", ""), 0))
 		if level <= 0:
 			continue
@@ -108,7 +108,7 @@ func current_stat(stat: String) -> float:
 
 ## Valor del stat principal de una mejora si tuviera `level` niveles.
 func upgrade_display_value(upgrade_id: String, level: int) -> float:
-	var upgrade := GameData.get_upgrade(upgrade_id)
+	var upgrade := GameData.get_purchasable(upgrade_id)
 	var display: Dictionary = upgrade.get("display", {})
 	var levels := GameState.upgrades.duplicate()
 	levels[upgrade_id] = level
@@ -116,7 +116,7 @@ func upgrade_display_value(upgrade_id: String, level: int) -> float:
 
 
 func format_upgrade_value(upgrade_id: String, value: float) -> String:
-	var display: Dictionary = GameData.get_upgrade(upgrade_id).get("display", {})
+	var display: Dictionary = GameData.get_purchasable(upgrade_id).get("display", {})
 	var decimals := int(display.get("decimals", 0))
 	var number := str(int(round(value))) if decimals <= 0 else String.num(value, decimals)
 	return "%s%s%s" % [display.get("prefix", ""), number, tr(str(display.get("suffix", "")))]
@@ -126,6 +126,18 @@ func format_upgrade_value(upgrade_id: String, value: float) -> String:
 
 func deposit_value(raw_reward: float) -> float:
 	return raw_reward * current_stat("value_multiplier")
+
+
+## Multiplicador de recolección manual por combo: 1 + step × (recogidas seguidas − 1), con tope.
+func combo_multiplier(combo_count: int) -> float:
+	var step := float(GameData.balance("combo.step", 0.0))
+	var cap := float(GameData.balance("combo.max_multiplier", 1.0))
+	return clampf(1.0 + step * maxi(combo_count - 1, 0), 1.0, cap)
+
+
+## Coste del próximo árbol plantado: base × growth^árboles_ya_plantados.
+func tree_cost(planted: int) -> float:
+	return float(GameData.balance("planting.base_cost", 0.0)) * pow(maxf(1.0, float(GameData.balance("planting.growth", 1.0))), planted)
 
 
 func prestige_money_reward(prestige_count: int) -> float:
@@ -161,6 +173,30 @@ func format_number(value: float) -> String:
 
 func format_money(value: float) -> String:
 	return "$" + format_number(value)
+
+
+## Tasas por segundo: con decimales cuando son chicas ("+$0.42/s", "+$12.5/s", "+$1.23K/s").
+func format_rate(per_second: float) -> String:
+	var text: String
+	if absf(per_second) < 10.0:
+		text = String.num(per_second, 2)
+	elif absf(per_second) < 1000.0:
+		text = String.num(per_second, 1)
+	else:
+		text = format_number(per_second)
+	return "+$%s/s" % text
+
+
+## "2 h 05 min", "12 min", "45 s".
+func format_duration(seconds: float) -> String:
+	var total := int(seconds)
+	var hours := int(total / 3600.0)
+	var minutes := int((total % 3600) / 60.0)
+	if hours > 0:
+		return "%d h %02d min" % [hours, minutes]
+	if minutes > 0:
+		return "%d min" % minutes
+	return "%d s" % total
 
 
 func _growth(upgrade: Dictionary) -> float:

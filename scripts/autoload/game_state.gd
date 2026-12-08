@@ -1,14 +1,17 @@
 extends Node
 ## Autoload GameState: estado de la partida y guardado versionado en JSON.
-## Versión 1 = el antiguo user://trush_save.cfg; se migra automáticamente.
+## Versiones: 1 = antiguo user://trush_save.cfg · 2 = JSON (Fase 1) ·
+## 3 = residuos que reaparecen, automatización, compost y árboles plantados.
 
 signal money_changed(amount: float)
 signal game_saved
 signal game_loaded
 
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 const DEFAULT_SAVE_PATH := "user://trush_save.json"
 const DEFAULT_LEGACY_SAVE_PATH := "user://trush_save.cfg"
+## Los residuos que reaparecen usan ids desde aquí para no chocar con los iniciales.
+const DYNAMIC_TRASH_ID_START: int = 1_000_000
 
 var save_path: String = DEFAULT_SAVE_PATH
 var legacy_save_path: String = DEFAULT_LEGACY_SAVE_PATH
@@ -18,13 +21,22 @@ var autosave_enabled: bool = false
 var money: float = 0.0
 var lifetime_money: float = 0.0
 var prestige_count: int = 0
+## Niveles de mejoras y de automatización (ids de upgrades.json y automation.json).
 var upgrades: Dictionary = {}
 var species_unlocked: Array[String] = []
 var unlocked_zones: Array[String] = []
 var achievements: Array[String] = []
+## Residuos iniciales (deterministas) ya recogidos en este ciclo.
 var collected_trash_indices: Array[int] = []
+## Residuos que reaparecieron y siguen en el mundo: {id, type, x, z, rare}.
+var dynamic_trash: Array[Dictionary] = []
+var next_dynamic_id: int = DYNAMIC_TRASH_ID_START
+## Residuos recogidos en este ciclo (jugador + automatización): mide la restauración.
+var cycle_trash_collected: int = 0
 var bag_count: int = 0
 var bag_reward_total: float = 0.0
+var compost_stock: float = 0.0
+var planted_trees: Array[Vector2] = []
 var lifetime_trash: int = 0
 var is_day: bool = true
 var phase_time: float = 0.0
@@ -61,14 +73,19 @@ func reset_to_defaults() -> void:
 	lifetime_money = 0.0
 	prestige_count = 0
 	upgrades = {}
-	for upgrade in GameData.upgrades:
-		upgrades[str(upgrade.get("id", ""))] = 0
+	for purchasable in GameData.purchasables:
+		upgrades[str(purchasable.get("id", ""))] = 0
 	species_unlocked.clear()
 	unlocked_zones.clear()
 	achievements.clear()
 	collected_trash_indices.clear()
+	dynamic_trash.clear()
+	next_dynamic_id = DYNAMIC_TRASH_ID_START
+	cycle_trash_collected = 0
 	bag_count = 0
 	bag_reward_total = 0.0
+	compost_stock = 0.0
+	planted_trees.clear()
 	lifetime_trash = 0
 	is_day = true
 	phase_time = 0.0
@@ -107,18 +124,52 @@ func is_trash_collected(index: int) -> bool:
 
 
 func mark_trash_collected(index: int) -> void:
-	if index >= 0 and not collected_trash_indices.has(index):
+	if index >= 0 and index < DYNAMIC_TRASH_ID_START and not collected_trash_indices.has(index):
 		collected_trash_indices.append(index)
+
+
+## Registra que alguien (jugador o automatización) recogió un residuo.
+func register_collection(spawn_index: int) -> void:
+	if spawn_index >= DYNAMIC_TRASH_ID_START:
+		remove_dynamic_trash(spawn_index)
+	else:
+		mark_trash_collected(spawn_index)
+	cycle_trash_collected += 1
+	lifetime_trash += 1
+
+
+func add_dynamic_trash(waste_id: String, position: Vector3, rare: bool) -> int:
+	var trash_id := next_dynamic_id
+	next_dynamic_id += 1
+	dynamic_trash.append({"id": trash_id, "type": waste_id, "x": position.x, "z": position.z, "rare": rare})
+	return trash_id
+
+
+func remove_dynamic_trash(trash_id: int) -> void:
+	for i in range(dynamic_trash.size()):
+		if int(dynamic_trash[i].get("id", -1)) == trash_id:
+			dynamic_trash.remove_at(i)
+			return
+
+
+func add_compost(units: float) -> void:
+	var cap := float(GameData.get_automation("compost").get("processor", {}).get("stock_cap", 0.0))
+	compost_stock = clampf(compost_stock + units, 0.0, cap)
 
 
 ## Prestigio: el bioma vuelve a ensuciarse, se conserva el resto.
 func start_new_cycle() -> void:
 	collected_trash_indices.clear()
+	dynamic_trash.clear()
+	cycle_trash_collected = 0
 
 
 # --- Serialización -------------------------------------------------------
 
 func to_dict() -> Dictionary:
+	var trees: Array = []
+	for tree in planted_trees:
+		trees.append([tree.x, tree.y])
 	return {
 		"save_version": SAVE_VERSION,
 		"saved_at_unix": int(Time.get_unix_time_from_system()),
@@ -133,9 +184,14 @@ func to_dict() -> Dictionary:
 		"bag": {"count": bag_count, "reward_total": bag_reward_total},
 		"world": {
 			"collected_trash_indices": Array(collected_trash_indices),
+			"dynamic_trash": Array(dynamic_trash).duplicate(true),
+			"next_dynamic_id": next_dynamic_id,
+			"cycle_trash_collected": cycle_trash_collected,
+			"planted_trees": trees,
 			"is_day": is_day,
 			"phase_time": phase_time,
 		},
+		"automation": {"compost_stock": compost_stock},
 		"stats": {"lifetime_trash": lifetime_trash, "play_time_seconds": play_time_seconds},
 	}
 
@@ -159,8 +215,22 @@ func from_dict(data: Dictionary) -> void:
 	var world: Dictionary = data.get("world", {})
 	for index: Variant in world.get("collected_trash_indices", []):
 		mark_trash_collected(int(index))
+	for entry: Variant in world.get("dynamic_trash", []):
+		if entry is Dictionary:
+			var item: Dictionary = entry
+			dynamic_trash.append({
+				"id": int(item.get("id", 0)), "type": str(item.get("type", "")),
+				"x": float(item.get("x", 0.0)), "z": float(item.get("z", 0.0)), "rare": bool(item.get("rare", false)),
+			})
+	next_dynamic_id = maxi(DYNAMIC_TRASH_ID_START, int(world.get("next_dynamic_id", DYNAMIC_TRASH_ID_START)))
+	cycle_trash_collected = maxi(0, int(world.get("cycle_trash_collected", collected_trash_indices.size())))
+	for tree: Variant in world.get("planted_trees", []):
+		if tree is Array and (tree as Array).size() >= 2:
+			planted_trees.append(Vector2(float(tree[0]), float(tree[1])))
 	is_day = bool(world.get("is_day", true))
 	phase_time = maxf(0.0, float(world.get("phase_time", 0.0)))
+	var automation: Dictionary = data.get("automation", {})
+	compost_stock = maxf(0.0, float(automation.get("compost_stock", 0.0)))
 	var stats: Dictionary = data.get("stats", {})
 	lifetime_trash = int(stats.get("lifetime_trash", collected_trash_indices.size()))
 	play_time_seconds = float(stats.get("play_time_seconds", 0.0))
@@ -225,9 +295,10 @@ func delete_save() -> void:
 
 func migrate(data: Dictionary) -> Dictionary:
 	var result := data.duplicate(true)
-	var version := int(result.get("save_version", 1))
-	if version < 2:
+	if int(result.get("save_version", 1)) < 2:
 		result = _migrate_v1_to_v2(result)
+	if int(result.get("save_version", 1)) < 3:
+		result = _migrate_v2_to_v3(result)
 	if int(result.get("save_version", SAVE_VERSION)) > SAVE_VERSION:
 		push_warning("GameState: el guardado es de una versión más nueva del juego.")
 	return result
@@ -276,6 +347,21 @@ func _migrate_v1_to_v2(old: Dictionary) -> Dictionary:
 		"world": {"collected_trash_indices": indices, "is_day": true, "phase_time": 0.0},
 		"stats": {"lifetime_trash": collected, "play_time_seconds": 0.0},
 	}
+
+
+## v2 medía la restauración por índices recogidos; v3 usa un contador del ciclo
+## (los residuos ahora reaparecen) y agrega residuos dinámicos, compost y árboles.
+func _migrate_v2_to_v3(old: Dictionary) -> Dictionary:
+	var result := old.duplicate(true)
+	var world: Dictionary = result.get("world", {})
+	world["cycle_trash_collected"] = (world.get("collected_trash_indices", []) as Array).size()
+	world["dynamic_trash"] = []
+	world["next_dynamic_id"] = DYNAMIC_TRASH_ID_START
+	world["planted_trees"] = []
+	result["world"] = world
+	result["automation"] = {"compost_stock": 0.0}
+	result["save_version"] = 3
+	return result
 
 
 func _species_id_from_legacy(value: String) -> String:

@@ -6,10 +6,14 @@ const ECONOMY_PATH := "res://data/balance/economy.json"
 const UPGRADES_PATH := "res://data/upgrades/upgrades.json"
 const WASTE_PATH := "res://data/waste/waste_types.json"
 const ACHIEVEMENTS_PATH := "res://data/achievements/achievements.json"
+const AUTOMATION_PATH := "res://data/automation/automation.json"
 const DEFAULT_BIOME_PATH := "res://data/biomes/temperate_forest.json"
 
 var economy: Dictionary = {}
 var upgrades: Array[Dictionary] = []
+var automation: Array[Dictionary] = []
+## Mejoras + automatización: todo lo que se compra por niveles con precio exponencial.
+var purchasables: Array[Dictionary] = []
 var waste_types: Array[Dictionary] = []
 var achievements: Array[Dictionary] = []
 var biome: Dictionary = {}
@@ -26,6 +30,10 @@ func load_all(biome_path: String = DEFAULT_BIOME_PATH) -> void:
 	upgrades = _dictionary_list(_as_dictionary(read_json(UPGRADES_PATH)).get("upgrades", []))
 	waste_types = _dictionary_list(_as_dictionary(read_json(WASTE_PATH)).get("waste_types", []))
 	achievements = _dictionary_list(_as_dictionary(read_json(ACHIEVEMENTS_PATH)).get("achievements", []))
+	automation = _dictionary_list(_as_dictionary(read_json(AUTOMATION_PATH)).get("automation", []))
+	purchasables = []
+	purchasables.append_array(upgrades)
+	purchasables.append_array(automation)
 	biome = _as_dictionary(read_json(biome_path))
 	var species_path := str(biome.get("species_file", ""))
 	species = []
@@ -55,6 +63,37 @@ func base_stat(stat: String) -> float:
 
 func get_upgrade(upgrade_id: String) -> Dictionary:
 	return _find_by_id(upgrades, upgrade_id)
+
+
+func get_automation(automation_id: String) -> Dictionary:
+	return _find_by_id(automation, automation_id)
+
+
+## Busca una mejora o una automatización por id.
+func get_purchasable(purchasable_id: String) -> Dictionary:
+	return _find_by_id(purchasables, purchasable_id)
+
+
+func is_automation(purchasable_id: String) -> bool:
+	return not get_automation(purchasable_id).is_empty()
+
+
+## Tipos de residuo del día (los nocturnos solo los genera la reaparición de noche).
+func day_waste_types() -> Array[Dictionary]:
+	return _dictionary_list(waste_types.filter(func(waste: Dictionary) -> bool: return not bool(waste.get("night_only", false))))
+
+
+func night_waste_types() -> Array[Dictionary]:
+	return _dictionary_list(waste_types.filter(func(waste: Dictionary) -> bool: return bool(waste.get("night_only", false))))
+
+
+func average_reward(types: Array[Dictionary]) -> float:
+	if types.is_empty():
+		return 0.0
+	var total := 0.0
+	for waste in types:
+		total += float(waste.get("reward", 0.0))
+	return total / types.size()
 
 
 func get_species(species_id: String) -> Dictionary:
