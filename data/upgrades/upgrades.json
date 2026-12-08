@@ -9,10 +9,23 @@
       "growth": 1.15,
       "max_level": 15,
       "effects": [
-        {"stat": "walk_speed", "op": "add", "value": 0.7},
-        {"stat": "sprint_speed", "op": "add", "value": 0.9}
+        {
+          "stat": "walk_speed",
+          "op": "add",
+          "value": 0.7
+        },
+        {
+          "stat": "sprint_speed",
+          "op": "add",
+          "value": 0.9
+        }
       ],
-      "display": {"stat": "walk_speed", "decimals": 1, "prefix": "", "suffix": " m/s"}
+      "display": {
+        "stat": "walk_speed",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m/s"
+      }
     },
     {
       "id": "capacity",
@@ -21,9 +34,18 @@
       "base_cost": 55,
       "growth": 1.17,
       "effects": [
-        {"stat": "bag_capacity", "op": "add", "value": 2}
+        {
+          "stat": "bag_capacity",
+          "op": "add",
+          "value": 2
+        }
       ],
-      "display": {"stat": "bag_capacity", "decimals": 0, "prefix": "", "suffix": " residuos"}
+      "display": {
+        "stat": "bag_capacity",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " residuos"
+      }
     },
     {
       "id": "value",
@@ -32,9 +54,18 @@
       "base_cost": 70,
       "growth": 1.2,
       "effects": [
-        {"stat": "value_multiplier", "op": "mult", "value": 1.25}
+        {
+          "stat": "value_multiplier",
+          "op": "mult",
+          "value": 1.25
+        }
       ],
-      "display": {"stat": "value_multiplier", "decimals": 2, "prefix": "×", "suffix": ""}
+      "display": {
+        "stat": "value_multiplier",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": ""
+      }
     },
     {
       "id": "range",
@@ -44,21 +75,60 @@
       "growth": 1.14,
       "max_level": 10,
       "effects": [
-        {"stat": "interaction_range", "op": "add", "value": 1.0}
+        {
+          "stat": "interaction_range",
+          "op": "add",
+          "value": 1.0
+        }
       ],
-      "display": {"stat": "interaction_range", "decimals": 1, "prefix": "", "suffix": " m"}
+      "display": {
+        "stat": "interaction_range",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m"
+      }
     },
     {
       "id": "day",
       "name": "Duración del turno",
-      "description": "Añade 30 segundos al turno diurno por nivel.",
+      "description": "Añade 30 segundos al día por nivel.",
       "base_cost": 60,
       "growth": 1.16,
       "max_level": 10,
       "effects": [
-        {"stat": "day_duration", "op": "add", "value": 30}
+        {
+          "stat": "day_duration",
+          "op": "add",
+          "value": 30
+        }
       ],
-      "display": {"stat": "day_duration", "decimals": 0, "prefix": "", "suffix": " s"}
+      "display": {
+        "stat": "day_duration",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s"
+      }
+    },
+    {
+      "id": "offline",
+      "name": "Bitácora de campo",
+      "description": "La automatización trabaja 1 hora más mientras no estás.",
+      "base_cost": 300,
+      "growth": 1.18,
+      "max_level": 16,
+      "effects": [
+        {
+          "stat": "offline_cap_hours",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "display": {
+        "stat": "offline_cap_hours",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " h"
+      }
     }
   ]
 }

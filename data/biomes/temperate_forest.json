@@ -18,8 +18,80 @@
     "detail_half_extent": 57.0
   },
   "zones": [
-    {"id": "claro", "name": "Claro del bosque", "unlock_percent": 0, "position": [0, 0, -29], "color": [0.45, 0.75, 0.48]},
-    {"id": "arroyo", "name": "Arroyo", "unlock_percent": 35, "position": [0, 0, -48], "color": [0.35, 0.68, 0.82]},
-    {"id": "borde", "name": "Borde salvaje", "unlock_percent": 70, "position": [43, 0, 0], "color": [0.78, 0.68, 0.36]}
-  ]
+    {
+      "id": "claro",
+      "name": "Claro del bosque",
+      "unlock_percent": 0,
+      "position": [
+        0,
+        0,
+        -29
+      ],
+      "color": [
+        0.45,
+        0.75,
+        0.48
+      ],
+      "spawn_center": [
+        0,
+        0,
+        0
+      ],
+      "spawn_radius": 48,
+      "spawn_weight": 3
+    },
+    {
+      "id": "arroyo",
+      "name": "Arroyo",
+      "unlock_percent": 35,
+      "position": [
+        0,
+        0,
+        -48
+      ],
+      "color": [
+        0.35,
+        0.68,
+        0.82
+      ],
+      "spawn_center": [
+        0,
+        0,
+        -46
+      ],
+      "spawn_radius": 9,
+      "spawn_weight": 1
+    },
+    {
+      "id": "borde",
+      "name": "Borde salvaje",
+      "unlock_percent": 70,
+      "position": [
+        43,
+        0,
+        0
+      ],
+      "color": [
+        0.78,
+        0.68,
+        0.36
+      ],
+      "spawn_center": [
+        44,
+        0,
+        0
+      ],
+      "spawn_radius": 9,
+      "spawn_weight": 1
+    }
+  ],
+  "respawn": {
+    "interval_at_0": 3.0,
+    "interval_at_100": 10.0,
+    "max_active": 60,
+    "rare_chance": 0.04,
+    "rare_reward_multiplier": 5.0,
+    "night_waste_chance": 0.35,
+    "map_half_extent": 57.0
+  }
 }

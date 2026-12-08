@@ -8,7 +8,8 @@
       "habitat": "Bosques abiertos, parques y áreas rurales de Sudamérica.",
       "ecological_role": "Consume pequeños invertebrados y construye nidos de barro.",
       "unlock_percent": 25,
-      "unlock_message": "¡Regresó el hornero al bosque!"
+      "unlock_message": "¡Regresó el hornero al bosque!",
+      "nocturnal": false
     },
     {
       "id": "fox",
@@ -18,7 +19,8 @@
       "habitat": "Pastizales, matorrales y ambientes abiertos.",
       "ecological_role": "Omnívoro que participa en redes tróficas y dispersión de semillas.",
       "unlock_percent": 60,
-      "unlock_message": "¡Se observó un zorro gris en el bioma!"
+      "unlock_message": "¡Se observó un zorro gris en el bioma!",
+      "nocturnal": false
     },
     {
       "id": "deer",
@@ -28,7 +30,41 @@
       "habitat": "Pastizales naturales y sabanas abiertas.",
       "ecological_role": "Herbívoro nativo cuya presencia depende de hábitats bien conservados.",
       "unlock_percent": 100,
-      "unlock_message": "¡El venado de campo volvió al ecosistema! Bioma restaurado."
+      "unlock_message": "¡El venado de campo volvió al ecosistema! Bioma restaurado.",
+      "nocturnal": false
+    },
+    {
+      "id": "owl",
+      "name": "Lechuza de campanario",
+      "scientific_name": "Tyto furcata",
+      "description": "Rapaz nocturna silenciosa; controla roedores y es aliada del campo.",
+      "habitat": "Montes, galpones y aleros cerca de pastizales.",
+      "ecological_role": "Depredador de roedores e insectos grandes.",
+      "unlock_percent": 15,
+      "nocturnal": true,
+      "unlock_message": "De noche, una lechuza de campanario vigila el claro."
+    },
+    {
+      "id": "skunk",
+      "name": "Zorrillo",
+      "scientific_name": "Conepatus chinga",
+      "description": "Mamífero nocturno que excava en busca de larvas e insectos.",
+      "habitat": "Pastizales, bordes de monte y campos abiertos.",
+      "ecological_role": "Controla insectos y airea el suelo al excavar.",
+      "unlock_percent": 45,
+      "nocturnal": true,
+      "unlock_message": "¡Apareció un zorrillo buscando insectos en la noche!"
+    },
+    {
+      "id": "bat",
+      "name": "Moloso común",
+      "scientific_name": "Tadarida brasiliensis",
+      "description": "Murciélago insectívoro: una colonia come toneladas de insectos por temporada.",
+      "habitat": "Aleros, puentes y cuevas; caza sobre montes y cultivos.",
+      "ecological_role": "Controla plagas de insectos nocturnos.",
+      "unlock_percent": 80,
+      "nocturnal": true,
+      "unlock_message": "Murciélagos sobrevuelan el bosque recuperado."
     }
   ]
 }
