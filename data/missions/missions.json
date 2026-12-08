@@ -21,7 +21,7 @@
     },
     {
       "id": "m_upgrade",
-      "text": "Comprá tu primera mejora (Esc abre la tienda)",
+      "text": "Comprá tu primera mejora (Tab libera el mouse para la tienda)",
       "condition": {
         "type": "stat",
         "stat": "upgrades_bought",

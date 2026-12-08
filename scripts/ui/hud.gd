@@ -15,7 +15,7 @@ const MESSAGE_DURATION: float = 3.8
 const QUEUED_MESSAGE_DURATION: float = 2.4
 const TEXT_COLOR := Color(0.91, 0.95, 0.89)
 const MUTED_COLOR := Color(0.70, 0.79, 0.72)
-const DISABLED_TEXT_COLOR := Color(0.55, 0.60, 0.56)
+const BAG_FULL_COLOR := Color(1.0, 0.55, 0.45)
 const GOLD_COLOR := Color(1.0, 0.84, 0.40)
 const SEED_COLOR := Color(0.70, 0.92, 0.48)
 const OVERLAY_POSITION := Vector2(470, 110)
@@ -64,6 +64,7 @@ var _bestiary_data: Array[Dictionary] = []
 var _bestiary_biome: String = ""
 var _rebirth_info: Dictionary = {}
 var _pending_rebirth_biome: String = ""
+var _last_bag_count: int = 0
 
 var _message_queue: Array[String] = []
 var _message_time_left: float = 0.0
@@ -198,7 +199,7 @@ func _ready() -> void:
 	help_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	help_panel.position = Vector2(22, -62)
 	root.add_child(help_panel)
-	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   F foto   ·   T plantar (noche)   ·   Esc liberar mouse"), 13))
+	help_panel.add_child(_make_label(tr("WASD mover   ·   Shift correr   ·   Clic recoger   ·   E reciclar   ·   F foto   ·   T plantar (noche)   ·   Tab mouse   ·   Esc pausa"), 13))
 
 	tutorial_panel = _make_panel(Vector2(620, 0))
 	tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -271,58 +272,15 @@ func _process(delta: float) -> void:
 # --- Construcción --------------------------------------------------------
 
 func _make_panel(min_size: Vector2 = Vector2.ZERO) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = min_size
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.105, 0.085, 0.91)
-	style.border_color = Color(0.36, 0.57, 0.39, 0.85)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(18)
-	style.content_margin_left = 15
-	style.content_margin_right = 15
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
+	return TRushUI.panel(min_size)
 
 
 func _make_button(value: String) -> Button:
-	var button := Button.new()
-	button.text = value
-	button.custom_minimum_size = Vector2(0, 37)
-	button.add_theme_font_size_override("font_size", 14)
-	button.add_theme_color_override("font_disabled_color", DISABLED_TEXT_COLOR)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.13, 0.24, 0.18, 0.98)
-	normal.border_color = Color(0.32, 0.48, 0.34)
-	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(12)
-	normal.content_margin_left = 10
-	normal.content_margin_right = 10
-	normal.content_margin_top = 4
-	normal.content_margin_bottom = 4
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.19, 0.34, 0.23, 1.0)
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.24, 0.45, 0.29, 1.0)
-	pressed.border_color = Color(0.62, 0.86, 0.58)
-	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color(0.09, 0.12, 0.10, 0.8)
-	disabled.border_color = Color(0.22, 0.28, 0.23)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("hover_pressed", pressed)
-	button.add_theme_stylebox_override("disabled", disabled)
-	return button
+	return TRushUI.button(value)
 
 
 func _make_label(value: String, font_size: int, color: Color = TEXT_COLOR) -> Label:
-	var label := Label.new()
-	label.text = value
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
+	return TRushUI.label(value, font_size, color)
 
 
 ## Panel superpuesto con título, botón de cierre y contenido desplazable.
@@ -437,6 +395,29 @@ func _on_buy_mode_pressed(mode: int) -> void:
 
 func update_bag(current: int, capacity: int) -> void:
 	bag_label.text = "♧  %s %d / %d" % [tr("Bolsa"), current, capacity]
+	bag_label.add_theme_color_override("font_color", BAG_FULL_COLOR if current >= capacity else TEXT_COLOR)
+	if current > _last_bag_count and bag_label.is_inside_tree():
+		# Rebote de la bolsa al meter un residuo.
+		bag_label.pivot_offset = Vector2(0, bag_label.size.y * 0.5)
+		var bounce := bag_label.create_tween()
+		bounce.tween_property(bag_label, "scale", Vector2(1.18, 1.18), 0.07)
+		bounce.tween_property(bag_label, "scale", Vector2.ONE, 0.14)
+	_last_bag_count = current
+
+
+## Con el mouse liberado (o con mando), pone el foco en la primera compra disponible.
+func focus_shop() -> void:
+	for box: VBoxContainer in [upgrade_box, automation_box]:
+		if not box.visible:
+			continue
+		for child in box.get_children():
+			var button := child as Button
+			if button != null and not button.disabled:
+				button.grab_focus()
+				return
+	var tab := tab_buttons.get("upgrades") as Button
+	if tab:
+		tab.grab_focus()
 
 
 func update_money(money_text: String) -> void:

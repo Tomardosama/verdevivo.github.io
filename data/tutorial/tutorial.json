@@ -17,7 +17,7 @@
     },
     {
       "id": "shop",
-      "text": "Apretá Esc para usar el mouse y comprá una mejora en la tienda.",
+      "text": "Apretá Tab (o clic derecho) para usar el mouse y comprá una mejora en la tienda.",
       "trigger": "bought"
     },
     {
