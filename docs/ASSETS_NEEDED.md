@@ -55,6 +55,7 @@ Formato: `.ogg` (Vorbis), mono para efectos, estéreo para música y ambiente. L
 | `player_faint.ogg` | Te desmayas | Tono descendente suave. |
 | `build_place.ogg` | Colocar una construcción | Golpe de herramienta + "clunk" de máquina que arranca. |
 | `build_denied.ogg` | Clic en un lugar en rojo | "Bup" corto y grave, sin agresividad. |
+| `battery_empty.ogg` | La batería solar de la aspiradora se agota | Motor que se apaga en descenso, ~0.4 s. |
 
 ### Ambiente por bioma (`assets/audio/ambient/`, en bucle, 1–3 min)
 

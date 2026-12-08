@@ -131,6 +131,9 @@ func _process(delta: float) -> void:
 	hud.update_crosshair(player.aim_state, player.vacuum_active, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not player.build_mode)
 	_process_tutorial(delta)
 	_tick_fruits(delta)
+	var night := TRushWorldBuilder.night_amount(GameState.is_day, GameState.phase_time / duration)
+	player.solar_factor = lerpf(1.0, float(GameData.balance("vacuum.night_recharge_factor", 0.15)), night)
+	hud.update_battery(player.vacuum_enabled, player.battery_ratio(), player.battery_depleted, night < 0.5)
 	_hud_refresh_timer -= delta
 	if _hud_refresh_timer <= 0.0:
 		_hud_refresh_timer = HUD_REFRESH_SECONDS
@@ -197,6 +200,10 @@ func _connect_systems() -> void:
 	player.inventory_changed.connect(_on_inventory_changed)
 	player.deposit_requested.connect(_on_deposit_requested)
 	player.interact_requested.connect(_on_interact_requested)
+	player.cursor_lock_check = hud.any_panel_open
+	player.vacuum_battery_empty.connect(func() -> void:
+		AudioManager.play_sfx("battery_empty")
+		hud.show_message(tr("Batería agotada: la aspiradora se recarga con el sol. Mejora la batería y los paneles en la tienda.")))
 	player.collect_requested.connect(_on_collect_requested)
 	player.plant_requested.connect(_on_plant_requested)
 	player.photo_requested.connect(_on_photo_requested)
@@ -316,7 +323,7 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	if not is_instance_valid(trash) or not trash.is_in_group("garbage") or not player.can_carry(trash.trash_value):
 		return
 	combo_count = combo_count + 1 if _combo_time_left > 0.0 else 1
-	_combo_time_left = float(GameData.balance("combo.window_seconds", 0.0))
+	_combo_time_left = Economy.current_stat("combo_window")
 	GameState.record_max("max_combo", combo_count)
 	var multiplier := Economy.combo_multiplier(combo_count)
 	var critical := _rng.randf() < Economy.current_stat("critical_chance")
@@ -976,6 +983,12 @@ func _apply_upgrades() -> void:
 	player.jump_velocity = Economy.current_stat("jump_velocity")
 	player.air_jumps = int(Economy.current_stat("air_jumps"))
 	player.vacuum_enabled = Economy.current_stat("vacuum_unlocked") >= 1.0
+	var had_capacity := player.battery_capacity
+	player.battery_capacity = maxf(1.0, Economy.current_stat("vacuum_battery"))
+	player.battery_recharge = Economy.current_stat("vacuum_recharge")
+	player.battery_restart_fraction = float(GameData.balance("vacuum.restart_fraction", 0.2))
+	if player.battery_capacity > had_capacity:
+		player.battery += player.battery_capacity - had_capacity
 	player.vacuum_radius = Economy.current_stat("vacuum_radius")
 	player.vacuum_pulls_per_second = float(GameData.balance("vacuum.pulls_per_second", 1.5)) * Economy.current_stat("vacuum_power")
 	player.vacuum_pull_seconds = float(GameData.balance("vacuum.pull_seconds", 0.35))

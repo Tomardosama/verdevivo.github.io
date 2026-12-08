@@ -68,6 +68,7 @@ func _run() -> void:
 	await _test_crosshair_flashlight_walls()
 	_test_fruits_water_and_extras()
 	await _test_fruit_basket_in_scene()
+	await _test_battery_night_trees_ui()
 
 	_cleanup()
 	print("")
@@ -113,7 +114,7 @@ func _cleanup() -> void:
 func _test_data_loaded() -> void:
 	_begin("Datos cargados desde JSON")
 	var data := _autoload("GameData")
-	_check((data.get("upgrades") as Array).size() == 11, "11 mejoras en upgrades.json")
+	_check((data.get("upgrades") as Array).size() == 14, "14 mejoras en upgrades.json")
 	_check((data.get("automation") as Array).size() == 3, "3 automatizaciones en automation.json")
 	_check((data.get("species") as Array).size() == 10, "10 especies en el bioma activo (bosque)")
 	_check((data.call("day_waste_types") as Array).size() == 4, "4 tipos de residuo diurnos")
@@ -1484,6 +1485,88 @@ func _test_fruit_basket_in_scene() -> void:
 	_check(vacuum_button != null and not vacuum_button.visible, "con la opción activa la aspiradora al máximo se oculta")
 	toggle.button_pressed = false
 	_check(vacuum_button != null and vacuum_button.visible, "y vuelve a verse al desmarcarla")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_battery_night_trees_ui() -> void:
+	_begin("Batería solar, noche oscura, árboles nativos, combo y paneles")
+	var game_state := _autoload("GameState")
+	var economy := _autoload("Economy")
+	game_state.call("reset_to_defaults")
+	game_state.set("tutorial_done", true)
+	game_state.call("set_upgrade_level", "vacuum", 1)
+	(game_state.get("talents") as Dictionary)["linterna"] = 5
+	# Combo mejorable.
+	var window := float(economy.call("current_stat", "combo_window"))
+	game_state.call("set_upgrade_level", "combo_window", 2)
+	_check(_near(float(economy.call("current_stat", "combo_window")), window + 1.0, 0.001), "Ritmo de combo alarga la ventana (+0.5 s por nivel)")
+	game_state.call("set_upgrade_level", "combo_window", 0)
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var player := main.get("player") as Node3D
+	var hud := main.get("hud") as Node
+	var world := main.get("world") as Node
+	# Batería: se gasta aspirando, se agota y vuelve a andar con un poco de sol.
+	var capacity := float(player.get("battery_capacity"))
+	_check(capacity >= 20.0, "la aspiradora tiene batería (%.0f s)" % capacity)
+	player.set("solar_factor", 1.0)
+	player.set("vacuum_active", true)
+	player.call("_update_battery", capacity * 3.0)
+	_check(bool(player.get("battery_depleted")) and float(player.get("battery")) == 0.0, "aspirar sin parar la agota")
+	player.set("vacuum_active", false)
+	player.call("_update_battery", 1.0)
+	_check(bool(player.get("battery_depleted")), "recién agotada no arranca enseguida")
+	player.call("_update_battery", capacity * 0.2 / float(player.get("battery_recharge")) + 0.5)
+	_check(not bool(player.get("battery_depleted")), "con el sol se recarga y vuelve a andar")
+	var day_charge := float(player.get("battery"))
+	player.set("solar_factor", 0.15)
+	player.call("_update_battery", 10.0)
+	_check(float(player.get("battery")) - day_charge < 10.0 * float(player.get("battery_recharge")) * 0.2, "de noche recarga mucho más lento")
+	game_state.call("set_upgrade_level", "vacuum_battery", 2)
+	game_state.call("set_upgrade_level", "vacuum_recharge", 2)
+	main.call("_apply_upgrades")
+	_check(_near(float(player.get("battery_capacity")), capacity + 20.0, 0.01), "Batería ampliada suma 10 s por nivel")
+	_check(_near(float(player.get("battery_recharge")), float(economy.call("current_stat", "vacuum_recharge")), 0.001) and float(player.get("battery_recharge")) > 0.45, "Paneles solares recargan más rápido")
+	# Noche oscura con transición.
+	_check(_near(float(world.call("night_amount", true, 0.5)), 0.0) and _near(float(world.call("night_amount", true, 1.0)), 1.0), "anochece al final del día")
+	_check(_near(float(world.call("night_amount", false, 0.5)), 1.0) and _near(float(world.call("night_amount", false, 1.0)), 0.0), "amanece al final de la noche")
+	world.call("update_lighting", false, 0.5)
+	var sun := world.get("sun") as DirectionalLight3D
+	var environment := (world.get("world_environment") as WorldEnvironment).environment
+	_check(sun.light_energy < 0.06 and environment.ambient_light_energy < 0.1, "de noche casi no hay luz: hace falta la linterna")
+	world.call("update_lighting", true, 0.3)
+	_check(sun.light_energy > 0.8, "de día vuelve la luz")
+	# Árboles plantados con la forma del árbol nativo del bioma.
+	var palm := world.call("create_tree", Vector3.ZERO, "palms") as Node3D
+	var ceibo := world.call("create_tree", Vector3.ZERO, "reeds") as Node3D
+	var broadleaf := world.call("create_tree", Vector3.ZERO, "broadleaf") as Node3D
+	_check(palm.get_child_count() == 9, "en la costa se planta un butiá (tronco y 8 hojas)")
+	_check(ceibo.get_child_count() > broadleaf.get_child_count(), "en el bañado se planta un ceibo con flores")
+	for tree: Node3D in [palm, ceibo, broadleaf]:
+		tree.free()
+	var planted := world.call("add_planted_tree", Vector2(9, 9), 0.0) as Node3D
+	_check(str(planted.get_meta("style", "")) == "broadleaf", "en el bosque se planta el árbol del bosque")
+	# Panel de talentos: el mouse no se recaptura y Esc lo cierra.
+	hud.call("toggle_panel", "talents")
+	main.call("_refresh_panel", "talents")
+	_check(bool(hud.call("any_panel_open")) and bool((player.get("cursor_lock_check") as Callable).call()), "con un panel abierto el clic no recaptura el mouse")
+	var golden := false
+	for child in (hud.get("talents_list") as Node).get_children():
+		var button := child as Button
+		if button != null and button.text.begins_with("★"):
+			var style := button.get_theme_stylebox("normal") as StyleBoxFlat
+			golden = style != null and style.bg_color.r > 0.6 and style.bg_color.b < 0.3
+	_check(golden, "un talento al máximo tiene fondo dorado")
+	var escape := InputEventAction.new()
+	escape.action = "pause"
+	escape.pressed = true
+	hud.call("_input", escape)
+	_check(not bool(hud.call("is_panel_open", "talents")), "Esc cierra el panel de talentos")
 	main.queue_free()
 	await process_frame
 	await process_frame

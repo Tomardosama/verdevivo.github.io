@@ -29,6 +29,8 @@ const TREE_BUDGET_SHARE: float = 0.25    ## un árbol solo si cuesta menos que e
 const HELPER_SUPPLY_SHARE: float = 1.0  ## los ayudantes cubren hasta esta parte de la basura nueva
 const EVALUATE_EVERY: int = 5            ## segundos entre evaluaciones de progreso (rendimiento)
 const VACUUM_SHARE: float = 0.75         ## parte de lo recogido con la aspiradora una vez comprada
+const VACUUM_DEMAND: float = 0.6        ## parte del tiempo que el jugador querría tener la aspiradora andando
+const VACUUM_BURST_SECONDS: float = 300.0  ## la batería llena cubre ráfagas: cuánto pesa su tamaño
 const BOSS_UPTIME: float = 0.5           ## parte del tiempo de pelea apuntando (esquivar, acercarse, desmayos)
 
 var data: Node
@@ -200,6 +202,7 @@ func _refresh_cache() -> void:
 		"vacuum": economy.call("current_stat", "vacuum_unlocked") >= 1.0,
 		"vacuum_radius": economy.call("current_stat", "vacuum_radius"),
 		"vacuum_power": economy.call("current_stat", "vacuum_power"),
+		"vacuum_duty": _vacuum_duty(),
 	}
 	_cheapest = INF
 	for item: Dictionary in _purchasables():
@@ -277,7 +280,7 @@ func _fight_boss(time: float) -> bool:
 		_boss_started_at = time
 	if not bool(_stats["vacuum"]):
 		return false
-	var dps := float(data.call("balance", "vacuum.boss_damage_per_second", 18.0)) * float(_stats["vacuum_power"]) * BOSS_UPTIME
+	var dps := float(data.call("balance", "vacuum.boss_damage_per_second", 18.0)) * float(_stats["vacuum_power"]) * BOSS_UPTIME * float(_stats["vacuum_duty"])
 	boss_health_left -= dps * DT
 	# Cada 10% de vida suelta residuos (2 el jefe, 1 los fragmentos: promedio 1,5).
 	active_trash += dps * DT / maxf(1.0, float(boss_root.get("health", 100.0))) * 10.0 * 1.5
@@ -307,7 +310,7 @@ func _collect(_time: float, fighting: bool = false) -> void:
 	var helper_items := collected - player_items
 	var vacuum_value := 1.0
 	if bool(_stats["vacuum"]):
-		vacuum_value = lerpf(1.0, float(data.call("balance", "vacuum.value_factor", 1.0)), VACUUM_SHARE)
+		vacuum_value = lerpf(1.0, float(data.call("balance", "vacuum.value_factor", 1.0)), VACUUM_SHARE * float(_stats["vacuum_duty"]))
 	var player_money := player_items * _reward_cache * _bonus_cache * float(_stats["income"]) * vacuum_value
 	# Lo de las depuradoras cuenta como automatización (columna de ayudantes).
 	var helper_factor := float(_stats["helper_factor"])
@@ -344,6 +347,18 @@ func _buildings_collect_rate() -> float:
 	return rate
 
 
+## Parte del tiempo en que el jugador quiere aspirar y la batería solar le alcanza:
+## a la larga aspira tanto como recarga (de día al 100%, de noche a night_recharge_factor).
+## La capacidad de la batería amortigua los picos (pelear con un jefe, una zona recién abierta).
+func _vacuum_duty() -> float:
+	var day := float(economy.call("current_stat", "day_duration"))
+	var night := float(economy.call("current_stat", "night_duration"))
+	var night_factor := float(data.call("balance", "vacuum.night_recharge_factor", 0.15))
+	var recharge := float(economy.call("current_stat", "vacuum_recharge")) * (day + night * night_factor) / maxf(1.0, day + night)
+	var buffer := float(economy.call("current_stat", "vacuum_battery")) / VACUUM_BURST_SECONDS
+	return clampf((recharge + buffer) / VACUUM_DEMAND, 0.0, 1.0)
+
+
 func _player_items_per_second() -> float:
 	var biome: Dictionary = data.get("biome")
 	var side := float((biome.get("respawn", {}) as Dictionary).get("map_half_extent", 57.0)) * 2.0
@@ -352,9 +367,10 @@ func _player_items_per_second() -> float:
 	var pickup := PICKUP_SECONDS
 	if bool(_stats["vacuum"]):
 		# La aspiradora alcanza más lejos y no hace falta apuntar a cada residuo.
-		reach = lerpf(reach, maxf(reach, float(_stats["vacuum_radius"])), VACUUM_SHARE)
+		var share := VACUUM_SHARE * float(_stats["vacuum_duty"])
+		reach = lerpf(reach, maxf(reach, float(_stats["vacuum_radius"])), share)
 		var rate := float(data.call("balance", "vacuum.pulls_per_second", 1.5)) * float(_stats["vacuum_power"])
-		pickup = lerpf(PICKUP_SECONDS, 1.0 / maxf(0.1, rate), VACUUM_SHARE)
+		pickup = lerpf(PICKUP_SECONDS, 1.0 / maxf(0.1, rate), share)
 	var spacing := side / sqrt(maxf(1.0, active_trash))
 	var per_item := maxf(0.0, spacing - reach) / speed + pickup
 	var capacity := float(_stats["capacity"])
@@ -490,6 +506,9 @@ func _is_useful(item: Dictionary) -> bool:
 	var supply: float = automation.call("trash_supply_per_second")
 	# Las frutas no se simulan: alargar su efecto no rinde en el modelo.
 	if item_id == "fruit_duration":
+		return false
+	# El modelo ya supone que el jugador encadena el combo dentro de cada bolsa.
+	if item_id == "combo_window":
 		return false
 	if item_id == "compost":
 		var units: float = automation.call("compost_units_per_second")

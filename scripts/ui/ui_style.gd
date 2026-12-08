@@ -104,3 +104,25 @@ static func gradient_background(top: Color, bottom: Color) -> TextureRect:
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
+
+
+## Botón dorado para lo completado (p. ej. un talento al rango máximo): se ve
+## destacado aunque ya no se pueda comprar.
+static func make_gold(node: Button) -> void:
+	var gold := StyleBoxFlat.new()
+	gold.bg_color = Color(0.74, 0.56, 0.16, 0.96)
+	gold.border_color = Color(1.0, 0.88, 0.5)
+	gold.set_border_width_all(2)
+	gold.set_corner_radius_all(12)
+	gold.content_margin_left = 10
+	gold.content_margin_right = 10
+	gold.content_margin_top = 4
+	gold.content_margin_bottom = 4
+	var gold_hover := gold.duplicate() as StyleBoxFlat
+	gold_hover.bg_color = Color(0.82, 0.64, 0.2, 1.0)
+	for state: String in ["normal", "pressed", "hover_pressed", "disabled"]:
+		node.add_theme_stylebox_override(state, gold)
+	node.add_theme_stylebox_override("hover", gold_hover)
+	var ink := Color(0.16, 0.1, 0.02)
+	for color_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color", "font_focus_color"]:
+		node.add_theme_color_override(color_name, ink)

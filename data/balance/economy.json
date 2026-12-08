@@ -32,7 +32,10 @@
     "flashlight_level": 0,
     "respawn_speed": 1.0,
     "fruit_duration": 45,
-    "fruit_basket": 0
+    "fruit_basket": 0,
+    "combo_window": 3.5,
+    "vacuum_battery": 25,
+    "vacuum_recharge": 0.45
   },
   "station": {
     "deposit_radius": 3.5
@@ -53,8 +56,19 @@
   "offline": {
     "min_seconds": 60
   },
+  "lighting": {
+    "_comment": "Noche oscura: sin linterna se ve poco más que las siluetas y los residuos que brillan. dusk/dawn_fraction = parte final del día/noche que se usa para la transición.",
+    "night_sun_energy": 0.035,
+    "night_ambient_energy": 0.06,
+    "moon_color": [0.62, 0.72, 1.0],
+    "night_sky_top": [0.01, 0.015, 0.045],
+    "night_sky_horizon": [0.035, 0.045, 0.085],
+    "night_fog": [0.03, 0.035, 0.06],
+    "dusk_fraction": 0.12,
+    "dawn_fraction": 0.1
+  },
   "combo": {
-    "window_seconds": 3.5,
+    "_comment": "La ventana para encadenar recogidas es el stat combo_window (base_stats), mejorable con «Ritmo de combo».",
     "step": 0.1
   },
   "planting": {
@@ -97,7 +111,10 @@
     "value_factor": 0.8,
     "sound_interval": 0.32,
     "boss_damage_per_second": 18.0,
-    "boss_range_factor": 1.5
+    "boss_range_factor": 1.5,
+    "_battery_comment": "Batería solar: vacuum_battery = segundos de uso; vacuum_recharge = segundos que recarga por segundo de sol (también mientras aspira). De noche rinde night_recharge_factor. Al agotarse no arranca hasta tener restart_fraction.",
+    "night_recharge_factor": 0.15,
+    "restart_fraction": 0.2
   },
   "flashlight": {
     "_comment": "Linterna (talento): alcance, apertura y brillo = base + por_rango × (rango - 1).",

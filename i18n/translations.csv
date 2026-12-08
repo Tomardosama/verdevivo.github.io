@@ -43,6 +43,7 @@ COMPOSTERA,COMPOSTERA,COMPOST BIN
 Amanece: buen momento para salir a recolectar.,Amanece: buen momento para salir a recolectar.,Dawn breaks: a good time to go collecting.
 Llegó la noche: aparecen residuos que brillan y fauna nocturna. Planta árboles con T.,Llegó la noche: aparecen residuos que brillan y fauna nocturna. Planta árboles con T.,Night has fallen: glowing waste and nocturnal wildlife appear. Plant trees with T.
 Linterna encendida (L para apagarla).,Linterna encendida (L para apagarla).,Flashlight on (L to turn it off).
+Batería agotada: la aspiradora se recarga con el sol. Mejora la batería y los paneles en la tienda.,Batería agotada: la aspiradora se recarga con el sol. Mejora la batería y los paneles en la tienda.,Battery drained: the vacuum recharges with sunlight. Upgrade the battery and panels in the shop.
 Linterna encendida.,Linterna encendida.,Flashlight on.
 Linterna apagada.,Linterna apagada.,Flashlight off.
 Bolsa llena: vuelve a la estación y presiona E para reciclar.,Bolsa llena: vuelve a la estación y presiona E para reciclar.,Bag full: go back to the station and press E to recycle.
@@ -156,6 +157,10 @@ Clic izq.: construir   ·   R / rueda: girar   ·   Clic der. / Esc: cancelar,Cl
 CESTA DE FRUTAS,CESTA DE FRUTAS,FRUIT BASKET
 Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.,Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.,Pick a fruit to eat: its boost lasts %d s. The basket refills over time.
 Ahora no,Ahora no,Not now
+recargando…,recargando…,recharging…
+☀ con sol,☀ con sol,☀ sunny
+☾ poca luz,☾ poca luz,☾ low light
+Batería %d%% · %s,Batería %d%% · %s,Battery %d%% · %s
 Bolsa,Bolsa,Bag
 Producción: %s,Producción: %s,Production: %s
 Combo ×%d  ·  recompensa ×%.1f,Combo ×%d  ·  recompensa ×%.1f,Combo ×%d  ·  reward ×%.1f
@@ -657,9 +662,18 @@ Alcance de aspiración,Alcance de aspiración,Vacuum range
  m, m, m
 Fuerza de succión,Fuerza de succión,Suction power
 Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.,Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.,Sucks up more waste per second and deals more damage to living garbage: +25% per level.
+Batería ampliada,Batería ampliada,Bigger battery
+Celdas más grandes: la aspiradora funciona más tiempo antes de quedarse sin carga.,Celdas más grandes: la aspiradora funciona más tiempo antes de quedarse sin carga.,Larger cells: the vacuum runs longer before it runs out of charge.
+ s de batería, s de batería, s of battery
+Paneles solares,Paneles solares,Solar panels
+Paneles más eficientes: la batería de la aspiradora se recarga más rápido con el sol.,Paneles más eficientes: la batería de la aspiradora se recarga más rápido con el sol.,More efficient panels: the vacuum battery recharges faster in the sun.
+ s/s de recarga, s/s de recarga, s/s recharge
 Red de avisos,Red de avisos,Tip-off network
 Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.,Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.,Neighbors and park rangers report hidden trash: new waste shows up more often and the biome is finished sooner.
  reaparición, reaparición, respawn
+Ritmo de combo,Ritmo de combo,Combo rhythm
+Más tiempo entre una recogida y la siguiente para no perder el combo.,Más tiempo entre una recogida y la siguiente para no perder el combo.,More time between pickups before the combo breaks.
+ s de combo, s de combo, s combo window
 Alcance de recolección,Alcance de recolección,Collection reach
 Recoges residuos desde más lejos.,Recoges residuos desde más lejos.,You pick up waste from further away.
 Duración del turno,Duración del turno,Shift length

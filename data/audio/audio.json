@@ -27,7 +27,8 @@
     "player_hurt": {"path": "res://assets/audio/sfx/player_hurt.ogg", "volume_db": -4, "fallback": {"wave": "square", "frequency": 180, "duration": 0.18}},
     "player_faint": {"path": "res://assets/audio/sfx/player_faint.ogg", "volume_db": -3, "fallback": {"wave": "sine", "frequency": 147, "duration": 0.8}},
     "build_place": {"path": "res://assets/audio/sfx/build_place.ogg", "volume_db": -4, "fallback": {"wave": "triangle", "frequency": 330, "duration": 0.22}},
-    "build_denied": {"path": "res://assets/audio/sfx/build_denied.ogg", "volume_db": -8, "fallback": {"wave": "square", "frequency": 160, "duration": 0.12}}
+    "build_denied": {"path": "res://assets/audio/sfx/build_denied.ogg", "volume_db": -8, "fallback": {"wave": "square", "frequency": 160, "duration": 0.12}},
+    "battery_empty": {"path": "res://assets/audio/sfx/battery_empty.ogg", "volume_db": -8, "fallback": {"wave": "sine", "frequency": 220, "duration": 0.25}}
   },
   "ambient": {
     "temperate_forest": "res://assets/audio/ambient/temperate_forest.ogg",

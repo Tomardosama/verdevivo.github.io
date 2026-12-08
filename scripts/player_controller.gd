@@ -7,6 +7,8 @@ signal inventory_changed(current: int, capacity: int)
 signal deposit_requested
 ## E lejos de la estación: main decide si hay algo cerca para usar (p. ej. la cesta).
 signal interact_requested
+## La batería solar de la aspiradora se vació (vuelve a andar al recargar un poco).
+signal vacuum_battery_empty
 ## El jugador apunta a un residuo; main.gd decide la recompensa (combo, crítico) y llama a add_to_bag.
 signal collect_requested(trash: TrashPickup)
 signal plant_requested(location: Vector2)
@@ -83,8 +85,19 @@ var game_camera: Camera3D
 ## FOV de las opciones; el efecto de recoger lo achica un instante y vuelve a este valor.
 var base_fov: float = 80.0
 var vacuum_active: bool = false
+## Batería solar: segundos de aspiración disponibles y cuánto recarga por segundo.
+var battery_capacity: float = 25.0
+var battery_recharge: float = 0.45
+var battery: float = 25.0
+## 1 a pleno sol, menos de noche (lo actualiza main cada cuadro).
+var solar_factor: float = 1.0
+## Al agotarse no arranca hasta tener esta fracción de carga.
+var battery_restart_fraction: float = 0.2
+var battery_depleted: bool = false
 ## Modo construir activo: el clic coloca la construcción, no recoge ni aspira.
 var build_mode: bool = false
+## Devuelve true si hay un panel de la interfaz abierto (lo asigna main con el HUD).
+var cursor_lock_check: Callable
 ## Lo que hay en la mira (lo dibuja la mira del HUD); ver update_aim_state().
 var aim_state: int = 0
 ## Linterna (talento): rango 0 = no la tiene. Se prende sola de noche; L la apaga.
@@ -191,6 +204,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if build_mode:
 			return
 		if event is InputEventMouseButton and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			# Con un panel abierto (talentos, logros, cesta…) el clic no recaptura el mouse.
+			if cursor_lock_check.is_valid() and bool(cursor_lock_check.call()):
+				return
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			_try_collect()
@@ -287,7 +303,8 @@ func _regenerate(delta: float) -> void:
 func _update_vacuum(delta: float) -> void:
 	var holding := Input.is_action_pressed("collect") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not build_mode
 	_collect_held = _collect_held + delta if holding else 0.0
-	var should_run := vacuum_enabled and holding and _collect_held >= vacuum_hold_seconds
+	_update_battery(delta)
+	var should_run := vacuum_enabled and holding and _collect_held >= vacuum_hold_seconds and not battery_depleted
 	if should_run != vacuum_active:
 		vacuum_active = should_run
 		_pull_budget = 0.0
@@ -308,6 +325,23 @@ func _update_vacuum(delta: float) -> void:
 		_pull_budget -= 1.0
 		_pull(target)
 	_drag_toward_nozzle(delta)
+
+
+## El sol recarga siempre (también mientras aspira); aspirar gasta 1 s de carga por segundo.
+func _update_battery(delta: float) -> void:
+	battery = minf(battery_capacity, battery + battery_recharge * solar_factor * delta)
+	if vacuum_active:
+		battery -= delta
+		if battery <= 0.0:
+			battery = 0.0
+			battery_depleted = true
+			vacuum_battery_empty.emit()
+	if battery_depleted and battery >= battery_capacity * battery_restart_fraction:
+		battery_depleted = false
+
+
+func battery_ratio() -> float:
+	return clampf(battery / battery_capacity, 0.0, 1.0) if battery_capacity > 0.0 else 0.0
 
 
 ## Lo que está dentro del cono y del alcance se desliza hacia la boquilla mientras

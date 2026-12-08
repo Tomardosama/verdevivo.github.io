@@ -151,6 +151,58 @@
       }
     },
     {
+      "id": "vacuum_battery",
+      "name": "Batería ampliada",
+      "description": "Celdas más grandes: la aspiradora funciona más tiempo antes de quedarse sin carga.",
+      "base_cost": 650,
+      "growth": 1.25,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_battery",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "display": {
+        "stat": "vacuum_battery",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s de batería"
+      }
+    },
+    {
+      "id": "vacuum_recharge",
+      "name": "Paneles solares",
+      "description": "Paneles más eficientes: la batería de la aspiradora se recarga más rápido con el sol.",
+      "base_cost": 700,
+      "growth": 1.26,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_recharge",
+          "op": "percent",
+          "value": 0.2
+        }
+      ],
+      "display": {
+        "stat": "vacuum_recharge",
+        "decimals": 2,
+        "prefix": "",
+        "suffix": " s/s de recarga"
+      }
+    },
+    {
       "id": "respawn",
       "name": "Red de avisos",
       "description": "Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.",
@@ -169,6 +221,27 @@
         "decimals": 2,
         "prefix": "×",
         "suffix": " reaparición"
+      }
+    },
+    {
+      "id": "combo_window",
+      "name": "Ritmo de combo",
+      "description": "Más tiempo entre una recogida y la siguiente para no perder el combo.",
+      "base_cost": 120,
+      "growth": 1.22,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "combo_window",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "display": {
+        "stat": "combo_window",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " s de combo"
       }
     },
     {

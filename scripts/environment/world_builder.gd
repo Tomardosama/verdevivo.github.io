@@ -32,6 +32,10 @@ const HAZE_DENSITY: float = 0.0016
 
 var sun: DirectionalLight3D
 var world_environment: WorldEnvironment
+var _sky_material: ProceduralSkyMaterial
+var _day_sky_top := Color.WHITE
+var _day_sky_horizon := Color.WHITE
+var _day_fog := Color.WHITE
 var station: Node3D
 var planted_root: Node3D
 ## Barreras físicas por id de zona (troncos o alambrado) mientras la zona está cerrada.
@@ -41,7 +45,6 @@ var flowers: MultiMeshInstance3D
 var flower_stems: MultiMeshInstance3D
 var restoration_ratio: float = 0.0
 var _bark_material: StandardMaterial3D
-var _planted_leaves: StandardMaterial3D
 var _ground_material: StandardMaterial3D
 var _grass_material: ShaderMaterial
 var _materials: Dictionary = {}
@@ -60,7 +63,6 @@ var _compost_lid: MeshInstance3D
 
 func build() -> void:
 	_bark_material = _material("bark", Color(0.28, 0.16, 0.09))
-	_planted_leaves = _material("planted_leaves", Color(0.22, 0.52, 0.20))
 	_build_ground()
 	_build_lighting()
 	_build_water()
@@ -239,27 +241,68 @@ func _add_rock_collider(rock: Transform3D) -> void:
 	obstacles.add_child(shape)
 
 
-## Árbol individual (para los árboles que planta el jugador, que crecen con un tween).
-func create_tree(location: Vector3, leaves: Material) -> Node3D:
+## Árbol individual con la forma del árbol nativo del bioma (para los que planta el
+## jugador, que crecen con un tween). `style` es "visuals.vegetation": broadleaf (bosque),
+## palms (butiá), shrubs (espinillo) o reeds (en el bañado se planta un ceibo).
+func create_tree(location: Vector3, style: String = "") -> Node3D:
 	var tree := Node3D.new()
 	tree.position = location
-	_mesh(tree, _cylinder(0.22, 0.34, 2.4), Vector3(0, 1.2, 0), _bark_material)
-	_mesh(tree, _sphere(1.35, 2.7), Vector3(0, 3.0, 0), leaves)
-	_mesh(tree, _sphere(0.95, 1.9), Vector3(0.65, 3.25, 0.15), leaves)
+	if style.is_empty():
+		style = str(GameData.visual_param("vegetation", "broadleaf"))
+	var custom: PackedScene = null if style == "reeds" else GameData.model_scene("vegetation", style)
+	if custom != null:
+		tree.add_child(custom.instantiate())
+		return tree
+	match style:
+		"palms":
+			_mesh(tree, _cylinder(0.32, 0.4, 3.2), Vector3(0, 1.6, 0), _material("palm_trunk", Color(0.42, 0.36, 0.28)))
+			var fronds := _material("planted_palm", Color(0.47, 0.55, 0.42))
+			for i in range(8):
+				var frond_basis := Basis(Vector3.UP, TAU * i / 8.0) * Basis(Vector3.RIGHT, -0.35)
+				var frond := _mesh(tree, _box(Vector3(0.28, 0.04, 2.0)), Vector3.ZERO, fronds)
+				frond.transform = Transform3D(frond_basis, Vector3(0, 3.25, 0)) * Transform3D(Basis(), Vector3(0, 0, 0.9))
+		"shrubs":
+			_mesh(tree, _cylinder(0.12, 0.18, 1.8), Vector3(0, 0.9, 0), _bark_material)
+			_mesh(tree, _sphere(1.6, 0.9), Vector3(0, 2.0, 0), _material("planted_espinillo", Color(0.35, 0.44, 0.18)))
+		_:
+			var leaves := Color(0.14, 0.33, 0.15) if style != "reeds" else Color(0.2, 0.42, 0.18)
+			_broadleaf(tree, leaves)
+			if style == "reeds":
+				# Ceibo: la flor nacional, roja, salpicando la copa.
+				var flower := _material("ceibo_flower", Color(0.86, 0.1, 0.12))
+				for i in range(9):
+					var angle := TAU * i / 9.0
+					var spot := Vector3(cos(angle) * 1.15, 3.2 + sin(angle * 3.0) * 0.45, sin(angle) * 1.15)
+					_mesh(tree, _sphere(0.16, 0.32), spot, flower)
 	return tree
+
+
+## Misma forma que `_batch_tree` (bosque), pero con nodos propios para poder crecer.
+func _broadleaf(tree: Node3D, leaves: Color) -> void:
+	_mesh(tree, _cylinder(0.2, 0.36, 2.6), Vector3(0, 1.3, 0), _bark_material)
+	_mesh(tree, _cylinder(0.36, 0.5, 0.35), Vector3(0, 0.17, 0), _bark_material)
+	_mesh(tree, _cylinder(0.07, 0.11, 1.2), Vector3.ZERO, _bark_material).transform = Transform3D(Basis(Vector3.FORWARD, -0.7), Vector3(0.35, 2.4, 0))
+	_mesh(tree, _cylinder(0.07, 0.11, 1.2), Vector3.ZERO, _bark_material).transform = Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 2.3, 0.35))
+	var key := "planted_leaves_%s" % leaves.to_html(false)
+	_mesh(tree, _sphere(1.35, 2.5), Vector3(0, 3.2, 0), _material(key, leaves))
+	_mesh(tree, _sphere(0.95, 1.8), Vector3(0.8, 3.0, 0.2), _material(key + "_d1", leaves.darkened(0.12)))
+	_mesh(tree, _sphere(0.95, 1.8), Vector3(-0.7, 3.1, -0.35), _material(key + "_d2", leaves.darkened(0.08)))
+	_mesh(tree, _sphere(0.8, 1.4), Vector3(0.1, 4.1, 0.1), _material(key + "_l", leaves.lightened(0.12)))
 
 
 ## Árbol nativo plantado por el jugador. Si `grow_seconds` > 0 crece desde un brote.
 func add_planted_tree(location: Vector2, grow_seconds: float) -> Node3D:
-	var tree := create_tree(Vector3(location.x, 0.0, location.y), _planted_leaves)
+	var style := str(GameData.visual_param("vegetation", "broadleaf"))
+	var tree := create_tree(Vector3(location.x, 0.0, location.y), style)
 	tree.add_to_group("planted_tree")
+	tree.set_meta("style", style)
 	var trunk := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var cylinder := CylinderShape3D.new()
-	cylinder.radius = 0.3
-	cylinder.height = 2.6
+	cylinder.radius = 0.38 if style == "palms" else (0.2 if style == "shrubs" else 0.3)
+	cylinder.height = 3.4 if style == "palms" else (1.9 if style == "shrubs" else 2.6)
 	shape.shape = cylinder
-	shape.position.y = 1.3
+	shape.position.y = cylinder.height * 0.5
 	trunk.add_child(shape)
 	tree.add_child(trunk)
 	planted_root.add_child(tree)
@@ -277,14 +320,30 @@ func add_planted_tree(location: Vector2, grow_seconds: float) -> Node3D:
 func update_lighting(is_day: bool, phase_ratio: float) -> void:
 	if sun == null:
 		return
-	if is_day:
-		sun.light_energy = lerpf(1.1, 0.65, phase_ratio)
-		sun.rotation_degrees.x = lerpf(-48.0, -8.0, phase_ratio)
-	else:
-		sun.light_energy = 0.12
-		sun.rotation_degrees.x = -12.0
+	var night := night_amount(is_day, phase_ratio)
+	var day_energy := lerpf(1.1, 0.65, phase_ratio) if is_day else 0.65
+	sun.light_energy = lerpf(day_energy, float(GameData.balance("lighting.night_sun_energy", 0.04)), night)
+	sun.light_color = Color.WHITE.lerp(GameData.to_color(GameData.balance("lighting.moon_color", []), Color(0.6, 0.7, 1.0)), night)
+	sun.rotation_degrees.x = lerpf(-48.0, -8.0, phase_ratio) if is_day else -20.0
 	if world_environment and world_environment.environment:
-		world_environment.environment.ambient_light_energy = 0.65 if is_day else 0.18
+		var environment := world_environment.environment
+		environment.ambient_light_energy = lerpf(0.65, float(GameData.balance("lighting.night_ambient_energy", 0.06)), night)
+		environment.fog_light_color = _day_fog.lerp(GameData.to_color(GameData.balance("lighting.night_fog", []), Color(0.03, 0.035, 0.06)), night)
+	if _sky_material:
+		_sky_material.sky_top_color = _day_sky_top.lerp(GameData.to_color(GameData.balance("lighting.night_sky_top", []), Color(0.01, 0.015, 0.045)), night)
+		var horizon := _day_sky_horizon.lerp(GameData.to_color(GameData.balance("lighting.night_sky_horizon", []), Color(0.035, 0.045, 0.085)), night)
+		_sky_material.sky_horizon_color = horizon
+		_sky_material.ground_horizon_color = horizon
+		_sky_material.ground_bottom_color = horizon.darkened(0.4)
+
+
+## 0 = pleno día, 1 = plena noche; al final del día anochece y al final de la noche amanece.
+static func night_amount(is_day: bool, phase_ratio: float) -> float:
+	if is_day:
+		var dusk := clampf(float(GameData.balance("lighting.dusk_fraction", 0.12)), 0.01, 1.0)
+		return smoothstep(1.0 - dusk, 1.0, phase_ratio)
+	var dawn := clampf(float(GameData.balance("lighting.dawn_fraction", 0.1)), 0.01, 1.0)
+	return 1.0 - smoothstep(1.0 - dawn, 1.0, phase_ratio)
 
 
 func apply_quality() -> void:
@@ -343,11 +402,15 @@ func _build_lighting() -> void:
 	sky_material.sky_horizon_color = GameData.to_color(GameData.visual_param("sky_horizon", []), Color(0.65, 0.73, 0.68))
 	sky.sky_material = sky_material
 	environment.sky = sky
+	_sky_material = sky_material
+	_day_sky_top = sky_material.sky_top_color
+	_day_sky_horizon = sky_material.sky_horizon_color
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = GameData.to_color(GameData.visual_param("ambient", []), Color(0.55, 0.62, 0.52))
 	environment.ambient_light_energy = 0.65
 	environment.fog_light_color = GameData.to_color(GameData.visual_param("fog_color", []), Color(0.6, 0.6, 0.6))
 	environment.fog_sky_affect = 0.2
+	_day_fog = environment.fog_light_color
 	world_environment.environment = environment
 	add_child(world_environment)
 

@@ -34,6 +34,8 @@ var compost_label: Label
 var bag_label: Label
 ## Bolsa dibujada abajo a la derecha (reemplaza al texto de la bolsa).
 var bag_meter: TRushBagMeter
+var battery_bar: ProgressBar
+var battery_label: Label
 var crosshair: TRushCrosshair
 var shop_scroll: ScrollContainer
 var progress_label: Label
@@ -268,6 +270,7 @@ func _ready() -> void:
 	bag_meter.offset_right = -30
 	bag_meter.offset_bottom = -30
 	root.add_child(bag_meter)
+	_build_battery(root)
 
 	var help_panel := _make_panel(Vector2(700, 46))
 	help_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -325,6 +328,7 @@ func _ready() -> void:
 	offline_panel.offset_right = 240
 	offline_panel.offset_top = -140
 	offline_panel.visible = false
+	offline_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(offline_panel)
 	var offline_box := VBoxContainer.new()
 	offline_box.add_theme_constant_override("separation", 10)
@@ -367,6 +371,9 @@ func _make_label(value: String, font_size: int, color: Color = TEXT_COLOR) -> La
 func _make_overlay(panel_id: String, title: String) -> VBoxContainer:
 	var panel := _make_panel(OVERLAY_SIZE)
 	panel.position = OVERLAY_POSITION
+	# Que ningún clic sobre el panel (márgenes, título, huecos) llegue al juego:
+	# si no, el jugador recaptura el mouse con el panel todavía abierto.
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.visible = false
 	get_child(0).add_child(panel)
 	var outer := VBoxContainer.new()
@@ -546,6 +553,7 @@ func _build_fruit_panel(root: Control) -> void:
 	fruit_panel.offset_right = 260
 	fruit_panel.offset_top = -170
 	fruit_panel.visible = false
+	fruit_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(fruit_panel)
 	fruit_box = VBoxContainer.new()
 	fruit_box.add_theme_constant_override("separation", 10)
@@ -628,6 +636,49 @@ func _on_buy_mode_pressed(mode: int) -> void:
 
 
 # --- Estado --------------------------------------------------------------
+
+func _build_battery(root: Control) -> void:
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	box.offset_left = -230
+	box.offset_right = -30
+	box.offset_top = -262
+	box.offset_bottom = -222
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 2)
+	box.visible = false
+	root.add_child(box)
+	battery_label = _make_label("", 13)
+	battery_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(battery_label)
+	battery_bar = ProgressBar.new()
+	battery_bar.custom_minimum_size = Vector2(0, 12)
+	battery_bar.show_percentage = false
+	battery_bar.max_value = 1.0
+	battery_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.05, 0.08, 0.07, 0.85)
+	back.set_corner_radius_all(6)
+	battery_bar.add_theme_stylebox_override("background", back)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.98, 0.82, 0.3)
+	fill.set_corner_radius_all(6)
+	battery_bar.add_theme_stylebox_override("fill", fill)
+	box.add_child(battery_bar)
+
+
+## Batería solar de la aspiradora: amarilla cargando con sol, roja si se agotó.
+func update_battery(visible_now: bool, ratio: float, depleted: bool, sunny: bool) -> void:
+	var box := battery_bar.get_parent() as Control
+	box.visible = visible_now
+	if not visible_now:
+		return
+	battery_bar.value = ratio
+	var fill := battery_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	fill.bg_color = Color(0.95, 0.35, 0.3) if depleted or ratio < 0.2 else Color(0.98, 0.82, 0.3)
+	var state := tr("recargando…") if depleted else (tr("☀ con sol") if sunny else tr("☾ poca luz"))
+	battery_label.text = tr("Batería %d%% · %s") % [int(round(ratio * 100.0)), state]
+
 
 func update_bag(current: int, capacity: int) -> void:
 	bag_label.text = "%s %d / %d" % [tr("Bolsa"), current, capacity]
@@ -917,6 +968,11 @@ func set_talents(seeds: int, branches: Array[Dictionary]) -> void:
 			button.custom_minimum_size = Vector2(0, 52)
 			button.disabled = not reason.is_empty()
 			button.tooltip_text = reason
+			if rank >= max_rank:
+				# Talento completo: fondo dorado en vez de apagado.
+				button.text = "★  " + button.text
+				button.disabled = true
+				TRushUI.make_gold(button)
 			button.pressed.connect(func() -> void: talent_requested.emit(str(talent.get("id", ""))))
 			talents_list.add_child(button)
 			if not reason.is_empty() and rank < max_rank:
@@ -992,6 +1048,30 @@ func toggle_panel(panel_id: String) -> void:
 	if opening:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		panel_opened.emit(panel_id)
+
+
+## Esc cierra primero el panel abierto (talentos, logros, cesta…) en vez de pausar.
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("pause"):
+		return
+	if is_fruit_choice_open():
+		hide_fruit_choice()
+		get_viewport().set_input_as_handled()
+		return
+	for panel_id: Variant in overlay_panels:
+		if (overlay_panels[panel_id] as PanelContainer).visible and str(panel_id) != "menu":
+			toggle_panel(str(panel_id))
+			get_viewport().set_input_as_handled()
+			return
+
+
+func any_panel_open() -> bool:
+	if is_fruit_choice_open():
+		return true
+	for panel: PanelContainer in overlay_panels.values():
+		if panel.visible:
+			return true
+	return false
 
 
 func is_panel_open(panel_id: String) -> bool:
