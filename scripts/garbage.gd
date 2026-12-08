@@ -10,6 +10,14 @@ var waste_id: String = ""
 ## Índice estable: < 1.000.000 = residuo inicial del bioma; desde ahí, residuo que reapareció.
 var spawn_index: int = -1
 var is_rare: bool = false
+## Zona del bioma donde está (los ayudantes no entran a zonas cerradas).
+var zone_id: String = ""
+## Residuo liviano: el viento del pastizal lo arrastra.
+var is_light: bool = false
+## Índice del área de agua donde flota, o -1.
+var water_index: int = -1
+## Entrada en GameState.dynamic_trash (solo residuos que reaparecieron), para guardar su posición.
+var save_entry: Dictionary = {}
 ## Ayudante (voluntario/dron) que va en camino a buscarlo.
 var claimed_by: Node = null
 var _visual: MeshInstance3D
@@ -37,6 +45,7 @@ func configure(waste: Dictionary, material: Material) -> void:
 	trash_type = str(waste.get("name", "Residuo"))
 	reward_value = float(waste.get("reward", reward_value))
 	trash_value = maxi(1, int(waste.get("bag_space", 1)))
+	is_light = bool(waste.get("light", false))
 	_visual = get_node_or_null("MeshInstance3D") as MeshInstance3D
 	if _visual == null:
 		return
@@ -68,6 +77,14 @@ func make_rare(reward_multiplier: float) -> void:
 	reward_value *= reward_multiplier
 	scale = Vector3.ONE * 1.3
 	set_process(true)
+
+
+## Mueve el residuo en el plano y actualiza su posición guardada.
+func move_to(location: Vector3) -> void:
+	position = Vector3(location.x, position.y, location.z)
+	if not save_entry.is_empty():
+		save_entry["x"] = location.x
+		save_entry["z"] = location.z
 
 
 func is_claimed() -> bool:

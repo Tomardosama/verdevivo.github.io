@@ -39,8 +39,9 @@ func configure(id: String, config: Dictionary, trash_spawner: TRushTrashSpawner,
 	automation_id = id
 	spawner = trash_spawner
 	station_position = station_at
-	speed = float(config.get("speed", speed))
-	capacity = maxi(1, int(config.get("capacity", capacity)))
+	# Velocidad y carga incluyen los talentos (Botas de trabajo, Bolsas grandes) y las especies.
+	speed = AutomationManager.helper_speed(id) if not config.is_empty() else speed
+	capacity = AutomationManager.helper_capacity(id) if not config.is_empty() else capacity
 	pickup_seconds = float(config.get("pickup_seconds", pickup_seconds))
 	flying = bool(config.get("flying", false))
 	fly_height = float(config.get("fly_height", 0.0))
