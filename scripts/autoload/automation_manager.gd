@@ -31,7 +31,8 @@ func _process(delta: float) -> void:
 func passive_income_per_second() -> float:
 	var per_percent := float(GameData.balance("passive_income.per_restoration_percent", 0.0))
 	var tree_bonus := float(GameData.balance("passive_income.bonus_per_planted_tree", 0.0)) * GameState.planted_trees.size()
-	return ProgressionManager.restoration_percent() * per_percent * (1.0 + tree_bonus)
+	var multiplier := Economy.current_stat("passive_multiplier") * Economy.biome_value_multiplier()
+	return ProgressionManager.restoration_percent() * per_percent * (1.0 + tree_bonus) * multiplier
 
 
 # --- Reaparición de residuos ---------------------------------------------
@@ -63,15 +64,25 @@ func helper_ids() -> Array[String]:
 	return ids
 
 
+## Carga de un ayudante: la del JSON + talento Bolsas grandes.
+func helper_capacity(automation_id: String) -> int:
+	return maxi(1, int(helper_config(automation_id).get("capacity", 1)) + int(Economy.current_stat("helper_capacity_bonus")))
+
+
+func helper_speed(automation_id: String) -> float:
+	return float(helper_config(automation_id).get("speed", 2.0)) * maxf(0.1, Economy.current_stat("helper_speed_multiplier"))
+
+
 ## Residuos por segundo que podrían juntar `level` ayudantes sin falta de basura.
 func helper_capacity_per_second(automation_id: String, level: int) -> float:
 	var config := helper_config(automation_id)
-	var trip := maxf(1.0, float(config.get("estimated_trip_seconds", 30.0)))
-	return level * float(config.get("capacity", 1)) / trip
+	var speed_factor := maxf(0.1, Economy.current_stat("helper_speed_multiplier"))
+	var trip := maxf(1.0, float(config.get("estimated_trip_seconds", 30.0)) / speed_factor)
+	return level * helper_capacity(automation_id) / trip
 
 
 func average_helper_reward() -> float:
-	return GameData.average_reward(GameData.day_waste_types()) * Economy.current_stat("value_multiplier")
+	return GameData.average_reward(GameData.day_waste_types()) * Economy.income_multiplier()
 
 
 ## Ingreso estimado de un tipo de ayudante, limitado por la basura que aparece.
@@ -101,7 +112,7 @@ func compost_units_per_second(level: int = -1) -> float:
 
 
 func compost_value_per_unit() -> float:
-	return float(compost_config().get("value_per_unit", 0.0)) * Economy.current_stat("value_multiplier")
+	return float(compost_config().get("value_per_unit", 0.0)) * Economy.current_stat("compost_value_multiplier") * Economy.income_multiplier()
 
 
 ## Producción potencial de la compostadora a un nivel dado (si tiene material).
@@ -146,7 +157,7 @@ func offline_cap_seconds() -> float:
 func compute_offline(elapsed_seconds: float) -> Dictionary:
 	var cap := offline_cap_seconds()
 	var seconds := clampf(elapsed_seconds, 0.0, cap)
-	var efficiency := float(GameData.balance("offline.efficiency", 1.0))
+	var efficiency := offline_efficiency()
 	var compost_units := minf(GameState.compost_stock, compost_units_per_second() * seconds)
 	var passive := passive_income_per_second() * seconds * efficiency
 	var helpers := helpers_income_per_second() * seconds * efficiency
@@ -161,6 +172,11 @@ func compute_offline(elapsed_seconds: float) -> Dictionary:
 		"compost_units": compost_units,
 		"total": passive + helpers + compost,
 	}
+
+
+## Eficiencia offline (base 80%, sube con especies y talentos), con tope del 100%.
+func offline_efficiency() -> float:
+	return clampf(Economy.current_stat("offline_efficiency"), 0.0, 1.0)
 
 
 func apply_offline(report: Dictionary) -> void:

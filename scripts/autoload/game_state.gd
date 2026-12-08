@@ -1,13 +1,14 @@
 extends Node
 ## Autoload GameState: estado de la partida y guardado versionado en JSON.
 ## Versiones: 1 = antiguo user://trush_save.cfg · 2 = JSON (Fase 1) ·
-## 3 = residuos que reaparecen, automatización, compost y árboles plantados.
+## 3 = residuos que reaparecen, automatización, compost y árboles plantados ·
+## 4 = Renacer (Semillas, talentos), biomas, fotos del bestiario, estadísticas, misiones y tutorial.
 
 signal money_changed(amount: float)
 signal game_saved
 signal game_loaded
 
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
 const DEFAULT_SAVE_PATH := "user://trush_save.json"
 const DEFAULT_LEGACY_SAVE_PATH := "user://trush_save.cfg"
 ## Los residuos que reaparecen usan ids desde aquí para no chocar con los iniciales.
@@ -40,6 +41,22 @@ var planted_trees: Array[Vector2] = []
 var lifetime_trash: int = 0
 var is_day: bool = true
 var phase_time: float = 0.0
+## Renacer del bioma: moneda permanente y talentos comprados (id → rango).
+var seeds: int = 0
+var seeds_lifetime: int = 0
+var talents: Dictionary = {}
+## Dinero ganado en el ciclo actual: de acá salen las Semillas al renacer.
+var cycle_money_earned: float = 0.0
+var current_biome: String = GameData.DEFAULT_BIOME_ID
+var biomes_unlocked: Array[String] = []
+var biomes_restored: Array[String] = []
+## Especies con ficha completa (fotografiadas con F): dan su bonus permanente.
+var species_photographed: Array[String] = []
+## Contadores que usan logros y misiones (photos_taken, deposits, max_combo…).
+var stats: Dictionary = {}
+var mission_index: int = 0
+var tutorial_step: int = 0
+var tutorial_done: bool = false
 var play_time_seconds: float = 0.0
 var last_saved_unix: int = 0
 var loaded_from_legacy: bool = false
@@ -69,7 +86,7 @@ func _notification(what: int) -> void:
 # --- Estado --------------------------------------------------------------
 
 func reset_to_defaults() -> void:
-	money = float(GameData.balance("starting_money", 0.0))
+	money = 0.0
 	lifetime_money = 0.0
 	prestige_count = 0
 	upgrades = {}
@@ -89,6 +106,19 @@ func reset_to_defaults() -> void:
 	lifetime_trash = 0
 	is_day = true
 	phase_time = 0.0
+	seeds = 0
+	seeds_lifetime = 0
+	talents = {}
+	cycle_money_earned = 0.0
+	set_current_biome(GameData.DEFAULT_BIOME_ID)
+	biomes_unlocked.clear()
+	biomes_unlocked.append(GameData.DEFAULT_BIOME_ID)
+	biomes_restored.clear()
+	species_photographed.clear()
+	stats = {}
+	mission_index = 0
+	tutorial_step = 0
+	tutorial_done = false
 	play_time_seconds = 0.0
 	last_saved_unix = 0
 	loaded_from_legacy = false
@@ -100,6 +130,7 @@ func add_money(amount: float) -> void:
 		return
 	money += amount
 	lifetime_money += amount
+	cycle_money_earned += amount
 	money_changed.emit(money)
 
 
@@ -117,6 +148,36 @@ func upgrade_level(upgrade_id: String) -> int:
 
 func set_upgrade_level(upgrade_id: String, level: int) -> void:
 	upgrades[upgrade_id] = maxi(0, level)
+
+
+func set_current_biome(biome_id: String) -> void:
+	GameData.set_biome(biome_id)
+	current_biome = GameData.current_biome_id()
+
+
+func talent_rank(talent_id: String) -> int:
+	return int(talents.get(talent_id, 0))
+
+
+func talent_ranks_total() -> int:
+	var total := 0
+	for rank: Variant in talents.values():
+		total += int(rank)
+	return total
+
+
+func stat_counter(stat_name: String) -> int:
+	return int(stats.get(stat_name, 0))
+
+
+func increment_stat(stat_name: String, amount: int = 1) -> void:
+	stats[stat_name] = stat_counter(stat_name) + amount
+
+
+## Guarda el máximo histórico (por ejemplo, el combo más largo).
+func record_max(stat_name: String, value: int) -> void:
+	if value > stat_counter(stat_name):
+		stats[stat_name] = value
 
 
 func is_trash_collected(index: int) -> bool:
@@ -157,11 +218,25 @@ func add_compost(units: float) -> void:
 	compost_stock = clampf(compost_stock + units, 0.0, cap)
 
 
-## Prestigio: el bioma vuelve a ensuciarse, se conserva el resto.
-func start_new_cycle() -> void:
+## Nuevo ciclo (Renacer): el bioma vuelve a ensuciarse y se reinicia lo "normal".
+## Se conservan Semillas, talentos, bestiario, fotos, logros, biomas y estadísticas.
+func start_new_cycle(starting_money: float, starting_upgrades: Dictionary) -> void:
+	money = maxf(0.0, starting_money)
+	cycle_money_earned = 0.0
+	for purchasable_id: Variant in upgrades.keys():
+		upgrades[purchasable_id] = maxi(0, int(starting_upgrades.get(purchasable_id, 0)))
 	collected_trash_indices.clear()
 	dynamic_trash.clear()
+	next_dynamic_id = DYNAMIC_TRASH_ID_START
 	cycle_trash_collected = 0
+	unlocked_zones.clear()
+	bag_count = 0
+	bag_reward_total = 0.0
+	compost_stock = 0.0
+	planted_trees.clear()
+	is_day = true
+	phase_time = 0.0
+	money_changed.emit(money)
 
 
 # --- Serialización -------------------------------------------------------
@@ -179,7 +254,16 @@ func to_dict() -> Dictionary:
 			"species_unlocked": Array(species_unlocked),
 			"unlocked_zones": Array(unlocked_zones),
 			"achievements": Array(achievements),
+			"species_photographed": Array(species_photographed),
 		},
+		"rebirth": {
+			"seeds": seeds,
+			"seeds_lifetime": seeds_lifetime,
+			"talents": talents.duplicate(),
+			"cycle_money_earned": cycle_money_earned,
+		},
+		"biomes": {"current": current_biome, "unlocked": Array(biomes_unlocked), "restored": Array(biomes_restored)},
+		"onboarding": {"mission_index": mission_index, "tutorial_step": tutorial_step, "tutorial_done": tutorial_done},
 		"upgrades": upgrades.duplicate(),
 		"bag": {"count": bag_count, "reward_total": bag_reward_total},
 		"world": {
@@ -192,12 +276,30 @@ func to_dict() -> Dictionary:
 			"phase_time": phase_time,
 		},
 		"automation": {"compost_stock": compost_stock},
-		"stats": {"lifetime_trash": lifetime_trash, "play_time_seconds": play_time_seconds},
+		"stats": {"lifetime_trash": lifetime_trash, "play_time_seconds": play_time_seconds, "counters": stats.duplicate()},
 	}
 
 
 func from_dict(data: Dictionary) -> void:
 	reset_to_defaults()
+	# El bioma va primero: define el objetivo de restauración y las especies.
+	var biome_data: Dictionary = data.get("biomes", {})
+	set_current_biome(str(biome_data.get("current", GameData.DEFAULT_BIOME_ID)))
+	_fill_strings(biomes_unlocked, biome_data.get("unlocked", [GameData.DEFAULT_BIOME_ID]))
+	if not biomes_unlocked.has(current_biome):
+		biomes_unlocked.append(current_biome)
+	_fill_strings(biomes_restored, biome_data.get("restored", []))
+	var rebirth: Dictionary = data.get("rebirth", {})
+	seeds = maxi(0, int(rebirth.get("seeds", 0)))
+	seeds_lifetime = maxi(seeds, int(rebirth.get("seeds_lifetime", seeds)))
+	var saved_talents: Dictionary = rebirth.get("talents", {})
+	for talent_id: Variant in saved_talents:
+		if not GameData.get_talent(str(talent_id)).is_empty():
+			talents[str(talent_id)] = clampi(int(saved_talents[talent_id]), 0, (GameData.get_talent(str(talent_id)).get("costs", []) as Array).size())
+	var onboarding: Dictionary = data.get("onboarding", {})
+	mission_index = maxi(0, int(onboarding.get("mission_index", 0)))
+	tutorial_step = maxi(0, int(onboarding.get("tutorial_step", 0)))
+	tutorial_done = bool(onboarding.get("tutorial_done", false))
 	var economy_data: Dictionary = data.get("economy", {})
 	money = maxf(0.0, float(economy_data.get("money", money)))
 	lifetime_money = maxf(money, float(economy_data.get("lifetime_money", money)))
@@ -206,6 +308,7 @@ func from_dict(data: Dictionary) -> void:
 	_fill_strings(species_unlocked, progress.get("species_unlocked", []))
 	_fill_strings(unlocked_zones, progress.get("unlocked_zones", []))
 	_fill_strings(achievements, progress.get("achievements", []))
+	_fill_strings(species_photographed, progress.get("species_photographed", []))
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for upgrade_id: Variant in upgrades.keys():
 		upgrades[upgrade_id] = maxi(0, int(saved_upgrades.get(upgrade_id, 0)))
@@ -231,9 +334,13 @@ func from_dict(data: Dictionary) -> void:
 	phase_time = maxf(0.0, float(world.get("phase_time", 0.0)))
 	var automation: Dictionary = data.get("automation", {})
 	compost_stock = maxf(0.0, float(automation.get("compost_stock", 0.0)))
-	var stats: Dictionary = data.get("stats", {})
-	lifetime_trash = int(stats.get("lifetime_trash", collected_trash_indices.size()))
-	play_time_seconds = float(stats.get("play_time_seconds", 0.0))
+	var saved_stats: Dictionary = data.get("stats", {})
+	lifetime_trash = int(saved_stats.get("lifetime_trash", collected_trash_indices.size()))
+	play_time_seconds = float(saved_stats.get("play_time_seconds", 0.0))
+	var counters: Dictionary = saved_stats.get("counters", {})
+	for counter_name: Variant in counters:
+		stats[str(counter_name)] = int(counters[counter_name])
+	cycle_money_earned = maxf(0.0, float(rebirth.get("cycle_money_earned", 0.0)))
 	last_saved_unix = int(data.get("saved_at_unix", 0))
 
 
@@ -299,6 +406,8 @@ func migrate(data: Dictionary) -> Dictionary:
 		result = _migrate_v1_to_v2(result)
 	if int(result.get("save_version", 1)) < 3:
 		result = _migrate_v2_to_v3(result)
+	if int(result.get("save_version", 1)) < 4:
+		result = _migrate_v3_to_v4(result)
 	if int(result.get("save_version", SAVE_VERSION)) > SAVE_VERSION:
 		push_warning("GameState: el guardado es de una versión más nueva del juego.")
 	return result
@@ -364,8 +473,27 @@ func _migrate_v2_to_v3(old: Dictionary) -> Dictionary:
 	return result
 
 
+## v4 agrega Renacer, biomas, fotos, contadores, misiones y tutorial. El prestigio viejo
+## daba dinero; las partidas existentes siguen en el bosque, sin Semillas, y no repiten el tutorial.
+func _migrate_v3_to_v4(old: Dictionary) -> Dictionary:
+	var result := old.duplicate(true)
+	var progress: Dictionary = result.get("progress", {})
+	progress["species_photographed"] = []
+	result["progress"] = progress
+	var economy_data: Dictionary = result.get("economy", {})
+	result["rebirth"] = {"seeds": 0, "seeds_lifetime": 0, "talents": {}, "cycle_money_earned": float(economy_data.get("money", 0.0))}
+	result["biomes"] = {"current": GameData.DEFAULT_BIOME_ID, "unlocked": [GameData.DEFAULT_BIOME_ID], "restored": []}
+	var lifetime := int((result.get("stats", {}) as Dictionary).get("lifetime_trash", 0))
+	result["onboarding"] = {"mission_index": 0, "tutorial_step": 0, "tutorial_done": lifetime > 0}
+	var saved_stats: Dictionary = result.get("stats", {})
+	saved_stats["counters"] = {}
+	result["stats"] = saved_stats
+	result["save_version"] = 4
+	return result
+
+
 func _species_id_from_legacy(value: String) -> String:
-	for entry in GameData.species:
+	for entry in GameData.species_of(GameData.DEFAULT_BIOME_ID):
 		if str(entry.get("id", "")) == value or str(entry.get("name", "")) == value:
 			return str(entry.get("id", ""))
 	return ""

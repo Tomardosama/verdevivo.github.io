@@ -81,29 +81,54 @@ func display_quantity(upgrade_id: String, level: int, money: float, mode: int) -
 
 # --- Stats derivados -----------------------------------------------------
 
-## Valor de un stat: (base + suma de efectos "add") × producto de efectos "mult".
+## Valor de un stat: (base + Σadd) × Πmult × (1 + Σpercent).
+## Suman mejoras/automatización (por nivel), talentos (por rango) y los bonos de
+## las especies fotografiadas (una vez cada una, escalados por species_bonus_multiplier).
 func stat_value(stat: String, levels: Dictionary) -> float:
-	var additive := 0.0
-	var multiplier := 1.0
+	var totals := {"add": 0.0, "mult": 1.0, "percent": 0.0}
 	for upgrade in GameData.purchasables:
-		var level := int(levels.get(upgrade.get("id", ""), 0))
-		if level <= 0:
-			continue
-		for effect_value: Variant in upgrade.get("effects", []):
-			var effect: Dictionary = effect_value
-			if str(effect.get("stat", "")) != stat:
+		_accumulate(totals, upgrade.get("effects", []), stat, int(levels.get(upgrade.get("id", ""), 0)))
+	for talent in GameData.talents:
+		_accumulate(totals, talent.get("effects", []), stat, int(GameState.talents.get(talent.get("id", ""), 0)))
+	if not GameState.species_photographed.is_empty() and stat != "species_bonus_multiplier":
+		var bonus_scale := species_bonus_scale()
+		for species_id in GameState.species_photographed:
+			var bonus: Dictionary = GameData.get_species(species_id).get("bonus", {})
+			if str(bonus.get("stat", "")) != stat:
 				continue
-			var amount := float(effect.get("value", 0.0))
-			match str(effect.get("op", "add")):
-				"mult":
-					multiplier *= pow(amount, level)
-				_:
-					additive += amount * level
-	return (GameData.base_stat(stat) + additive) * multiplier
+			var scaled := bonus.duplicate()
+			if str(scaled.get("op", "")) != "mult":
+				scaled["value"] = float(scaled.get("value", 0.0)) * bonus_scale
+			_accumulate(totals, [scaled], stat, 1)
+	return (GameData.base_stat(stat) + float(totals["add"])) * float(totals["mult"]) * (1.0 + float(totals["percent"]))
 
 
 func current_stat(stat: String) -> float:
 	return stat_value(stat, GameState.upgrades)
+
+
+## Multiplicador de los bonos de especies (talento Red de guardaparques).
+func species_bonus_scale() -> float:
+	return stat_value("species_bonus_multiplier", GameState.upgrades)
+
+
+func _accumulate(totals: Dictionary, effects: Variant, stat: String, level: int) -> void:
+	if level <= 0 or not effects is Array:
+		return
+	for effect_value: Variant in effects:
+		if not effect_value is Dictionary:
+			continue
+		var effect: Dictionary = effect_value
+		if str(effect.get("stat", "")) != stat:
+			continue
+		var amount := float(effect.get("value", 0.0))
+		match str(effect.get("op", "add")):
+			"mult":
+				totals["mult"] = float(totals["mult"]) * pow(amount, level)
+			"percent":
+				totals["percent"] = float(totals["percent"]) + amount * level
+			_:
+				totals["add"] = float(totals["add"]) + amount * level
 
 
 ## Valor del stat principal de una mejora si tuviera `level` niveles.
@@ -124,24 +149,52 @@ func format_upgrade_value(upgrade_id: String, value: float) -> String:
 
 # --- Ingresos ------------------------------------------------------------
 
+func biome_value_multiplier() -> float:
+	return float(GameData.biome.get("value_multiplier", 1.0))
+
+
+## Multiplicador total de lo que se recicla: mejoras/talentos/especies × bioma.
+func income_multiplier() -> float:
+	return current_stat("value_multiplier") * biome_value_multiplier()
+
+
 func deposit_value(raw_reward: float) -> float:
-	return raw_reward * current_stat("value_multiplier")
+	return raw_reward * income_multiplier()
 
 
 ## Multiplicador de recolección manual por combo: 1 + step × (recogidas seguidas − 1), con tope.
 func combo_multiplier(combo_count: int) -> float:
 	var step := float(GameData.balance("combo.step", 0.0))
-	var cap := float(GameData.balance("combo.max_multiplier", 1.0))
+	var cap := maxf(1.0, current_stat("combo_max_multiplier"))
 	return clampf(1.0 + step * maxi(combo_count - 1, 0), 1.0, cap)
 
 
-## Coste del próximo árbol plantado: base × growth^árboles_ya_plantados.
+## Coste del próximo árbol plantado: base × growth^árboles_ya_plantados × talentos.
 func tree_cost(planted: int) -> float:
-	return float(GameData.balance("planting.base_cost", 0.0)) * pow(maxf(1.0, float(GameData.balance("planting.growth", 1.0))), planted)
+	var base := float(GameData.balance("planting.base_cost", 0.0)) * pow(maxf(1.0, float(GameData.balance("planting.growth", 1.0))), planted)
+	return base * current_stat("tree_cost_multiplier")
 
 
-func prestige_money_reward(prestige_count: int) -> float:
-	return float(GameData.balance("prestige.money_reward_per_prestige", 0.0)) * prestige_count
+# --- Renacer y talentos --------------------------------------------------
+
+## Semillas por renacer: floor(√(dinero del ciclo / divisor) × multiplicadores), mínimo min_seeds.
+func seeds_for(cycle_money: float) -> int:
+	var divisor := maxf(1.0, float(GameData.balance("rebirth.seed_divisor", 100.0)))
+	var multiplier := current_stat("seed_multiplier") * float(GameData.biome.get("seed_multiplier", 1.0))
+	var seeds := int(floor(sqrt(maxf(0.0, cycle_money) / divisor) * multiplier))
+	return maxi(int(GameData.balance("rebirth.min_seeds", 1)), seeds)
+
+
+func talent_max_rank(talent_id: String) -> int:
+	return (GameData.get_talent(talent_id).get("costs", []) as Array).size()
+
+
+## Coste en Semillas del rango siguiente; -1 si ya está al máximo.
+func talent_cost(talent_id: String, current_rank: int) -> int:
+	var costs: Array = GameData.get_talent(talent_id).get("costs", [])
+	if current_rank < 0 or current_rank >= costs.size():
+		return -1
+	return int(costs[current_rank])
 
 
 # --- Formato -------------------------------------------------------------
