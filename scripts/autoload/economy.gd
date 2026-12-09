@@ -153,6 +153,11 @@ func format_upgrade_value(upgrade_id: String, value: float) -> String:
 	var display: Dictionary = GameData.get_purchasable(upgrade_id).get("display", {})
 	if str(display.get("format", "")) == "toggle":
 		return tr("Comprada") if value >= 1.0 else tr("Sin comprar")
+	if str(display.get("format", "")) == "days":
+		var text := format_clock(value * day_cycle_seconds())
+		if value >= 1.0:
+			text += tr(" · %s días") % String.num(snappedf(value, 0.1), 1)
+		return text
 	var decimals := int(display.get("decimals", 0))
 	var number := str(int(round(value))) if decimals <= 0 else String.num(value, decimals)
 	return "%s%s%s" % [display.get("prefix", ""), number, tr(str(display.get("suffix", "")))]
@@ -299,6 +304,24 @@ func format_duration(seconds: float) -> String:
 	if minutes > 0:
 		return "%d min" % minutes
 	return "%d s" % total
+
+
+## "45 s", "3:20 min": para duraciones cortas donde importan los segundos.
+func format_clock(seconds: float) -> String:
+	var total := int(ceil(seconds))
+	if total < 60:
+		return "%d s" % total
+	return "%d:%02d min" % [int(total / 60.0), total % 60]
+
+
+## Un día completo (día + noche) con las mejoras actuales, en segundos.
+func day_cycle_seconds() -> float:
+	return current_stat("day_duration") + current_stat("night_duration")
+
+
+## Cuánto dura el efecto de una fruta: `fruit_days` días completos.
+func fruit_duration_seconds() -> float:
+	return maxf(1.0, current_stat("fruit_days") * day_cycle_seconds())
 
 
 func _growth(upgrade: Dictionary) -> float:

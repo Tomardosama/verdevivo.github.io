@@ -133,7 +133,7 @@ Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
 **Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 23 talentos en 3 ramas, con 133 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto. *Linterna de guardaparque* (1+2+3+4+5 Semillas, sin requisitos) se prende sola de noche; cada rango suma alcance, apertura y brillo según `flashlight` en `economy.json` (16 m / 24° / 2.0 en el rango 1, +5 m / +3° / +0.6 por rango). No toca la economía. *Cesta de frutas* (3 Semillas, rama Comunidad) habilita la construcción de la cesta.
 
-**Cesta de frutas:** `data/fruits/fruits.json`. Se construye gratis (1 por bioma, en cualquier lugar libre) y trae `slots` (3) frutas nativas distintas. Con **E** cerca (`interact_radius` 3.6 m) el jugador elige una: su efecto dura `fruit_duration` segundos (45 s base, +15 s por nivel de *Frutas maduras*). Comer la misma fruta otra vez renueva la duración, no la suma. Se come **una fruta por día**: al elegirla, las otras se pierden y la cesta vuelve a llenarse con `slots` frutas al amanecer. Frutas: Butiá (+35% velocidad), Pitanga (+50% valor al reciclar), Arazá (aspiradora +50% fuerza y +30% alcance), Guayabo del país (bolsa +50%), Mburucuyá (+10% crítico) y Ubajay (ayudantes +40% más rápidos). Los efectos activos se guardan (`boosts`, guardado v7). El simulador no modela las frutas.
+**Cesta de frutas:** `data/fruits/fruits.json`. Se construye gratis (1 por bioma, en cualquier lugar libre) y trae `slots` (3) frutas nativas distintas. Con **E** cerca (`interact_radius` 3.6 m) el jugador elige una: su efecto dura `fruit_days` días completos (día + noche con las mejoras de turno): 0.15 días base (45 s con el día de 300 s) y +0.185 por nivel de *Frutas maduras*, hasta **2 días** al nivel 10 (10 min con el día base). Así, al máximo, el efecto de la fruta de ayer sigue activo cuando comes la de hoy y se combinan. Comer la misma fruta otra vez renueva la duración, no la suma. Se come **una fruta por día**: al elegirla, las otras se pierden y la cesta vuelve a llenarse con `slots` frutas al amanecer. Frutas: Butiá (+35% velocidad), Pitanga (+50% valor al reciclar), Arazá (aspiradora +50% fuerza y +30% alcance), Guayabo del país (bolsa +50%), Mburucuyá (+10% crítico) y Ubajay (ayudantes +40% más rápidos). Los efectos activos se guardan (`boosts`, guardado v7). El simulador no modela las frutas.
 
 **Reaparición:** el intervalo de reaparición de cada bioma se divide por `respawn_speed` (mejora *Red de avisos*, +6% por nivel, hasta ×1.6 en el nivel 10; una primera versión con +15% hasta ×2.8 dejaba ciclos de 13 min y el árbol de talentos completo en 4 h): con más basura nueva el 100% llega antes.
 
@@ -177,7 +177,7 @@ Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y espe
 | Alcance de recolección | 45 | 1.14 | 10 | +1 m |
 | Duración del turno | 60 | 1.16 | 10 | +30 s de día |
 | Bitácora de campo | 300 | 1.18 | 16 | +1 h de progreso offline |
-| Frutas maduras | 400 | 1.30 | 10 | +15 s de efecto por fruta (pide el talento *Cesta de frutas*) |
+| Frutas maduras | 400 | 1.30 | 10 | +0.185 días de efecto por fruta; al máximo, 2 días (pide el talento *Cesta de frutas*) |
 
 | Automatización | Coste base | Crecimiento | Máx. | Se desbloquea |
 |---|---|---|---|---|

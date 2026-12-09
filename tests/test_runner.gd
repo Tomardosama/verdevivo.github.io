@@ -1377,9 +1377,18 @@ func _test_fruits_water_and_extras() -> void:
 	(game_state.get("active_boosts") as Dictionary)["butia"] = 30.0
 	_check(_near(float(economy.call("current_stat", "walk_speed")), walk * 1.35, 0.001), "comer butiá da +35% de velocidad")
 	# Duración mejorable en la tienda.
-	var base_duration := float(economy.call("current_stat", "fruit_duration"))
+	_check(_near(float(economy.call("fruit_duration_seconds")), 45.0, 0.01), "sin mejoras una fruta dura 45 s")
 	game_state.call("set_upgrade_level", "fruit_duration", 2)
-	_check(_near(float(economy.call("current_stat", "fruit_duration")), base_duration + 30.0, 0.001), "Frutas maduras alarga la duración (+15 s por nivel)")
+	_check(float(economy.call("fruit_duration_seconds")) > 100.0, "Frutas maduras alarga la duración")
+	game_state.call("set_upgrade_level", "fruit_duration", 10)
+	var cycle := float(economy.call("current_stat", "day_duration")) + float(economy.call("current_stat", "night_duration"))
+	_check(_near(float(economy.call("fruit_duration_seconds")), 2.0 * cycle, 0.5), "al máximo dura 2 días completos (%.0f s)" % (2.0 * cycle))
+	game_state.call("set_upgrade_level", "day", 3)
+	var longer := float(economy.call("current_stat", "day_duration")) + float(economy.call("current_stat", "night_duration"))
+	_check(_near(float(economy.call("fruit_duration_seconds")), 2.0 * longer, 0.5), "con días más largos sigue durando 2 días")
+	_check(str(economy.call("format_upgrade_value", "fruit_duration", 2.0)).contains("2.0 días"), "la tienda muestra los 2 días al máximo")
+	game_state.call("set_upgrade_level", "day", 0)
+	game_state.call("set_upgrade_level", "fruit_duration", 2)
 	# El efecto activo se guarda (formato v7).
 	game_state.call("save_game")
 	game_state.call("reset_to_defaults")
@@ -1473,6 +1482,28 @@ func _test_fruit_basket_in_scene() -> void:
 	game_state.set("is_day", true)
 	main.call("_on_phase_changed", true)
 	_check((entry.get("fruits", []) as Array).size() == 3, "al amanecer la cesta vuelve a tener 3 frutas")
+	# Con Frutas maduras al máximo los efectos de dos días se juntan.
+	game_state.call("set_upgrade_level", "fruit_duration", 10)
+	var first := str((entry.get("fruits", []) as Array)[0])
+	main.call("_on_interact_requested")
+	hud.call("_on_fruit_pressed", 0)
+	main.call("_tick_fruits", 300.0)
+	_check(boosts.has(first), "un día después la primera fruta sigue activa")
+	main.call("_on_phase_changed", true)
+	var fruits_now := entry.get("fruits", []) as Array
+	var other_slot := -1
+	for slot in range(fruits_now.size()):
+		if str(fruits_now[slot]) != first:
+			other_slot = slot
+			break
+	main.call("_on_interact_requested")
+	hud.call("_on_fruit_pressed", other_slot)
+	_check(boosts.size() == 2, "y se combina con la fruta del día siguiente")
+	main.call("_tick_fruits", 301.0)
+	_check(boosts.size() == 1 and not boosts.has(first), "a los 2 días se termina la primera")
+	game_state.call("set_upgrade_level", "fruit_duration", 0)
+	boosts.clear()
+	main.call("_apply_upgrades")
 	# Progreso de los logros.
 	var rows := main.call("_achievement_rows") as Array
 	var with_progress := 0

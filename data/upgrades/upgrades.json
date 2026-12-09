@@ -310,7 +310,7 @@
     {
       "id": "fruit_duration",
       "name": "Frutas maduras",
-      "description": "Las frutas de la cesta rinden más: sus efectos duran más tiempo.",
+      "description": "Los efectos de las frutas duran más. Al máximo duran 2 días completos (día y noche), así que se juntan los de las frutas de dos días seguidos.",
       "base_cost": 400,
       "growth": 1.3,
       "max_level": 10,
@@ -321,16 +321,14 @@
       },
       "effects": [
         {
-          "stat": "fruit_duration",
+          "stat": "fruit_days",
           "op": "add",
-          "value": 15
+          "value": 0.185
         }
       ],
       "display": {
-        "stat": "fruit_duration",
-        "decimals": 0,
-        "prefix": "",
-        "suffix": " s por fruta"
+        "stat": "fruit_days",
+        "format": "days"
       }
     }
   ]

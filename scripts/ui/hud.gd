@@ -572,7 +572,7 @@ func show_fruit_choice(options: Array[Dictionary], duration_seconds: float) -> v
 	var title := _make_label(tr("CESTA DE FRUTAS"), 22, GOLD_COLOR)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fruit_box.add_child(title)
-	var hint := TRushUI.wrapped_label(tr("Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.") % int(round(duration_seconds)), 15, MUTED_COLOR)
+	var hint := TRushUI.wrapped_label(tr("Elige una fruta para comer: su efecto dura %s. Las demás se pierden y la cesta vuelve a llenarse al amanecer.") % Economy.format_clock(duration_seconds), 15, MUTED_COLOR)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fruit_box.add_child(hint)
 	for option in options:

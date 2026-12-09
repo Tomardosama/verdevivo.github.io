@@ -1309,7 +1309,7 @@ func _refresh_boosts_hud() -> void:
 	var parts := PackedStringArray()
 	for fruit_id: Variant in GameState.active_boosts:
 		var fruit := GameData.get_fruit(str(fruit_id))
-		parts.append("● %s · %d s\n   %s" % [tr(str(fruit.get("name", fruit_id))), int(ceil(float(GameState.active_boosts[fruit_id]))), tr(str(fruit.get("effect_text", "")))])
+		parts.append("● %s · %s\n   %s" % [tr(str(fruit.get("name", fruit_id))), Economy.format_clock(float(GameState.active_boosts[fruit_id])), tr(str(fruit.get("effect_text", "")))])
 	hud.update_boosts("\n".join(parts))
 
 
@@ -1348,10 +1348,11 @@ func _on_interact_requested() -> void:
 		options.append({"slot": slot, "name": tr(str(fruit.get("name", fruits[slot]))),
 			"effect": tr(str(fruit.get("effect_text", ""))),
 			"color": GameData.to_color(fruit.get("color", []), Color.WHITE)})
-	hud.show_fruit_choice(options, Economy.current_stat("fruit_duration"))
+	hud.show_fruit_choice(options, Economy.fruit_duration_seconds())
 
 
-## Come la fruta elegida: su efecto dura `fruit_duration` segundos (no se acumula, se renueva).
+## Come la fruta elegida: su efecto dura `fruit_days` días (no se acumula, se renueva). Con
+## *Frutas maduras* al máximo dura 2 días, así que se suman los efectos de dos frutas.
 ## Solo una por día: la cesta queda vacía hasta el próximo amanecer.
 func _on_fruit_chosen(slot: int) -> void:
 	var index := _open_basket
@@ -1367,7 +1368,7 @@ func _on_fruit_chosen(slot: int) -> void:
 	fruits = []
 	entry["fruits"] = fruits
 	var fruit := GameData.get_fruit(fruit_id)
-	var duration := Economy.current_stat("fruit_duration")
+	var duration := Economy.fruit_duration_seconds()
 	GameState.active_boosts[fruit_id] = maxf(float(GameState.active_boosts.get(fruit_id, 0.0)), duration)
 	GameState.increment_stat("fruits_eaten")
 	_apply_upgrades()
@@ -1378,7 +1379,7 @@ func _on_fruit_chosen(slot: int) -> void:
 		actor.pulse()
 		TRushFX.burst(self, actor.global_position + Vector3(0, 1.2, 0), color, 18, 1.4)
 	AudioManager.play_sfx("purchase")
-	hud.show_message(tr("Comiste %s: %s durante %d s.") % [tr(str(fruit.get("name", fruit_id))), tr(str(fruit.get("effect_text", ""))), int(round(duration))])
+	hud.show_message(tr("Comiste %s: %s durante %s.") % [tr(str(fruit.get("name", fruit_id))), tr(str(fruit.get("effect_text", ""))), Economy.format_clock(duration)])
 	_refresh_boosts_hud()
 	hud.set_buildings(_building_rows())
 	ProgressionManager.evaluate()

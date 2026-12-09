@@ -11,6 +11,7 @@ Hay un árbol plantado ahí.,Hay un árbol plantado ahí.,There's a planted tree
 Te faltan %s para construirla.,Te faltan %s para construirla.,You need %s more to build it.
 Comprada,Comprada,Owned
 Sin comprar,Sin comprar,Not owned
+ · %s días, · %s días, · %s days
 En el menú,En el menú,In the menu
 Restaurando %s (%d%%),Restaurando %s (%d%%),Restoring %s (%d%%)
 Se desbloquea al %d%% de restauración,Se desbloquea al %d%% de restauración,Unlocks at %d%% restoration
@@ -116,7 +117,7 @@ Acércate y presiona E para elegir una fruta,Acércate y presiona E para elegir 
 Nv.,Nv.,Lv.
 Se terminó el efecto de %s.,Se terminó el efecto de %s.,The %s boost wore off.
 Ya elegiste la fruta de hoy: la cesta vuelve a dar frutas al amanecer.,Ya elegiste la fruta de hoy: la cesta vuelve a dar frutas al amanecer.,You already picked today's fruit: the basket fills up again at dawn.
-Comiste %s: %s durante %d s.,Comiste %s: %s durante %d s.,You ate %s: %s for %d s.
+Comiste %s: %s durante %s.,Comiste %s: %s durante %s.,You ate %s: %s for %s.
 Material: %d / %d,Material: %d / %d,Material: %d / %d
 Cómprala en Automatización,Cómprala en Automatización,Buy it in Automation
 Vende abono: %s,Vende abono: %s,Sells compost: %s
@@ -154,7 +155,7 @@ MODO CONSTRUIR · %s,MODO CONSTRUIR · %s,BUILD MODE · %s
 ✔ Se puede construir aquí,✔ Se puede construir aquí,✔ You can build here
 Clic izq.: construir   ·   R / rueda: girar   ·   Clic der. / Esc: cancelar,Clic izq.: construir   ·   R / rueda: girar   ·   Clic der. / Esc: cancelar,Left click: build   ·   R / wheel: rotate   ·   Right click / Esc: cancel
 CESTA DE FRUTAS,CESTA DE FRUTAS,FRUIT BASKET
-Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.,Elige una fruta para comer: su efecto dura %d s. La cesta vuelve a llenarse con el tiempo.,Pick a fruit to eat: its boost lasts %d s. The basket refills over time.
+Elige una fruta para comer: su efecto dura %s. Las demás se pierden y la cesta vuelve a llenarse al amanecer.,Elige una fruta para comer: su efecto dura %s. Las demás se pierden y la cesta vuelve a llenarse al amanecer.,Pick a fruit to eat: its effect lasts %s. The others are lost and the basket refills at dawn.
 Ahora no,Ahora no,Not now
 recargando…,recargando…,recharging…
 ☀ con sol,☀ con sol,☀ sunny
@@ -718,8 +719,7 @@ Bitácora de campo,Bitácora de campo,Field logbook
 La automatización trabaja 1 hora más mientras no estás.,La automatización trabaja 1 hora más mientras no estás.,Automation works 1 more hour while you are away.
  h, h, h
 Frutas maduras,Frutas maduras,Ripe fruit
-Las frutas de la cesta rinden más: sus efectos duran más tiempo.,Las frutas de la cesta rinden más: sus efectos duran más tiempo.,Basket fruits go further: their boosts last longer.
- s por fruta, s por fruta, s per fruit
+"Los efectos de las frutas duran más. Al máximo duran 2 días completos (día y noche), así que se juntan los de las frutas de dos días seguidos.","Los efectos de las frutas duran más. Al máximo duran 2 días completos (día y noche), así que se juntan los de las frutas de dos días seguidos.","Fruit effects last longer. At max level they last 2 full days (day and night), so the effects of fruit from two days in a row stack."
 Botella plástica,Botella plástica,Plastic bottle
 Lata de aluminio,Lata de aluminio,Aluminium can
 Papel y cartón,Papel y cartón,Paper and cardboard
