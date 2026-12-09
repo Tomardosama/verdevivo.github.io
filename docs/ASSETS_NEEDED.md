@@ -109,7 +109,7 @@ La vegetación de fondo se dibuja con `MultiMeshInstance3D`: con modelos finales
 | `volunteer.glb` | Voluntario con chaleco y bolsa. |
 | `drone.glb` | Dron de recolección (cuatro rotores). |
 | `compost_bin.glb` | Compostera de tablas junto a la estación (~1.5 × 1.5 × 1 m, tapa abierta). Va en `props.compost_bin`. Si se usa, el montón de abono que crece se pierde: dejar un nodo `Pile` o usar la primitiva. |
-| `vacuum.glb` | Aspiradora en primera persona (tubo + boquilla), ~60 cm, apuntando a −Z. Va en `data/art/models.json` → `props.vacuum`. |
+| `vacuum.glb` | Aspiradora en primera persona (tubo + boquilla), ~60 cm, apuntando a −Z. Va en `data/art/models.json` → `props.vacuum`. Si se usa, reemplaza los 6 tubos y 6 boquillas por nivel que hoy se arman con primitivas (`data/art/vacuum_looks.json`); para conservar esa progresión harían falta variantes por tramo. |
 
 ### Construcciones (`assets/models/buildings/`)
 

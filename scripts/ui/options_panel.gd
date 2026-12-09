@@ -7,6 +7,7 @@ signal closed
 
 var _rows: VBoxContainer
 var _first_control: Control
+var _crosshair_preview: TRushCrosshair
 
 
 func _ready() -> void:
@@ -17,9 +18,15 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	box.add_child(TRushUI.label(tr("OPCIONES"), 24))
+	# Con la mira las opciones ya no entran en 720p: se desplazan dentro del panel.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, 400)
+	box.add_child(scroll)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 8)
-	box.add_child(_rows)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_rows)
 	_build_rows()
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -65,7 +72,60 @@ func _build_rows() -> void:
 		language_names.append(str((language as Dictionary).get("name", "")))
 		language_ids.append(str((language as Dictionary).get("id", "")))
 	_options(tr("Idioma"), "language", language_names, language_ids)
+	_crosshair_rows()
 	_rows.add_child(TRushUI.wrapped_label(tr("La calidad gráfica cambia el detalle del mundo al volver a cargar el bioma."), 12, TRushUI.MUTED_COLOR))
+
+
+## Mira: estilo, color, tamaño y opacidad, con una vista previa sobre fondo de pasto.
+func _crosshair_rows() -> void:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	var title := TRushUI.label(tr("MIRA"), 17, TRushUI.GOLD_COLOR)
+	title.custom_minimum_size = Vector2(220, 0)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(title)
+	var preview := ColorRect.new()
+	preview.color = Color(0.28, 0.42, 0.24)
+	preview.custom_minimum_size = Vector2(120, 64)
+	header.add_child(preview)
+	_crosshair_preview = TRushCrosshair.new()
+	_crosshair_preview.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_crosshair_preview.offset_left = 0.0
+	_crosshair_preview.offset_top = 0.0
+	_crosshair_preview.offset_right = 0.0
+	_crosshair_preview.offset_bottom = 0.0
+	preview.add_child(_crosshair_preview)
+	_rows.add_child(header)
+	var styles: Array[String] = []
+	var style_ids: Array = []
+	var index := 0
+	for style_name: Variant in Settings.defaults.get("crosshair_styles", []):
+		styles.append(tr(str(style_name)))
+		style_ids.append(index)
+		index += 1
+	_options(tr("Estilo de mira"), "crosshair_style", styles, style_ids)
+	var colors: Array[String] = []
+	var color_ids: Array = []
+	index = 0
+	for entry: Variant in Settings.defaults.get("crosshair_colors", []):
+		colors.append(tr(str((entry as Dictionary).get("name", ""))))
+		color_ids.append(index)
+		index += 1
+	_options(tr("Color de mira"), "crosshair_color", colors, color_ids)
+	var size_range := Settings.range_of("crosshair_size")
+	_slider(tr("Tamaño de mira"), "crosshair_size", size_range.x, size_range.y, 0.05, func(v: float) -> String: return "×%s" % String.num(v, 2))
+	var opacity_range := Settings.range_of("crosshair_opacity")
+	_slider(tr("Opacidad de mira"), "crosshair_opacity", opacity_range.x, opacity_range.y, 0.05, func(v: float) -> String: return "%d%%" % int(round(v * 100.0)))
+	_update_crosshair_preview()
+	if not Settings.settings_changed.is_connected(_update_crosshair_preview):
+		Settings.settings_changed.connect(_update_crosshair_preview)
+
+
+func _update_crosshair_preview() -> void:
+	if not is_instance_valid(_crosshair_preview):
+		return
+	_crosshair_preview.configure(int(Settings.get_value("crosshair_style")), Settings.get_float("crosshair_size"),
+		Settings.crosshair_color(), Settings.get_float("crosshair_opacity"))
 
 
 func _row(title: String) -> HBoxContainer:

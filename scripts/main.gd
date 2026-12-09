@@ -82,6 +82,7 @@ func _ready() -> void:
 	pause_menu = PAUSE_SCRIPT.new() as TRushPauseMenu
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+	pause_menu.dev_action.connect(_on_dev_action)
 	# Después del menú de pausa: recibe Esc primero para cancelar el modo construir.
 	build_controller = BUILD_CONTROLLER_SCRIPT.new() as TRushBuildController
 	build_controller.name = "BuildController"
@@ -154,6 +155,7 @@ func _on_phase_changed(announce: bool) -> void:
 	if not announce:
 		return
 	if GameState.is_day:
+		_refill_baskets()
 		hud.show_message(tr("Amanece: buen momento para salir a recolectar."))
 	else:
 		hud.show_message(tr("Llegó la noche: aparecen residuos que brillan y fauna nocturna. Planta árboles con T."))
@@ -339,11 +341,9 @@ func _on_collect_requested(trash: TrashPickup) -> void:
 	player.add_to_bag(trash.trash_value, reward)
 	hud.update_combo(combo_count, Economy.combo_multiplier(combo_count))
 	_collect_feedback(trash, Economy.deposit_value(reward), critical)
+	# Crítico y residuo raro se ven en el número flotante; sin aviso arriba.
 	if trash.is_rare:
 		GameState.increment_stat("rare_collected")
-		hud.show_message(tr("¡Residuo raro! %s vale %s") % [tr(trash.trash_type), Economy.format_money(Economy.deposit_value(reward))])
-	elif critical:
-		hud.show_message(tr("¡Crítico! ×%s en %s") % [String.num(critical_multiplier, 1), tr(trash.trash_type)])
 	_advance_tutorial("collected")
 	_register_collection(trash)
 
@@ -429,7 +429,13 @@ func _collect_feedback(trash: TrashPickup, value: float, critical: bool) -> void
 	AudioManager.play_sfx(sfx, pitch)
 	var location := trash.global_position + Vector3(0, 0.6, 0)
 	var color := CRITICAL_COLOR if critical else MONEY_COLOR
-	TRushFX.floating_text(self, location, "+%s%s" % [Economy.format_money(value), "!" if critical else ""], color, 72 if critical else 56)
+	# Sin aviso arriba: el número flotante marca el crítico (×multiplicador) y el raro (★).
+	var suffix := ""
+	if critical:
+		suffix += "  ×%s" % String.num(Economy.current_stat("critical_multiplier"), 1)
+	if trash.is_rare:
+		suffix += "  ★"
+	TRushFX.floating_text(self, location, "+%s%s" % [Economy.format_money(value), suffix], color, 72 if critical or trash.is_rare else 56)
 	TRushFX.burst(self, location, LEAF_COLOR if not trash.is_rare else MONEY_COLOR, 18 if trash.is_rare else 10)
 
 
@@ -672,6 +678,30 @@ func _land_position() -> Vector3:
 func _restore_unlocked_wildlife() -> void:
 	for species in ProgressionManager.unlocked_species_entries():
 		_spawn_species_actor(species)
+
+
+# --- Herramientas de desarrollador (solo versiones de depuración) ----------
+
+## Panel 🛠 de la pausa: el dinero no pasa por add_money (no sube lifetime_money ni las
+## Semillas que da renacer).
+func _on_dev_action(action: String, amount: float) -> void:
+	match action:
+		"money":
+			GameState.money += amount
+			GameState.money_changed.emit(GameState.money)
+		"seeds":
+			GameState.seeds += int(amount)
+			GameState.seeds_lifetime = maxi(GameState.seeds_lifetime, GameState.seeds)
+		"phase":
+			GameState.phase_time = _current_phase_duration()
+		"battery":
+			player.battery = player.battery_capacity
+			player.battery_depleted = false
+	_refresh_upgrades()
+	for panel_id in ["talents", "rebirth"]:
+		_refresh_panel(panel_id)
+	_update_hud()
+	GameState.save_game()
 
 
 # --- Paneles (bestiario, logros, talentos, Renacer, estadísticas) ---------
@@ -935,8 +965,24 @@ func _upgrade_rows() -> Array[Dictionary]:
 		else:
 			row["current_text"] = Economy.format_upgrade_value(purchasable_id, Economy.upgrade_display_value(purchasable_id, level))
 			row["next_text"] = Economy.format_upgrade_value(purchasable_id, Economy.upgrade_display_value(purchasable_id, next_level))
+		row["look_text"] = _vacuum_look_text(purchasable_id, level)
 		rows.append(row)
 	return rows
+
+
+## Línea de aspecto para las mejoras que cambian la aspiradora ("" para las demás).
+func _vacuum_look_text(purchasable_id: String, level: int) -> String:
+	if GameData.vacuum_look_part(purchasable_id).is_empty():
+		return ""
+	var current := GameData.vacuum_look(purchasable_id, level)
+	var next := GameData.vacuum_look_next(purchasable_id, level)
+	# Corto para que no ensanche la tienda: el nombre del aspecto ya dice qué parte es.
+	var text := "▸ %s" % tr(str(current.get("name", "")))
+	if next.is_empty():
+		text += tr("  (aspecto final)")
+	else:
+		text += tr("  ·  siguiente en Nv. %d") % int(next.get("level", 0))
+	return text
 
 
 func _refresh_upgrades() -> void:
@@ -967,7 +1013,8 @@ func _buy_upgrade(purchasable_id: String) -> void:
 	_apply_upgrades()
 	_sync_helpers()
 	_refresh_upgrades()
-	hud.show_message(tr("Mejora adquirida: %s (Nv. %d) · -%s") % [display_name, level + quantity, Economy.format_money(cost)])
+	# Sin aviso por compra (el sonido y la fila de la tienda ya lo muestran); solo la
+	# primera vez, si la mejora explica un control nuevo (la aspiradora).
 	var purchase_message := str(definition.get("purchase_message", ""))
 	if level == 0 and not purchase_message.is_empty():
 		hud.show_message(tr(purchase_message))
@@ -995,6 +1042,9 @@ func _apply_upgrades() -> void:
 	player.vacuum_cone_dot = float(GameData.balance("vacuum.cone_dot", 0.55))
 	player.vacuum_hold_seconds = float(GameData.balance("vacuum.hold_seconds", 0.18))
 	player.vacuum_max_pulls = int(GameData.balance("vacuum.max_pulls", 4))
+	player.set_vacuum_looks(GameData.vacuum_look("tube", GameState.upgrade_level("vacuum_range")),
+		GameData.vacuum_look("nozzle", GameState.upgrade_level("vacuum_power")))
+	player.sync_vacuum_visibility()
 	player.set_capacity(int(round(Economy.current_stat("bag_capacity"))))
 	player.interaction_range = Economy.current_stat("interaction_range")
 	var flashlight_level := int(Economy.current_stat("flashlight_level"))
@@ -1077,7 +1127,6 @@ func _on_building_placed(building_id: String, location: Vector2, rotation_y: flo
 	var is_basket := str(GameData.get_building(building_id).get("kind", "")) == "basket"
 	if is_basket:
 		GameState.buildings[index]["fruits"] = _random_fruits(int(GameData.basket_rules.get("slots", 3)))
-		GameState.buildings[index]["regrow"] = 0.0
 	var building := _spawn_building(index)
 	building.pulse()
 	GameState.increment_stat("buildings_built")
@@ -1215,34 +1264,8 @@ func _random_fruit_id(exclude: Array) -> String:
 	return options[_rng.randi_range(0, options.size() - 1)]
 
 
-## Rebrote de las cestas y cuenta regresiva de los efectos activos.
+## Cuenta regresiva de los efectos activos de las frutas.
 func _tick_fruits(delta: float) -> void:
-	var slots := int(GameData.basket_rules.get("slots", 3))
-	var regrow_seconds := maxf(1.0, float(GameData.basket_rules.get("regrow_seconds", 75.0)))
-	var regrown := false
-	for i in range(GameState.buildings.size()):
-		var entry := GameState.buildings[i]
-		if str(GameData.get_building(str(entry.get("id", ""))).get("kind", "")) != "basket":
-			continue
-		var fruits: Array = entry.get("fruits", [])
-		if fruits.size() >= slots:
-			continue
-		entry["regrow"] = float(entry.get("regrow", 0.0)) + delta
-		if float(entry["regrow"]) < regrow_seconds:
-			continue
-		entry["regrow"] = 0.0
-		var fruit_id := _random_fruit_id(fruits)
-		if fruit_id.is_empty():
-			continue
-		fruits.append(fruit_id)
-		entry["fruits"] = fruits
-		regrown = true
-		var actor := _building_actor(i)
-		if actor != null:
-			actor.set_fruits(fruits)
-			actor.pulse()
-	if regrown:
-		hud.set_buildings(_building_rows())
 	if GameState.active_boosts.is_empty():
 		return
 	var expired: Array[String] = []
@@ -1260,6 +1283,26 @@ func _tick_fruits(delta: float) -> void:
 	if _boost_hud_timer <= 0.0 or not expired.is_empty():
 		_boost_hud_timer = 0.25
 		_refresh_boosts_hud()
+
+
+## Al amanecer cada cesta vuelve a dar sus frutas (una para elegir por día).
+func _refill_baskets() -> void:
+	var slots := int(GameData.basket_rules.get("slots", 3))
+	var refilled := false
+	for i in range(GameState.buildings.size()):
+		var entry := GameState.buildings[i]
+		if str(GameData.get_building(str(entry.get("id", ""))).get("kind", "")) != "basket":
+			continue
+		if (entry.get("fruits", []) as Array).size() >= slots:
+			continue
+		entry["fruits"] = _random_fruits(slots)
+		refilled = true
+		var actor := _building_actor(i)
+		if actor != null:
+			actor.set_fruits(entry["fruits"])
+			actor.pulse()
+	if refilled:
+		hud.set_buildings(_building_rows())
 
 
 func _refresh_boosts_hud() -> void:
@@ -1296,8 +1339,7 @@ func _on_interact_requested() -> void:
 	var entry := GameState.buildings[index]
 	var fruits: Array = entry.get("fruits", [])
 	if fruits.is_empty():
-		var regrow_seconds := float(GameData.basket_rules.get("regrow_seconds", 75.0))
-		hud.show_message(tr("La cesta está vacía: la próxima fruta crece en %d s.") % int(ceil(regrow_seconds - float(entry.get("regrow", 0.0)))))
+		hud.show_message(tr("Ya elegiste la fruta de hoy: la cesta vuelve a dar frutas al amanecer."))
 		return
 	_open_basket = index
 	var options: Array[Dictionary] = []
@@ -1310,6 +1352,7 @@ func _on_interact_requested() -> void:
 
 
 ## Come la fruta elegida: su efecto dura `fruit_duration` segundos (no se acumula, se renueva).
+## Solo una por día: la cesta queda vacía hasta el próximo amanecer.
 func _on_fruit_chosen(slot: int) -> void:
 	var index := _open_basket
 	_open_basket = -1
@@ -1320,7 +1363,8 @@ func _on_fruit_chosen(slot: int) -> void:
 	if slot < 0 or slot >= fruits.size():
 		return
 	var fruit_id := str(fruits[slot])
-	fruits.remove_at(slot)
+	# Una fruta por día: las otras se pierden y la cesta se llena de nuevo al amanecer.
+	fruits = []
 	entry["fruits"] = fruits
 	var fruit := GameData.get_fruit(fruit_id)
 	var duration := Economy.current_stat("fruit_duration")

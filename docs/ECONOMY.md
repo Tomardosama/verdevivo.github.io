@@ -133,7 +133,7 @@ Restaurar un bioma desbloquea el siguiente (`biomes.json`).
 
 **Talentos:** cada rango cuesta lo que indica `costs[rango]` y algunos piden otro talento antes. Hay 23 talentos en 3 ramas, con 133 Semillas en total para completar el árbol. *Salto de tero* (4 Semillas, pide *Zancadas*) da el doble salto. *Linterna de guardaparque* (1+2+3+4+5 Semillas, sin requisitos) se prende sola de noche; cada rango suma alcance, apertura y brillo según `flashlight` en `economy.json` (16 m / 24° / 2.0 en el rango 1, +5 m / +3° / +0.6 por rango). No toca la economía. *Cesta de frutas* (3 Semillas, rama Comunidad) habilita la construcción de la cesta.
 
-**Cesta de frutas:** `data/fruits/fruits.json`. Se construye gratis (1 por bioma, en cualquier lugar libre) y trae `slots` (3) frutas nativas distintas. Con **E** cerca (`interact_radius` 3.6 m) el jugador elige una: su efecto dura `fruit_duration` segundos (45 s base, +15 s por nivel de *Frutas maduras*). Comer la misma fruta otra vez renueva la duración, no la suma. Cada `regrow_seconds` (75 s) vuelve a crecer una fruta, preferentemente una que la cesta no tenga. Frutas: Butiá (+35% velocidad), Pitanga (+50% valor al reciclar), Arazá (aspiradora +50% fuerza y +30% alcance), Guayabo del país (bolsa +50%), Mburucuyá (+10% crítico) y Ubajay (ayudantes +40% más rápidos). Los efectos activos se guardan (`boosts`, guardado v7). El simulador no modela las frutas.
+**Cesta de frutas:** `data/fruits/fruits.json`. Se construye gratis (1 por bioma, en cualquier lugar libre) y trae `slots` (3) frutas nativas distintas. Con **E** cerca (`interact_radius` 3.6 m) el jugador elige una: su efecto dura `fruit_duration` segundos (45 s base, +15 s por nivel de *Frutas maduras*). Comer la misma fruta otra vez renueva la duración, no la suma. Se come **una fruta por día**: al elegirla, las otras se pierden y la cesta vuelve a llenarse con `slots` frutas al amanecer. Frutas: Butiá (+35% velocidad), Pitanga (+50% valor al reciclar), Arazá (aspiradora +50% fuerza y +30% alcance), Guayabo del país (bolsa +50%), Mburucuyá (+10% crítico) y Ubajay (ayudantes +40% más rápidos). Los efectos activos se guardan (`boosts`, guardado v7). El simulador no modela las frutas.
 
 **Reaparición:** el intervalo de reaparición de cada bioma se divide por `respawn_speed` (mejora *Red de avisos*, +6% por nivel, hasta ×1.6 en el nivel 10; una primera versión con +15% hasta ×2.8 dejaba ciclos de 13 min y el árbol de talentos completo en 4 h): con más basura nueva el 100% llega antes.
 
@@ -165,7 +165,7 @@ Los biomas avanzados tienen metas más bajas: llegas a ellos con talentos y espe
 | Mejora | Coste base | Crecimiento | Máx. | Efecto por nivel |
 |---|---|---|---|---|
 | Velocidad | 40 | 1.15 | 15 | +0.7 m/s caminando, +0.9 m/s corriendo |
-| Capacidad de bolsa | 55 | 1.17 | 20 | +2 residuos |
+| Capacidad de bolsa | 55 | 1.17 | 40 | +2 residuos |
 | Valor de reciclaje | 70 | 1.15 | — | +10% al ingreso, ×2 cada 25 niveles |
 | Aspiradora | 1500 | — | 1 | Se desbloquea con 30 residuos recogidos; mantén clic para aspirar |
 | Alcance de la aspiradora | 450 | 1.22 | 15 | +0.6 m (base 4.5 m) |
@@ -216,18 +216,19 @@ Usa las fórmulas reales (`Economy`, `AutomationManager`, `ProgressionManager`) 
 | Ciclo | Bioma | Duración | Semillas del Renacer |
 |---|---|---|---|
 | 1 | Bosque | **47 min** | 13 |
-| 2 | Humedal | 32 min | 15 |
+| 2 | Humedal | 33 min | 15 |
 | 3 | Costa | 24 min | 17 |
 | 4 | Pastizal | 19 min | 22 |
-| 5+ | rotan los 4 | 18–31 min | 5–10 |
+| 5+ | rotan los 4 | 18–32 min | 5–10 |
 
-- **Primer Renacer a los 47 minutos** (objetivo 45–60). Ahora la aspiradora cuesta $1500 y llega más tarde: el primer jefe tarda ~7 min en caer (antes ~1.5); los siguientes, ~1 min.
-- **Ciclos más cortos que antes (18–31 min, antes 27–40)** gracias a *Red de avisos*: la espera para llegar al 100% se redujo sin que el ciclo se vuelva un clic. 24 Renaceres en 10 h.
-- **Sin esperas largas:** la mayor espera entre compras es de 94 s (p95 20 s, mediana 2 s).
-- **Semillas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (133 Semillas) se completa a las ~5 h 50 min** (minuto 351; antes, minuto 439).
+- **Primer Renacer a los 47 minutos** (objetivo 45–60). Ahora la aspiradora cuesta $1500 y llega más tarde: el primer jefe tarda ~7.5 min en caer (antes ~1.5); los siguientes, ~1 min.
+- **Ciclos más cortos que antes (18–32 min, antes 27–40)** gracias a *Red de avisos*: la espera para llegar al 100% se redujo sin que el ciclo se vuelva un clic. 24 Renaceres en 10 h.
+- **Sin esperas largas:** la mayor espera entre compras es de 92 s (p95 19 s, mediana 2 s).
+- **Semillas:** los 4 primeros Renaceres dan 13–22; después, 5–10 por ciclo. El **árbol de talentos (133 Semillas) se completa a las ~5 h 55 min** (minuto 356; antes, minuto 439).
+- **Bolsa con 40 niveles** (antes 20): la bolsa sigue en la rotación de compras toda la partida y el jugador recoge una parte un poco mayor; el ritmo del ciclo no cambia.
 - **Batería solar:** al principio limita la aspiradora (se recoge más a mano) y los *Paneles solares* entran en la rotación de compras; no cambia el ritmo del ciclo.
-- **De dónde sale el dinero (10 h, $59M en total):** jugador 24%, voluntarios, drones y depuradoras 39%, compostadora 22%, ecoturismo e ingreso directo de las depuradoras 16%.
-- **Ningún multiplicador domina:** al final el multiplicador de un residuo es ×1730, repartido (escala log) en mejora de Valor 46%, bioma 22%, combo y crítico 17%, zonas/raros/noche 8%, talentos y especies 7%.
+- **De dónde sale el dinero (10 h, $52M en total):** jugador 26%, voluntarios, drones y depuradoras 37%, compostadora 22%, ecoturismo e ingreso directo de las depuradoras 16%.
+- **Ningún multiplicador domina:** al final el multiplicador de un residuo es ×1520, repartido (escala log) en mejora de Valor 44%, bioma 22%, combo y crítico 19%, zonas/raros/noche 8%, talentos y especies 7%.
 
 ### Cómo se lee la curva
 

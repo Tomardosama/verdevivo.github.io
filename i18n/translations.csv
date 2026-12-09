@@ -27,7 +27,7 @@ Necesitas %d Semillas,Necesitas %d Semillas,You need %d Seeds
 Hay un árbol u otro obstáculo en el medio.,Hay un árbol u otro obstáculo en el medio.,A tree or another obstacle is in the way.
 Cesta de frutas,Cesta de frutas,Fruit basket
 [E] elegir fruta,[E] elegir fruta,[E] pick a fruit
-Creciendo…,Creciendo…,Growing…
+Nuevas frutas al amanecer,Nuevas frutas al amanecer,New fruit at dawn
 Depuradora,Depuradora,Purifier
 Nv. %d,Nv. %d,Lv. %d
 Nv. MÁX,Nv. MÁX,Lv. MAX
@@ -48,8 +48,6 @@ Linterna encendida.,Linterna encendida.,Flashlight on.
 Linterna apagada.,Linterna apagada.,Flashlight off.
 Bolsa llena: vuelve a la estación y presiona E para reciclar.,Bolsa llena: vuelve a la estación y presiona E para reciclar.,Bag full: go back to the station and press E to recycle.
 Sigue restaurando y completa el bestiario.,Sigue restaurando y completa el bestiario.,Keep restoring and complete the bestiary.
-¡Residuo raro! %s vale %s,¡Residuo raro! %s vale %s,Rare find! %s is worth %s
-¡Crítico! ×%s en %s,¡Crítico! ×%s en %s,Critical! ×%s on %s
 ¡Apareció %s! Frena la restauración en %d%%. Aspírala y salta (Espacio) para esquivar sus ondas.,¡Apareció %s! Frena la restauración en %d%%. Aspírala y salta (Espacio) para esquivar sus ondas.,%s has appeared! It holds restoration at %d%%. Vacuum it and jump (Space) to dodge its shockwaves.
 ¡%s se deshizo en %d pedazos! Aspíralos también.,¡%s se deshizo en %d pedazos! Aspíralos también.,%s broke into %d pieces! Vacuum them up too.
 ¡Venciste a %s! Recompensa: %s. El bioma ya puede llegar al 100%%.,¡Venciste a %s! Recompensa: %s. El bioma ya puede llegar al 100%%.,You defeated %s! Reward: %s. The biome can now reach 100%%.
@@ -96,9 +94,10 @@ Tiempo de sesión: %02d:%02d,Tiempo de sesión: %02d:%02d,Session time: %02d:%02
 Talento: %s (rango %d),Talento: %s (rango %d),Talent: %s (rank %d)
 Necesitas restaurar el bioma al 100% para renacer.,Necesitas restaurar el bioma al 100% para renacer.,You need to restore the biome to 100% to be reborn.
 ¡Renaciste en %s! +%d Semillas. Gástalas en TALENTOS.,¡Renaciste en %s! +%d Semillas. Gástalas en TALENTOS.,Reborn in %s! +%d Seeds. Spend them in TALENTS.
+  (aspecto final),  (aspecto final),  (final look)
+  ·  siguiente en Nv. %d,  ·  siguiente en Nv. %d,  ·  next at Lv. %d
 %s ya está al máximo.,%s ya está al máximo.,%s is already maxed out.
 Fondos insuficientes. Necesitas %s.,Fondos insuficientes. Necesitas %s.,Not enough funds. You need %s.
-Mejora adquirida: %s (Nv. %d) · -%s,Mejora adquirida: %s (Nv. %d) · -%s,Upgrade bought: %s (Lv. %d) · -%s
 Ya construiste el máximo en este bioma. Mejóralas desde Automatización.,Ya construiste el máximo en este bioma. Mejóralas desde Automatización.,You've built the maximum in this biome. Upgrade them from Automation.
 "Apunta a la orilla del agua: en verde se puede construir, en rojo no.","Apunta a la orilla del agua: en verde se puede construir, en rojo no.","Aim at the water's edge: green means you can build, red means you can't."
 "Apunta a un lugar libre: en verde se puede construir, en rojo no.","Apunta a un lugar libre: en verde se puede construir, en rojo no.","Aim at a free spot: green means you can build, red means you can't."
@@ -116,7 +115,7 @@ Ingreso %s · junta residuos cerca,Ingreso %s · junta residuos cerca,Income %s 
 Acércate y presiona E para elegir una fruta,Acércate y presiona E para elegir una fruta,Walk up and press E to pick a fruit
 Nv.,Nv.,Lv.
 Se terminó el efecto de %s.,Se terminó el efecto de %s.,The %s boost wore off.
-La cesta está vacía: la próxima fruta crece en %d s.,La cesta está vacía: la próxima fruta crece en %d s.,The basket is empty: the next fruit grows in %d s.
+Ya elegiste la fruta de hoy: la cesta vuelve a dar frutas al amanecer.,Ya elegiste la fruta de hoy: la cesta vuelve a dar frutas al amanecer.,You already picked today's fruit: the basket fills up again at dawn.
 Comiste %s: %s durante %d s.,Comiste %s: %s durante %d s.,You ate %s: %s for %d s.
 Material: %d / %d,Material: %d / %d,Material: %d / %d
 Cómprala en Automatización,Cómprala en Automatización,Buy it in Automation
@@ -217,9 +216,21 @@ Calidad gráfica,Calidad gráfica,Graphics quality
 Pantalla completa,Pantalla completa,Fullscreen
 Idioma,Idioma,Language
 La calidad gráfica cambia el detalle del mundo al volver a cargar el bioma.,La calidad gráfica cambia el detalle del mundo al volver a cargar el bioma.,Graphics quality changes world detail the next time the biome loads.
+MIRA,MIRA,CROSSHAIR
+Estilo de mira,Estilo de mira,Crosshair style
+Color de mira,Color de mira,Crosshair color
+Tamaño de mira,Tamaño de mira,Crosshair size
+Opacidad de mira,Opacidad de mira,Crosshair opacity
 PAUSA,PAUSA,PAUSED
+🛠  DESARROLLADOR,🛠  DESARROLLADOR,🛠  DEVELOPER
 GUARDAR Y VOLVER AL MENÚ,GUARDAR Y VOLVER AL MENÚ,SAVE AND RETURN TO MENU
 GUARDAR Y SALIR DEL JUEGO,GUARDAR Y SALIR DEL JUEGO,SAVE AND QUIT GAME
+DESARROLLADOR,DESARROLLADOR,DEVELOPER
+Para probar sin esperar. El dinero que agregas aquí no suma Semillas al renacer. Este panel no aparece en la versión publicada.,Para probar sin esperar. El dinero que agregas aquí no suma Semillas al renacer. Este panel no aparece en la versión publicada.,For testing without waiting. Money added here does not count toward Seeds on rebirth. This panel is not in the released version.
+Dinero,Dinero,Money
+Mundo,Mundo,World
+Pasar día/noche,Pasar día/noche,Skip day/night
+Llenar batería,Llenar batería,Fill battery
 Primeros brotes,Primeros brotes,First sprouts
 Restaura el 25% de un bioma.,Restaura el 25% de un bioma.,Restore 25% of a biome.
 Manos a la tierra,Manos a la tierra,Hands in the soil
@@ -314,6 +325,18 @@ Basura vencida,Basura vencida,Garbage defeated
 Derrota a una montaña de basura o a uno de sus pedazos.,Derrota a una montaña de basura o a uno de sus pedazos.,Defeat a garbage mountain or one of its pieces.
 Cazamontañas,Cazamontañas,Mountain hunter
 Derrota 12 montañas de basura o pedazos.,Derrota 12 montañas de basura o pedazos.,Defeat 12 garbage mountains or pieces.
+Manguera de jardín,Manguera de jardín,Garden hose
+Tubo reforzado,Tubo reforzado,Reinforced tube
+Tubo telescópico,Tubo telescópico,Telescopic tube
+Tubo de aluminio anodizado,Tubo de aluminio anodizado,Anodized aluminum tube
+Tubo de fibra de carbono,Tubo de fibra de carbono,Carbon fiber tube
+Tubo solar de restauración,Tubo solar de restauración,Solar restoration tube
+Boquilla básica,Boquilla básica,Basic nozzle
+Boquilla ancha,Boquilla ancha,Wide nozzle
+Boquilla con aletas,Boquilla con aletas,Finned nozzle
+Boquilla turbo,Boquilla turbo,Turbo nozzle
+Boquilla de plasma,Boquilla de plasma,Plasma nozzle
+Boquilla ciclón,Boquilla ciclón,Cyclone nozzle
 Voluntarios,Voluntarios,Volunteers
 "Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.","Neighbours who walk the forest, pick up waste and bring it to the station."
 Drones de recolección,Drones de recolección,Collection drones
@@ -414,6 +437,18 @@ Vence a la montaña de basura con la aspiradora (salta para esquivar),Vence a la
 Restaura el 100% del bioma,Restaura el 100% del bioma,Restore 100% of the biome
 Renace el bioma para ganar Semillas,Renace el bioma para ganar Semillas,Rebirth the biome to earn Seeds
 Gasta Semillas en tu primer talento,Gasta Semillas en tu primer talento,Spend Seeds on your first talent
+Dinámica,Dinámica,Dynamic
+Punto,Punto,Dot
+Cruz,Cruz,Cross
+Cruz con punto,Cruz con punto,Cross with dot
+Aro,Aro,Ring
+Puntos en T,Puntos en T,T dots
+Blanco,Blanco,White
+Verde,Verde,Green
+Celeste,Celeste,Light blue
+Amarillo,Amarillo,Yellow
+Rosa,Rosa,Pink
+Rojo,Rojo,Red
 Baja,Baja,Low
 Media,Media,Medium
 Alta,Alta,High

@@ -11,6 +11,7 @@ const SECTION := "settings"
 const KEYS: Array[String] = [
 	"mouse_sensitivity", "gamepad_look_speed", "invert_y", "fov", "master_volume", "music_volume",
 	"sfx_volume", "ambient_volume", "quality", "fullscreen", "language", "hide_maxed_upgrades",
+	"crosshair_style", "crosshair_size", "crosshair_color", "crosshair_opacity",
 ]
 const BUS_FOR_VOLUME := {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX", "ambient_volume": "Ambient"}
 
@@ -111,6 +112,15 @@ func shadows_enabled() -> bool:
 	return bool(quality_level().get("shadows", true))
 
 
+## Color de la mira sin objetivo según la opción elegida.
+func crosshair_color() -> Color:
+	var colors: Array = defaults.get("crosshair_colors", [])
+	if colors.is_empty():
+		return Color.WHITE
+	var entry: Variant = colors[clampi(int(get_value("crosshair_color")), 0, colors.size() - 1)]
+	return GameData.to_color((entry as Dictionary).get("color", []) if entry is Dictionary else [], Color.WHITE)
+
+
 func range_of(key: String) -> Vector2:
 	var ranges: Dictionary = defaults.get("ranges", {})
 	var pair: Array = ranges.get(key, [0.0, 1.0])
@@ -129,7 +139,11 @@ func _sanitize(key: String, value: Variant) -> Variant:
 				if entry is Dictionary and str((entry as Dictionary).get("id", "")) == language:
 					return language
 			return str(defaults.get("language", "es"))
-		"mouse_sensitivity", "fov":
+		"crosshair_style":
+			return clampi(int(value), 0, maxi(0, (defaults.get("crosshair_styles", []) as Array).size() - 1))
+		"crosshair_color":
+			return clampi(int(value), 0, maxi(0, (defaults.get("crosshair_colors", []) as Array).size() - 1))
+		"mouse_sensitivity", "fov", "crosshair_size", "crosshair_opacity":
 			var bounds := range_of(key)
 			return clampf(float(value), bounds.x, bounds.y)
 		_:

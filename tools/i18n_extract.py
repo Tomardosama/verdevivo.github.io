@@ -25,9 +25,12 @@ JSON_KEYS = {
     "name", "short_name", "display_name", "description", "text", "title",
     "unlock_message", "bonus_text", "habitat", "role", "suffix", "label",
     "lines", "mechanic", "mechanic_text", "hint", "purchase_message", "effect_text",
+    "crosshair_styles",
 }
 # Carpetas de data/ que no contienen texto visible.
 JSON_SKIP = {"art", "audio", "platform"}
+# Archivos de esas carpetas que sí tienen texto visible (nombres de los aspectos de la aspiradora).
+JSON_INCLUDE = {"vacuum_looks.json"}
 
 TR_LITERAL = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"')
 
@@ -60,7 +63,7 @@ def data_strings():
     found = []
     for path in sorted(glob.glob(os.path.join(ROOT, "data", "**", "*.json"), recursive=True)):
         folder = os.path.basename(os.path.dirname(path))
-        if folder in JSON_SKIP:
+        if folder in JSON_SKIP and os.path.basename(path) not in JSON_INCLUDE:
             continue
         with open(path, encoding="utf-8") as handle:
             _walk(json.load(handle), found)

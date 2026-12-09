@@ -11,10 +11,26 @@
   "fullscreen": false,
   "language": "es",
   "hide_maxed_upgrades": false,
+  "crosshair_style": 0,
+  "crosshair_size": 1.0,
+  "crosshair_color": 0,
+  "crosshair_opacity": 0.9,
   "ranges": {
     "mouse_sensitivity": [0.0005, 0.008],
-    "fov": [60.0, 110.0]
+    "fov": [60.0, 110.0],
+    "crosshair_size": [0.5, 2.5],
+    "crosshair_opacity": [0.2, 1.0]
   },
+  "_crosshair_comment": "Mira: estilos (los dibuja scripts/ui/crosshair.gd en este orden) y colores sin objetivo. Al apuntar a un residuo, a un animal o con la bolsa llena sigue cambiando de color.",
+  "crosshair_styles": ["Dinámica", "Punto", "Cruz", "Cruz con punto", "Aro", "Puntos en T"],
+  "crosshair_colors": [
+    {"name": "Blanco", "color": [1.0, 1.0, 1.0]},
+    {"name": "Verde", "color": [0.45, 1.0, 0.55]},
+    {"name": "Celeste", "color": [0.4, 0.85, 1.0]},
+    {"name": "Amarillo", "color": [1.0, 0.92, 0.3]},
+    {"name": "Rosa", "color": [1.0, 0.45, 0.8]},
+    {"name": "Rojo", "color": [1.0, 0.3, 0.3]}
+  ],
   "quality_levels": [
     {"name": "Baja", "detail_density": 0.35, "shadows": false, "msaa": 0},
     {"name": "Media", "detail_density": 0.7, "shadows": true, "msaa": 1},

@@ -69,6 +69,7 @@ func _run() -> void:
 	_test_fruits_water_and_extras()
 	await _test_fruit_basket_in_scene()
 	await _test_battery_night_trees_ui()
+	await _test_vacuum_looks_crosshair_dev()
 
 	_cleanup()
 	print("")
@@ -1421,7 +1422,6 @@ func _test_fruits_water_and_extras() -> void:
 func _test_fruit_basket_in_scene() -> void:
 	_begin("Cesta de frutas, progreso de logros y ocultar mejoras al máximo")
 	var game_state := _autoload("GameState")
-	var data := _autoload("GameData")
 	game_state.call("reset_to_defaults")
 	game_state.set("tutorial_done", true)
 	(game_state.get("talents") as Dictionary)["cesta_frutas"] = 1
@@ -1462,13 +1462,17 @@ func _test_fruit_basket_in_scene() -> void:
 	var chosen := str((entry.get("fruits", []) as Array)[0])
 	hud.call("_on_fruit_pressed", 0)
 	_check(not bool(hud.call("is_fruit_choice_open")), "elegir cierra el panel")
-	_check((entry.get("fruits", []) as Array).size() == 2, "la fruta comida sale de la cesta")
+	_check((entry.get("fruits", []) as Array).is_empty(), "una fruta por día: al elegir, la cesta queda vacía")
 	var boosts := game_state.get("active_boosts") as Dictionary
 	_check(boosts.has(chosen) and _near(float(boosts[chosen]), 45.0, 0.01), "su efecto queda activo 45 s")
-	var regrow := float((data.get("basket_rules") as Dictionary).get("regrow_seconds", 75.0))
-	main.call("_tick_fruits", regrow + 1.0)
-	_check((entry.get("fruits", []) as Array).size() == 3, "con el tiempo vuelve a crecer una fruta")
-	_check(boosts.is_empty(), "y el efecto se termina")
+	main.call("_on_interact_requested")
+	_check(not bool(hud.call("is_fruit_choice_open")), "el mismo día no se puede elegir otra")
+	main.call("_tick_fruits", 46.0)
+	_check(boosts.is_empty(), "el efecto se termina")
+	_check((entry.get("fruits", []) as Array).is_empty(), "sin amanecer no vuelven las frutas")
+	game_state.set("is_day", true)
+	main.call("_on_phase_changed", true)
+	_check((entry.get("fruits", []) as Array).size() == 3, "al amanecer la cesta vuelve a tener 3 frutas")
 	# Progreso de los logros.
 	var rows := main.call("_achievement_rows") as Array
 	var with_progress := 0
@@ -1567,6 +1571,109 @@ func _test_battery_night_trees_ui() -> void:
 	escape.pressed = true
 	hud.call("_input", escape)
 	_check(not bool(hud.call("is_panel_open", "talents")), "Esc cierra el panel de talentos")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	_cleanup()
+
+
+func _test_vacuum_looks_crosshair_dev() -> void:
+	_begin("Aspecto de la aspiradora, mira, desarrollador, avisos y renacer")
+	var data := _autoload("GameData")
+	var game_state := _autoload("GameState")
+	var settings := _autoload("Settings")
+	# Tramos de aspecto: cada 3 niveles de alcance y cada 4 de fuerza, hasta el máximo.
+	for part_id: String in ["vacuum_range", "vacuum_power"]:
+		var part := data.call("vacuum_look_part", part_id) as Dictionary
+		var tiers := part.get("tiers", []) as Array
+		var max_level := int((data.call("get_purchasable", part_id) as Dictionary).get("max_level", 0))
+		_check(tiers.size() >= 5, "%s tiene al menos 5 aspectos" % part_id)
+		_check(int((tiers[tiers.size() - 1] as Dictionary).get("level", 0)) == max_level, "%s estrena su último aspecto al nivel máximo" % part_id)
+	_check(str((data.call("vacuum_look", "tube", 0) as Dictionary).get("name", "")) == "Manguera de jardín", "tubo inicial: manguera")
+	_check(str((data.call("vacuum_look", "tube", 7) as Dictionary).get("name", "")) == "Tubo telescópico", "nivel 7 de alcance: tubo telescópico")
+	_check(int((data.call("vacuum_look_next", "tube", 7) as Dictionary).get("level", 0)) == 9, "el próximo tubo llega en el nivel 9")
+	_check((data.call("vacuum_look_next", "nozzle", 20) as Dictionary).is_empty(), "al máximo no hay boquilla siguiente")
+	var model_script := load("res://scripts/fx/vacuum_model.gd") as GDScript
+	var basic := model_script.new() as Node3D
+	basic.call("build", data.call("vacuum_look", "tube", 0), data.call("vacuum_look", "nozzle", 0))
+	var top := model_script.new() as Node3D
+	top.call("build", data.call("vacuum_look", "tube", 15), data.call("vacuum_look", "nozzle", 20))
+	_check(int(top.call("part_count")) > int(basic.call("part_count")) + 6, "la aspiradora al máximo tiene muchas más piezas (%d vs %d)" % [int(top.call("part_count")), int(basic.call("part_count"))])
+	_check(bool(top.call("has_fan")) and not bool(basic.call("has_fan")), "la boquilla turbo en adelante tiene ventilador")
+	basic.free()
+	top.free()
+	# Mira: opciones limitadas y aplicadas.
+	var original_path := str(settings.get("settings_path"))
+	settings.set("settings_path", "user://test_settings.cfg")
+	settings.call("set_value", "crosshair_size", 9.0)
+	_check(_near(float(settings.call("get_float", "crosshair_size")), 2.5), "el tamaño de mira se limita a ×2.5")
+	settings.call("set_value", "crosshair_style", 99)
+	_check(int(settings.call("get_value", "crosshair_style")) == (settings.get("defaults") as Dictionary).get("crosshair_styles", []).size() - 1, "estilo de mira limitado a los que existen")
+	settings.call("set_value", "crosshair_color", 2)
+	var crosshair := (load("res://scripts/ui/crosshair.gd") as GDScript).new() as Control
+	crosshair.call("configure", 2, 1.8, settings.call("crosshair_color"), 0.5)
+	_check(int(crosshair.get("style")) == 2 and _near(float(crosshair.get("scale_factor")), 1.8), "la mira toma estilo y tamaño")
+	_check((crosshair.call("target_color") as Color).b > 0.9, "sin objetivo usa el color elegido (celeste)")
+	crosshair.set("aim", 1)
+	_check((crosshair.call("target_color") as Color).g > 0.9 and (crosshair.call("target_color") as Color).r < 0.6, "apuntando a un residuo sigue poniéndose verde")
+	crosshair.free()
+	settings.call("reset_to_defaults")
+	settings.call("save_settings")
+	settings.set("settings_path", original_path)
+	settings.call("load_settings")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_settings.cfg"))
+	# Bolsa con más niveles.
+	_check(int((data.call("get_purchasable", "capacity") as Dictionary).get("max_level", 0)) == 40, "la bolsa tiene 40 niveles")
+	# En escena: aspecto aplicado, panel de desarrollador, sin avisos de compra, renacer.
+	game_state.call("reset_to_defaults")
+	game_state.set("tutorial_done", true)
+	game_state.call("set_upgrade_level", "vacuum", 1)
+	game_state.call("set_upgrade_level", "vacuum_range", 6)
+	game_state.call("set_upgrade_level", "vacuum_power", 12)
+	game_state.call("save_game")
+	var main := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	var player := main.get("player") as Node3D
+	var hud := main.get("hud") as Node
+	_check(str((player.get("vacuum_tube_look") as Dictionary).get("name", "")) == "Tubo telescópico", "el jugador lleva el tubo de su nivel")
+	_check(str((player.get("vacuum_nozzle_look") as Dictionary).get("name", "")) == "Boquilla turbo", "y la boquilla de su nivel")
+	var model := player.find_child("Model", true, false)
+	_check(model != null and bool(model.call("has_fan")), "la aspiradora se ve en la mano con su boquilla")
+	var rows := main.call("_upgrade_rows") as Array
+	var look_text := ""
+	for row: Dictionary in rows:
+		if str(row.get("id", "")) == "vacuum_range":
+			look_text = str(row.get("look_text", ""))
+	_check(look_text.contains("Tubo telescópico") and look_text.contains("Nv. 9"), "la tienda muestra el tubo actual y en qué nivel cambia")
+	# Desarrollador: dinero sin estadísticas y Semillas.
+	var lifetime := float(game_state.get("lifetime_money"))
+	var money := float(game_state.get("money"))
+	main.call("_on_dev_action", "money", 100000.0)
+	_check(_near(float(game_state.get("money")), money + 100000.0) and _near(float(game_state.get("lifetime_money")), lifetime), "dar dinero no cuenta como ganado")
+	main.call("_on_dev_action", "seeds", 10.0)
+	_check(int(game_state.get("seeds")) == 10, "dar Semillas")
+	_check((load("res://scripts/ui/pause_menu.gd") as GDScript).call("dev_tools_enabled") == OS.is_debug_build(), "el panel solo existe en versiones de depuración")
+	# Sin aviso arriba al comprar.
+	var message_label := hud.get("message_label") as Label
+	var level_before := int(game_state.call("upgrade_level", "speed"))
+	main.call("_buy_upgrade", "speed")
+	var shown := message_label.text + " ".join(PackedStringArray(hud.get("_message_queue") as Array))
+	_check(int(game_state.call("upgrade_level", "speed")) == level_before + 1, "se compró la mejora")
+	_check(not shown.contains("Mejora adquirida") and not shown.contains("Velocidad (Nv."), "comprar una mejora no muestra aviso arriba")
+	# Renacer: la confirmación aparece debajo del bioma elegido.
+	hud.call("set_rebirth_info", {"can": true, "percent": 100, "seeds_preview": 3, "current_biome": "temperate_forest",
+		"biomes": [{"id": "temperate_forest", "name": "Bosque", "unlocked": true}, {"id": "wetland", "name": "Bañado", "unlocked": true}]})
+	var list := hud.get("rebirth_list") as VBoxContainer
+	var target: Button = null
+	for child in list.get_children():
+		if child is Button and (child as Button).text.begins_with("Bañado"):
+			target = child as Button
+	_check(target != null, "hay botón para el Bañado")
+	if target != null:
+		target.emit_signal("pressed")
+		var confirm := list.get_node_or_null("RebirthConfirm")
+		_check(confirm != null and confirm.get_index() == target.get_index() + 1, "la confirmación queda justo debajo del bioma")
 	main.queue_free()
 	await process_frame
 	await process_frame

@@ -9,10 +9,10 @@
 1. Recoge residuos con clic. El mapa arranca lleno de basura (300+ residuos) y sigue apareciendo. La bolsa tiene un límite: la ves abajo a la derecha, se va llenando y al 100% se ata y se pone naranja.
 2. Llévalos a la estación de reciclaje y presiona **E** para cobrar.
 3. Compra mejoras: velocidad, bolsa, valor del reciclaje, alcance, duración del día y *Red de avisos* (la basura reaparece más rápido, así el 100% llega antes). Con la casilla **Ocultar al máximo** desaparecen las que ya no se pueden subir.
-4. Compra la **aspiradora**: mientras mantienes el clic arrastra todo lo que tienes adelante y lo va tragando (hasta 8 residuos a la vez). Mejora su alcance y su fuerza de succión. Funciona con una **batería solar** (la barra sobre la bolsa): se gasta mientras aspiras, se recarga con el sol y de noche casi nada; amplíala con *Batería ampliada* y *Paneles solares*. Si la bolsa se llena, te avisa.
+4. Compra la **aspiradora**: mientras mantienes el clic arrastra todo lo que tienes adelante y lo va tragando (hasta 8 residuos a la vez). Mejora su alcance y su fuerza de succión: cada 3 niveles de alcance cambia el **tubo** y cada 4 de fuerza la **boquilla** (de manguera de jardín a tubo solar, de boquilla básica a boquilla ciclón; ver `data/art/vacuum_looks.json`). Funciona con una **batería solar** (la barra sobre la bolsa): se gasta mientras aspiras, se recarga con el sol y de noche casi nada; amplíala con *Batería ampliada* y *Paneles solares*. Si la bolsa se llena, te avisa.
 5. Contrata voluntarios y drones, y compra la compostadora (la compostera está al lado de la estación y muestra cuánto material tiene): trabajan aunque no mires y siguen produciendo mientras el juego está cerrado.
 6. Desde el 35% de restauración, **construye depuradoras** en la orilla del agua (*Automatización → Construir*): un fantasma te sigue la mira, en verde se puede y en rojo te dice por qué no. Hasta 4 por bioma; mejóralas desde la misma lista. Dan ingreso, suben el ecoturismo y juntan solas la basura de alrededor.
-7. Con el talento *Cesta de frutas* (3 Semillas) puedes construir gratis una **cesta** con 3 frutas nativas: acércate, presiona **E** y elige una. Cada fruta da un efecto distinto por 45 s (más con la mejora *Frutas maduras*) y vuelven a crecer solas.
+7. Con el talento *Cesta de frutas* (3 Semillas) puedes construir gratis una **cesta** con 3 frutas nativas: acércate, presiona **E** y elige una. Cada fruta da un efecto distinto por 45 s (más con la mejora *Frutas maduras*). Se elige **una por día**: la cesta se vuelve a llenar al amanecer.
 8. Al restaurar el bioma aparecen 10 especies nativas. Fotografíalas con **F** para completar su ficha.
 9. Al 60% aparece la **montaña de basura** del bioma: te persigue y lanza ondas que esquivas saltando. Véncela con la aspiradora (se divide en pedazos); hasta entonces la restauración no pasa del 90%.
 10. Al 100%, **Renace**: el bioma se reinicia, ganas Semillas para el árbol de talentos y puedes pasar al siguiente bioma.
@@ -43,7 +43,9 @@
 - **Menú principal y pantalla de carga** con consejos y datos de fauna, pausa y opciones:
   - mouse, FOV y volúmenes por bus;
   - calidad gráfica y pantalla completa;
-  - idioma español o inglés.
+  - idioma español o inglés;
+  - mira personalizable: estilo, color, tamaño y opacidad, con vista previa.
+- **Panel de desarrollador** (🛠 en la pausa, solo en el editor y en exports de depuración): dinero, Semillas, pasar de día a noche y llenar la batería para probar sin esperar.
 - **Controles:** teclado, mouse y mando.
 - **Respuesta visual y sonora:**
   - números flotantes, partículas y sonido que sube con el combo;

@@ -92,7 +92,7 @@ func _update_label() -> void:
 	if kind == "basket":
 		var basket_text := tr("Cesta de frutas")
 		if not ghost:
-			basket_text += " · %d/%d\n%s" % [_fruit_count, _fruit_slots, tr("[E] elegir fruta") if _fruit_count > 0 else tr("Creciendo…")]
+			basket_text += " · %d/%d\n%s" % [_fruit_count, _fruit_slots, tr("[E] elegir fruta") if _fruit_count > 0 else tr("Nuevas frutas al amanecer")]
 		_label.text = basket_text
 		return
 	var text := tr("Depuradora")

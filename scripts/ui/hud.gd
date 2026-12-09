@@ -263,6 +263,8 @@ func _ready() -> void:
 	crosshair = TRushCrosshair.new()
 	crosshair.name = "Crosshair"
 	root.add_child(crosshair)
+	apply_crosshair_settings()
+	Settings.settings_changed.connect(apply_crosshair_settings)
 	bag_meter = TRushBagMeter.new()
 	bag_meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	bag_meter.offset_left = -230
@@ -448,11 +450,15 @@ func refresh_upgrades(rows: Array[Dictionary]) -> void:
 		if bool(row.get("maxed", false)):
 			_maxed_ids[str(row.get("id", ""))] = true
 			button.text = "%s  (%s)\n%s" % [title, tr("MÁX."), row.get("current_text", "")]
+			if not str(row.get("look_text", "")).is_empty():
+				button.text += "\n" + str(row.get("look_text", ""))
 			button.disabled = true
 			continue
 		var quantity := int(row.get("quantity", 1))
 		var quantity_text := "  +%d" % quantity if quantity > 1 else ""
 		button.text = "%s%s\n%s → %s   ·   %s" % [title, quantity_text, row.get("current_text", ""), row.get("next_text", ""), row.get("cost_text", "")]
+		if not str(row.get("look_text", "")).is_empty():
+			button.text += "\n" + str(row.get("look_text", ""))
 		button.disabled = not bool(row.get("affordable", false))
 	_apply_maxed_visibility()
 
@@ -702,6 +708,12 @@ func focus_shop() -> void:
 
 
 ## Estado de la mira del centro; se oculta con el mouse suelto (tienda) o en modo construir.
+## Estilo, tamaño, color y opacidad de la mira (Opciones).
+func apply_crosshair_settings() -> void:
+	crosshair.configure(int(Settings.get_value("crosshair_style")), Settings.get_float("crosshair_size"),
+		Settings.crosshair_color(), Settings.get_float("crosshair_opacity"))
+
+
 func update_crosshair(aim: int, vacuuming: bool, visible_now: bool) -> void:
 	crosshair.visible = visible_now
 	crosshair.set_state(aim, vacuuming)
@@ -1010,17 +1022,24 @@ func set_rebirth_info(info: Dictionary) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 56)
 		button.disabled = not (can and unlocked)
-		button.pressed.connect(_ask_rebirth_confirmation.bind(biome_id, title))
 		rebirth_list.add_child(button)
+		button.pressed.connect(_ask_rebirth_confirmation.bind(biome_id, title, button))
 		if unlocked and not str(biome.get("mechanic", "")).is_empty():
 			rebirth_list.add_child(_wrapped_label("   " + tr(str(biome.get("mechanic", ""))), 12, MUTED_COLOR))
 
 
-func _ask_rebirth_confirmation(biome_id: String, biome_title: String) -> void:
+## La confirmación aparece justo debajo del botón del bioma elegido (y reemplaza a otra abierta).
+func _ask_rebirth_confirmation(biome_id: String, biome_title: String, biome_button: Button = null) -> void:
 	_pending_rebirth_biome = biome_id
+	var previous := rebirth_list.get_node_or_null("RebirthConfirm")
+	if previous != null:
+		rebirth_list.remove_child(previous)
+		previous.queue_free()
 	var row := HBoxContainer.new()
+	row.name = "RebirthConfirm"
 	row.add_theme_constant_override("separation", 8)
 	var question := _wrapped_label(tr("¿Renacer en %s? No se puede deshacer.") % biome_title, 15, GOLD_COLOR)
+	question.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(question)
 	var confirm := _make_button(tr("CONFIRMAR"))
 	confirm.pressed.connect(func() -> void:
@@ -1031,7 +1050,11 @@ func _ask_rebirth_confirmation(biome_id: String, biome_title: String) -> void:
 	cancel.pressed.connect(func() -> void: set_rebirth_info(_rebirth_info))
 	row.add_child(cancel)
 	rebirth_list.add_child(row)
-	rebirth_list.move_child(row, 0)
+	if biome_button != null and biome_button.get_parent() == rebirth_list:
+		rebirth_list.move_child(row, biome_button.get_index() + 1)
+	else:
+		rebirth_list.move_child(row, 0)
+	confirm.grab_focus.call_deferred()
 
 
 # --- Paneles, tutorial y foto --------------------------------------------
