@@ -15,6 +15,7 @@ const MODELS_PATH := "res://data/art/models.json"
 const BOSSES_PATH := "res://data/bosses/bosses.json"
 const BUILDINGS_PATH := "res://data/buildings/buildings.json"
 const FRUITS_PATH := "res://data/fruits/fruits.json"
+const VACUUM_LOOKS_PATH := "res://data/art/vacuum_looks.json"
 const DEFAULT_BIOME_ID := "temperate_forest"
 
 var economy: Dictionary = {}
@@ -46,6 +47,8 @@ var buildings: Array[Dictionary] = []
 ## data/fruits/fruits.json: frutas de la cesta (efecto temporal) y reglas de la cesta.
 var fruits: Array[Dictionary] = []
 var basket_rules: Dictionary = {}
+## data/art/vacuum_looks.json: aspecto del tubo y la boquilla por nivel de mejora.
+var vacuum_looks: Array[Dictionary] = []
 var boss_rules: Dictionary = {}
 var player_rules: Dictionary = {}
 ## Todos los jefes y fragmentos por id (los fragmentos llevan "root" con el id del jefe).
@@ -86,6 +89,7 @@ func load_all() -> void:
 	var fruit_data := _as_dictionary(read_json(FRUITS_PATH))
 	fruits = _dictionary_list(fruit_data.get("fruits", []))
 	basket_rules = _as_dictionary(fruit_data.get("basket", {}))
+	vacuum_looks = _dictionary_list(_as_dictionary(read_json(VACUUM_LOOKS_PATH)).get("parts", []))
 	var boss_data := _as_dictionary(read_json(BOSSES_PATH))
 	bosses = _dictionary_list(boss_data.get("bosses", []))
 	boss_rules = _as_dictionary(boss_data.get("rules", {}))
@@ -176,6 +180,34 @@ func get_building(building_id: String) -> Dictionary:
 
 func get_fruit(fruit_id: String) -> Dictionary:
 	return _find_by_id(fruits, fruit_id)
+
+
+## Parte de la aspiradora ("tube", "nozzle") o la que cambia con una mejora (vacuum_range…).
+func vacuum_look_part(key: String) -> Dictionary:
+	for part in vacuum_looks:
+		if str(part.get("part", "")) == key or str(part.get("upgrade", "")) == key:
+			return part
+	return {}
+
+
+## Tramo de aspecto de una parte para un nivel de su mejora (el de "level" más alto ≤ nivel).
+func vacuum_look(part_key: String, level: int) -> Dictionary:
+	var best: Dictionary = {}
+	for tier: Variant in vacuum_look_part(part_key).get("tiers", []):
+		if tier is Dictionary and int((tier as Dictionary).get("level", 0)) <= level:
+			if best.is_empty() or int((tier as Dictionary).get("level", 0)) >= int(best.get("level", 0)):
+				best = tier
+	return best
+
+
+## Próximo tramo de aspecto por encima de un nivel ({} si ya es el último).
+func vacuum_look_next(part_key: String, level: int) -> Dictionary:
+	var best: Dictionary = {}
+	for tier: Variant in vacuum_look_part(part_key).get("tiers", []):
+		if tier is Dictionary and int((tier as Dictionary).get("level", 0)) > level:
+			if best.is_empty() or int((tier as Dictionary).get("level", 0)) < int(best.get("level", 0)):
+				best = tier
+	return best
 
 
 ## Busca una mejora o una automatización por id.

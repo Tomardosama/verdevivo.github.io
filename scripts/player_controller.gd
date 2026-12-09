@@ -112,6 +112,10 @@ var _pull_budget: float = 0.0
 var _pulls_in_flight: int = 0
 var _vacuum_visual: Node3D
 var _vacuum_particles: CPUParticles3D
+var _vacuum_model: TRushVacuumModel
+## Aspecto del tubo y la boquilla (tramos de data/art/vacuum_looks.json); ver set_vacuum_looks().
+var vacuum_tube_look: Dictionary = {}
+var vacuum_nozzle_look: Dictionary = {}
 
 
 func _ready() -> void:
@@ -439,12 +443,38 @@ func _set_vacuum_visual(active: bool) -> void:
 		_build_vacuum_visual()
 	if _vacuum_particles:
 		_vacuum_particles.emitting = active
+	if _vacuum_model:
+		_vacuum_model.active = active
 	if _vacuum_visual:
 		var tween := create_tween()
 		tween.tween_property(_vacuum_visual, "position:z", -0.62 if active else -0.55, 0.08)
 
 
-## Boquilla de la aspiradora (primitivas, se reemplaza con un .glb en data/art/models.json)
+## Cambia el aspecto del tubo y la boquilla; si la aspiradora ya está armada, la rearma.
+func set_vacuum_looks(tube: Dictionary, nozzle: Dictionary) -> void:
+	if tube == vacuum_tube_look and nozzle == vacuum_nozzle_look:
+		return
+	vacuum_tube_look = tube
+	vacuum_nozzle_look = nozzle
+	if _vacuum_model != null:
+		_vacuum_model.build(tube, nozzle)
+		if _vacuum_particles and _vacuum_particles.mesh:
+			var speck_material := (_vacuum_particles.mesh as SphereMesh).material as StandardMaterial3D
+			if speck_material:
+				speck_material.albedo_color = Color(_vacuum_model.particle_color(), 0.7)
+
+
+## La aspiradora se ve en la mano desde que se compra (aunque no esté aspirando).
+func sync_vacuum_visibility() -> void:
+	if game_camera == null:
+		return
+	if vacuum_enabled and _vacuum_visual == null:
+		_build_vacuum_visual()
+	if _vacuum_visual != null:
+		_vacuum_visual.visible = vacuum_enabled
+
+
+## Aspiradora en primera persona: TRushVacuumModel según las mejoras (o un .glb de data/art/models.json)
 ## y partículas que vuelan hacia ella.
 func _build_vacuum_visual() -> void:
 	_vacuum_visual = Node3D.new()
@@ -455,30 +485,10 @@ func _build_vacuum_visual() -> void:
 	if custom != null:
 		_vacuum_visual.add_child(custom.instantiate())
 	else:
-		var body := MeshInstance3D.new()
-		var tube := CylinderMesh.new()
-		tube.top_radius = 0.05
-		tube.bottom_radius = 0.07
-		tube.height = 0.55
-		body.mesh = tube
-		body.rotation_degrees.x = 90.0
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.25, 0.6, 0.45)
-		material.roughness = 0.5
-		body.material_override = material
-		_vacuum_visual.add_child(body)
-		var mouth := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.07
-		cone.bottom_radius = 0.13
-		cone.height = 0.14
-		mouth.mesh = cone
-		mouth.rotation_degrees.x = -90.0
-		mouth.position.z = -0.32
-		var mouth_material := StandardMaterial3D.new()
-		mouth_material.albedo_color = Color(0.95, 0.78, 0.25)
-		mouth.material_override = mouth_material
-		_vacuum_visual.add_child(mouth)
+		_vacuum_model = TRushVacuumModel.new()
+		_vacuum_model.name = "Model"
+		_vacuum_visual.add_child(_vacuum_model)
+		_vacuum_model.build(vacuum_tube_look, vacuum_nozzle_look)
 	_vacuum_particles = CPUParticles3D.new()
 	_vacuum_particles.emitting = false
 	_vacuum_particles.amount = 40
@@ -499,7 +509,7 @@ func _build_vacuum_visual() -> void:
 	speck.radius = 0.025
 	speck.height = 0.05
 	var speck_material := StandardMaterial3D.new()
-	speck_material.albedo_color = Color(0.85, 0.95, 0.8, 0.7)
+	speck_material.albedo_color = Color(_vacuum_model.particle_color() if _vacuum_model else Color(0.85, 0.95, 0.8), 0.7)
 	speck_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	speck_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	speck.material = speck_material
