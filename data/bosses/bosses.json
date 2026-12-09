@@ -1,0 +1,475 @@
+{
+  "player": {
+    "max_health": 100,
+    "regen_per_second": 8,
+    "regen_delay_seconds": 4,
+    "jump_dodge_height": 0.45,
+    "invulnerable_seconds": 0.8
+  },
+  "rules": {
+    "spawn_percent": 60,
+    "gate_percent": 90
+  },
+  "bosses": [
+    {
+      "id": "raiz_negra",
+      "biome": "temperate_forest",
+      "name": "Raíz Negra",
+      "title": "La montaña de basura del bosque",
+      "home": [
+        -28,
+        0,
+        24
+      ],
+      "health": 800,
+      "speed": 1.6,
+      "size": 1.0,
+      "aggro_radius": 24.0,
+      "leash_radius": 22.0,
+      "preferred_range": 6.0,
+      "attack": {
+        "range": 15.0,
+        "interval": 4.5,
+        "telegraph": 1.3,
+        "cone_degrees": 70,
+        "wave_speed": 12.0,
+        "damage": 22
+      },
+      "reward_seeds": 2,
+      "reward_cycle_fraction": 0.1,
+      "drops_per_10_percent": 2,
+      "colors": [
+        [
+          0.35,
+          0.28,
+          0.2
+        ],
+        [
+          0.2,
+          0.45,
+          0.25
+        ],
+        [
+          0.85,
+          0.85,
+          0.8
+        ]
+      ],
+      "split": [
+        {
+          "id": "raicilla_bolsa",
+          "name": "Raicilla de Bolsa",
+          "health": 240,
+          "speed": 2.4,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 13
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.35,
+              0.28,
+              0.2
+            ],
+            [
+              0.2,
+              0.45,
+              0.25
+            ],
+            [
+              0.85,
+              0.85,
+              0.8
+            ]
+          ]
+        },
+        {
+          "id": "brote_lata",
+          "name": "Brote de Lata",
+          "health": 240,
+          "speed": 2.4,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 13
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.35,
+              0.28,
+              0.2
+            ],
+            [
+              0.2,
+              0.45,
+              0.25
+            ],
+            [
+              0.85,
+              0.85,
+              0.8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barro_plastico",
+      "biome": "wetland",
+      "name": "Barro Plástico",
+      "title": "La montaña de basura del bañado",
+      "home": [
+        -20,
+        0,
+        28
+      ],
+      "health": 1100,
+      "speed": 1.7,
+      "size": 1.0,
+      "aggro_radius": 24.0,
+      "leash_radius": 22.0,
+      "preferred_range": 6.0,
+      "attack": {
+        "range": 15.0,
+        "interval": 4.5,
+        "telegraph": 1.3,
+        "cone_degrees": 70,
+        "wave_speed": 12.0,
+        "damage": 25
+      },
+      "reward_seeds": 2,
+      "reward_cycle_fraction": 0.1,
+      "drops_per_10_percent": 2,
+      "colors": [
+        [
+          0.3,
+          0.35,
+          0.3
+        ],
+        [
+          0.55,
+          0.75,
+          0.85
+        ],
+        [
+          0.9,
+          0.6,
+          0.2
+        ]
+      ],
+      "split": [
+        {
+          "id": "camalote_sucio",
+          "name": "Camalote Sucio",
+          "health": 330,
+          "speed": 2.55,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 15
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.3,
+              0.35,
+              0.3
+            ],
+            [
+              0.55,
+              0.75,
+              0.85
+            ],
+            [
+              0.9,
+              0.6,
+              0.2
+            ]
+          ]
+        },
+        {
+          "id": "bidon_errante",
+          "name": "Bidón Errante",
+          "health": 330,
+          "speed": 2.55,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 15
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.3,
+              0.35,
+              0.3
+            ],
+            [
+              0.55,
+              0.75,
+              0.85
+            ],
+            [
+              0.9,
+              0.6,
+              0.2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marea_negra",
+      "biome": "atlantic_coast",
+      "name": "Marea Negra",
+      "title": "La montaña de basura de la costa",
+      "home": [
+        24,
+        0,
+        -18
+      ],
+      "health": 1400,
+      "speed": 1.8,
+      "size": 1.0,
+      "aggro_radius": 24.0,
+      "leash_radius": 22.0,
+      "preferred_range": 6.0,
+      "attack": {
+        "range": 15.0,
+        "interval": 4.5,
+        "telegraph": 1.3,
+        "cone_degrees": 70,
+        "wave_speed": 12.0,
+        "damage": 28
+      },
+      "reward_seeds": 2,
+      "reward_cycle_fraction": 0.1,
+      "drops_per_10_percent": 2,
+      "colors": [
+        [
+          0.15,
+          0.15,
+          0.18
+        ],
+        [
+          0.3,
+          0.55,
+          0.8
+        ],
+        [
+          0.95,
+          0.95,
+          0.9
+        ]
+      ],
+      "split": [
+        {
+          "id": "red_fantasma",
+          "name": "Red Fantasma",
+          "health": 420,
+          "speed": 2.7,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 17
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.15,
+              0.15,
+              0.18
+            ],
+            [
+              0.3,
+              0.55,
+              0.8
+            ],
+            [
+              0.95,
+              0.95,
+              0.9
+            ]
+          ]
+        },
+        {
+          "id": "tapita_furiosa",
+          "name": "Tapita Furiosa",
+          "health": 420,
+          "speed": 2.7,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 17
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.15,
+              0.15,
+              0.18
+            ],
+            [
+              0.3,
+              0.55,
+              0.8
+            ],
+            [
+              0.95,
+              0.95,
+              0.9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tolvanera",
+      "biome": "grassland",
+      "name": "Tolvanera",
+      "title": "La montaña de basura del pastizal",
+      "home": [
+        26,
+        0,
+        -24
+      ],
+      "health": 1800,
+      "speed": 1.9,
+      "size": 1.0,
+      "aggro_radius": 24.0,
+      "leash_radius": 22.0,
+      "preferred_range": 6.0,
+      "attack": {
+        "range": 15.0,
+        "interval": 4.5,
+        "telegraph": 1.3,
+        "cone_degrees": 70,
+        "wave_speed": 12.0,
+        "damage": 32
+      },
+      "reward_seeds": 2,
+      "reward_cycle_fraction": 0.1,
+      "drops_per_10_percent": 2,
+      "colors": [
+        [
+          0.6,
+          0.5,
+          0.3
+        ],
+        [
+          0.85,
+          0.8,
+          0.55
+        ],
+        [
+          0.4,
+          0.3,
+          0.25
+        ]
+      ],
+      "split": [
+        {
+          "id": "bolsa_voladora",
+          "name": "Bolsa Voladora",
+          "health": 540,
+          "speed": 2.85,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 19
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.6,
+              0.5,
+              0.3
+            ],
+            [
+              0.85,
+              0.8,
+              0.55
+            ],
+            [
+              0.4,
+              0.3,
+              0.25
+            ]
+          ]
+        },
+        {
+          "id": "alambre_suelto",
+          "name": "Alambre Suelto",
+          "health": 540,
+          "speed": 2.85,
+          "size": 0.6,
+          "attack": {
+            "range": 11.0,
+            "interval": 3.5,
+            "telegraph": 1.0,
+            "cone_degrees": 60,
+            "wave_speed": 14.0,
+            "damage": 19
+          },
+          "reward_seeds": 1,
+          "drops_per_10_percent": 1,
+          "colors": [
+            [
+              0.6,
+              0.5,
+              0.3
+            ],
+            [
+              0.85,
+              0.8,
+              0.55
+            ],
+            [
+              0.4,
+              0.3,
+              0.25
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

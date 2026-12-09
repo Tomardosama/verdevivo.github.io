@@ -1,10 +1,335 @@
 {
+  "pricing": "base_cost * growth ^ level",
   "upgrades": [
-    {"id": "speed", "name": "Velocidad", "base_cost": 40, "effect": "Aumenta la velocidad al caminar y correr."},
-    {"id": "capacity", "name": "Capacidad de bolsa", "base_cost": 55, "effect": "Aumenta la bolsa en 2 unidades por nivel."},
-    {"id": "value", "name": "Valor de reciclaje", "base_cost": 70, "effect": "Aumenta el ingreso por residuo."},
-    {"id": "range", "name": "Alcance de recolección", "base_cost": 45, "effect": "Aumenta la distancia de interacción."},
-    {"id": "day", "name": "Duración del turno", "base_cost": 60, "effect": "Añade 30 segundos al turno diurno por nivel."}
-  ],
-  "pricing": "base_cost * (level + 1)"
+    {
+      "id": "speed",
+      "name": "Velocidad",
+      "description": "Caminas y corres más rápido.",
+      "base_cost": 40,
+      "growth": 1.15,
+      "max_level": 15,
+      "effects": [
+        {
+          "stat": "walk_speed",
+          "op": "add",
+          "value": 0.7
+        },
+        {
+          "stat": "sprint_speed",
+          "op": "add",
+          "value": 0.9
+        }
+      ],
+      "display": {
+        "stat": "walk_speed",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m/s"
+      }
+    },
+    {
+      "id": "capacity",
+      "name": "Capacidad de bolsa",
+      "description": "La bolsa carga 2 residuos más por nivel.",
+      "base_cost": 55,
+      "growth": 1.17,
+      "effects": [
+        {
+          "stat": "bag_capacity",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "display": {
+        "stat": "bag_capacity",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " residuos"
+      },
+      "max_level": 40
+    },
+    {
+      "id": "value",
+      "name": "Valor de reciclaje",
+      "description": "Cada depósito vale +10% del valor base por nivel, y cada 25 niveles se duplica. Rinde cada vez menos por peso.",
+      "base_cost": 70,
+      "growth": 1.15,
+      "effects": [
+        {
+          "stat": "value_multiplier",
+          "op": "add",
+          "value": 0.1
+        },
+        {
+          "stat": "value_multiplier",
+          "op": "milestone",
+          "every": 25,
+          "value": 2.0
+        }
+      ],
+      "display": {
+        "stat": "value_multiplier",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "vacuum",
+      "name": "Aspiradora",
+      "description": "Mantén presionado el clic (o RT) para aspirar los residuos que tienes adelante. También daña a las montañas de basura.",
+      "base_cost": 1500,
+      "growth": 1.15,
+      "max_level": 1,
+      "unlock": {
+        "type": "lifetime_trash",
+        "value": 30
+      },
+      "effects": [
+        {
+          "stat": "vacuum_unlocked",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "display": {
+        "stat": "vacuum_unlocked",
+        "format": "toggle"
+      },
+      "purchase_message": "¡Aspiradora lista! Mantén presionado el clic (o RT) para aspirar todo lo que tienes adelante."
+    },
+    {
+      "id": "vacuum_range",
+      "name": "Alcance de aspiración",
+      "description": "La aspiradora llega más lejos: +0,6 m por nivel.",
+      "base_cost": 450,
+      "growth": 1.22,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_radius",
+          "op": "add",
+          "value": 0.6
+        }
+      ],
+      "display": {
+        "stat": "vacuum_radius",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "vacuum_power",
+      "name": "Fuerza de succión",
+      "description": "Aspira más residuos por segundo y le hace más daño a la basura viva: +25% por nivel.",
+      "base_cost": 550,
+      "growth": 1.24,
+      "max_level": 20,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_power",
+          "op": "add",
+          "value": 0.25
+        }
+      ],
+      "display": {
+        "stat": "vacuum_power",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "vacuum_battery",
+      "name": "Batería ampliada",
+      "description": "Celdas más grandes: la aspiradora funciona más tiempo antes de quedarse sin carga.",
+      "base_cost": 650,
+      "growth": 1.25,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_battery",
+          "op": "add",
+          "value": 10
+        }
+      ],
+      "display": {
+        "stat": "vacuum_battery",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s de batería"
+      }
+    },
+    {
+      "id": "vacuum_recharge",
+      "name": "Paneles solares",
+      "description": "Paneles más eficientes: la batería de la aspiradora se recarga más rápido con el sol.",
+      "base_cost": 700,
+      "growth": 1.26,
+      "max_level": 15,
+      "unlock": {
+        "type": "purchasable_level",
+        "id": "vacuum",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "vacuum_recharge",
+          "op": "percent",
+          "value": 0.2
+        }
+      ],
+      "display": {
+        "stat": "vacuum_recharge",
+        "decimals": 2,
+        "prefix": "",
+        "suffix": " s/s de recarga"
+      }
+    },
+    {
+      "id": "respawn",
+      "name": "Red de avisos",
+      "description": "Vecinos y guardaparques avisan dónde hay basura escondida: los residuos nuevos aparecen más seguido y el bioma se completa antes.",
+      "base_cost": 400,
+      "growth": 1.35,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "respawn_speed",
+          "op": "percent",
+          "value": 0.06
+        }
+      ],
+      "display": {
+        "stat": "respawn_speed",
+        "decimals": 2,
+        "prefix": "×",
+        "suffix": " reaparición"
+      }
+    },
+    {
+      "id": "combo_window",
+      "name": "Ritmo de combo",
+      "description": "Más tiempo entre una recogida y la siguiente para no perder el combo.",
+      "base_cost": 120,
+      "growth": 1.22,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "combo_window",
+          "op": "add",
+          "value": 0.5
+        }
+      ],
+      "display": {
+        "stat": "combo_window",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " s de combo"
+      }
+    },
+    {
+      "id": "range",
+      "name": "Alcance de recolección",
+      "description": "Recoges residuos desde más lejos.",
+      "base_cost": 45,
+      "growth": 1.14,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "interaction_range",
+          "op": "add",
+          "value": 1.0
+        }
+      ],
+      "display": {
+        "stat": "interaction_range",
+        "decimals": 1,
+        "prefix": "",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "day",
+      "name": "Duración del turno",
+      "description": "Añade 30 segundos al día por nivel.",
+      "base_cost": 60,
+      "growth": 1.16,
+      "max_level": 10,
+      "effects": [
+        {
+          "stat": "day_duration",
+          "op": "add",
+          "value": 30
+        }
+      ],
+      "display": {
+        "stat": "day_duration",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " s"
+      }
+    },
+    {
+      "id": "offline",
+      "name": "Bitácora de campo",
+      "description": "La automatización trabaja 1 hora más mientras no estás.",
+      "base_cost": 300,
+      "growth": 1.18,
+      "max_level": 16,
+      "effects": [
+        {
+          "stat": "offline_cap_hours",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "display": {
+        "stat": "offline_cap_hours",
+        "decimals": 0,
+        "prefix": "",
+        "suffix": " h"
+      }
+    },
+    {
+      "id": "fruit_duration",
+      "name": "Frutas maduras",
+      "description": "Los efectos de las frutas duran más. Al máximo duran 2 días completos (día y noche), así que se juntan los de las frutas de dos días seguidos.",
+      "base_cost": 400,
+      "growth": 1.3,
+      "max_level": 10,
+      "unlock": {
+        "type": "talent",
+        "id": "cesta_frutas",
+        "value": 1
+      },
+      "effects": [
+        {
+          "stat": "fruit_days",
+          "op": "add",
+          "value": 0.185
+        }
+      ],
+      "display": {
+        "stat": "fruit_days",
+        "format": "days"
+      }
+    }
+  ]
 }

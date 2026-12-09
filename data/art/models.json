@@ -1,0 +1,52 @@
+{
+  "_comment": "Escenas (.tscn/.glb) que reemplazan a las primitivas. Si la ruta no existe se usan las primitivas. Ver docs/ASSETS_NEEDED.md.",
+  "species": {},
+  "archetypes": {
+    "bird": "res://assets/models/fauna/bird.glb",
+    "owl": "res://assets/models/fauna/owl.glb",
+    "bat": "res://assets/models/fauna/bat.glb",
+    "fox": "res://assets/models/fauna/fox.glb",
+    "deer": "res://assets/models/fauna/deer.glb",
+    "skunk": "res://assets/models/fauna/skunk.glb",
+    "quadruped": "res://assets/models/fauna/quadruped.glb",
+    "wader": "res://assets/models/fauna/wader.glb",
+    "swan": "res://assets/models/fauna/swan.glb",
+    "reptile": "res://assets/models/fauna/reptile.glb",
+    "turtle": "res://assets/models/fauna/turtle.glb",
+    "frog": "res://assets/models/fauna/frog.glb",
+    "seal": "res://assets/models/fauna/seal.glb",
+    "cetacean": "res://assets/models/fauna/cetacean.glb",
+    "penguin": "res://assets/models/fauna/penguin.glb",
+    "crab": "res://assets/models/fauna/crab.glb",
+    "armadillo": "res://assets/models/fauna/armadillo.glb"
+  },
+  "vegetation": {
+    "broadleaf": "res://assets/models/vegetation/native_tree.glb",
+    "reeds": "res://assets/models/vegetation/reeds.glb",
+    "palms": "res://assets/models/vegetation/butia_palm.glb",
+    "shrubs": "res://assets/models/vegetation/espinillo.glb"
+  },
+  "waste": {
+    "plastic_bottle": "res://assets/models/waste/plastic_bottle.glb",
+    "aluminum_can": "res://assets/models/waste/aluminum_can.glb",
+    "paper": "res://assets/models/waste/paper.glb",
+    "glass": "res://assets/models/waste/glass.glb",
+    "battery": "res://assets/models/waste/battery.glb",
+    "oil_drum": "res://assets/models/waste/oil_drum.glb",
+    "plastic_bag": "res://assets/models/waste/plastic_bag.glb",
+    "fishing_net": "res://assets/models/waste/fishing_net.glb",
+    "rope": "res://assets/models/waste/rope.glb",
+    "cigarette_butts": "res://assets/models/waste/cigarette_butts.glb",
+    "rusty_wire": "res://assets/models/waste/rusty_wire.glb",
+    "tire": "res://assets/models/waste/tire.glb"
+  },
+  "props": {
+    "station": "res://assets/models/props/recycling_station.glb",
+    "volunteer": "res://assets/models/props/volunteer.glb",
+    "drone": "res://assets/models/props/drone.glb",
+    "compost_bin": "res://assets/models/props/compost_bin.glb"
+  },
+  "buildings": {
+    "purifier": "res://assets/models/buildings/stream_purifier.glb"
+  }
+}

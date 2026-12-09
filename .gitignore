@@ -3,8 +3,15 @@
 .import/
 .export/
 export.cfg
-export_presets.cfg
+# export_presets.cfg se versiona: las claves de firma van en .godot/export_credentials.cfg
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Override local de configuracion (validacion estricta)
+override.cfg
+
+# Builds exportados y archivos de Steam locales
+build/
+steam_appid.txt

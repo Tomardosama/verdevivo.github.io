@@ -1,0 +1,41 @@
+// Rich Presence de TRush: subir en Steamworks > Comunidad > Rich Presence.
+// Generado por tools/steam_export.py. Claves que envía el juego: steam_display, biome, percent y status.
+"lang"
+{
+	"english"
+	{
+		"tokens"
+		{
+			"#Status_Menu"	"In the menu"
+			"#Status_Playing"	"Restoring {#Biome_%biome%} · %percent% % restored"
+			"#Biome_temperate_forest"	"Temperate forest"
+			"#Biome_wetland"	"Wetland · Eastern marshes"
+			"#Biome_atlantic_coast"	"Atlantic coast"
+			"#Biome_grassland"	"Grasslands and ravines"
+		}
+	}
+	"spanish"
+	{
+		"tokens"
+		{
+			"#Status_Menu"	"En el menú"
+			"#Status_Playing"	"Restaurando {#Biome_%biome%} · %percent% % restaurado"
+			"#Biome_temperate_forest"	"Bosque templado"
+			"#Biome_wetland"	"Humedal · Bañados del Este"
+			"#Biome_atlantic_coast"	"Costa atlántica"
+			"#Biome_grassland"	"Pastizal y quebradas"
+		}
+	}
+	"latam"
+	{
+		"tokens"
+		{
+			"#Status_Menu"	"En el menú"
+			"#Status_Playing"	"Restaurando {#Biome_%biome%} · %percent% % restaurado"
+			"#Biome_temperate_forest"	"Bosque templado"
+			"#Biome_wetland"	"Humedal · Bañados del Este"
+			"#Biome_atlantic_coast"	"Costa atlántica"
+			"#Biome_grassland"	"Pastizal y quebradas"
+		}
+	}
+}

@@ -1,0 +1,69 @@
+{
+  "buildings": [
+    {
+      "id": "purifier",
+      "name": "Depuradora del arroyo",
+      "description": "Filtra el agua de la orilla: da ingreso constante, mejora el ingreso por restauración y junta sola los residuos que tiene cerca.",
+      "max_per_biome": 4,
+      "base_cost": 2000,
+      "cost_growth": 2.2,
+      "upgrade_base_cost": 1500,
+      "upgrade_growth": 1.65,
+      "max_level": 10,
+      "unlock": {
+        "type": "restoration_percent",
+        "value": 35
+      },
+      "placement": {
+        "max_water_distance": 7.0,
+        "min_station_distance": 9.0,
+        "min_building_distance": 6.0,
+        "min_tree_distance": 2.2,
+        "map_margin": 4.0,
+        "footprint_radius": 1.6,
+        "min_reach": 6.5,
+        "max_reach": 16.0,
+        "needs_water": true
+      },
+      "income_per_level": 3.0,
+      "passive_bonus_per_level": 0.02,
+      "collect": {
+        "interval_seconds": 5.0,
+        "radius": 9.0,
+        "items_base": 1,
+        "levels_per_extra_item": 3,
+        "value_factor": 0.8
+      },
+      "kind": "purifier"
+    },
+    {
+      "id": "fruit_basket",
+      "kind": "basket",
+      "name": "Cesta de frutas",
+      "description": "Tiene 3 frutas nativas: acércate, presiona E y elige una. Cada fruta da un efecto distinto por un rato; las frutas vuelven a crecer solas.",
+      "max_per_biome": 1,
+      "base_cost": 0,
+      "cost_growth": 1.0,
+      "upgrade_base_cost": 0,
+      "upgrade_growth": 1.0,
+      "max_level": 1,
+      "unlock": {
+        "type": "talent",
+        "id": "cesta_frutas",
+        "value": 1
+      },
+      "placement": {
+        "needs_water": false,
+        "min_station_distance": 6.0,
+        "min_building_distance": 5.0,
+        "min_tree_distance": 1.5,
+        "map_margin": 4.0,
+        "footprint_radius": 0.9,
+        "min_reach": 3.5,
+        "max_reach": 10.0
+      },
+      "income_per_level": 0.0,
+      "passive_bonus_per_level": 0.0
+    }
+  ]
+}

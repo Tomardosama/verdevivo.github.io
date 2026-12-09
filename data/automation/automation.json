@@ -1,0 +1,66 @@
+{
+  "automation": [
+    {
+      "id": "volunteers",
+      "name": "Voluntarios",
+      "description": "Vecinos que recorren el bosque, juntan residuos y los llevan a la estación.",
+      "kind": "helper",
+      "base_cost": 150,
+      "growth": 1.2,
+      "max_level": 20,
+      "unlock": {
+        "type": "lifetime_money",
+        "value": 0
+      },
+      "helper": {
+        "speed": 2.4,
+        "capacity": 2,
+        "value_factor": 0.75,
+        "pickup_seconds": 0.8,
+        "flying": false,
+        "fly_height": 0.0,
+        "estimated_trip_seconds": 32
+      }
+    },
+    {
+      "id": "drones",
+      "name": "Drones de recolección",
+      "description": "Vuelan rápido entre los árboles y cargan más residuos por viaje.",
+      "kind": "helper",
+      "base_cost": 2500,
+      "growth": 1.18,
+      "max_level": 12,
+      "unlock": {
+        "type": "restoration_percent",
+        "value": 50
+      },
+      "helper": {
+        "speed": 6.5,
+        "capacity": 3,
+        "value_factor": 0.85,
+        "pickup_seconds": 0.4,
+        "flying": true,
+        "fly_height": 3.2,
+        "estimated_trip_seconds": 15
+      }
+    },
+    {
+      "id": "compost",
+      "name": "Compostadora",
+      "description": "La compostera está al lado de la estación. Cada residuo que reciclas suma 1 de material; la compostadora lo convierte en abono y lo vende sola. Más nivel = vende más rápido.",
+      "kind": "processor",
+      "base_cost": 400,
+      "growth": 1.2,
+      "unlock": {
+        "type": "lifetime_trash",
+        "value": 20
+      },
+      "processor": {
+        "units_per_second_per_level": 0.05,
+        "value_per_unit": 3,
+        "stock_cap": 250
+      },
+      "max_level": 20
+    }
+  ]
+}

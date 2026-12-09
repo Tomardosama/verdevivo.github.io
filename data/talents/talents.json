@@ -1,0 +1,498 @@
+{
+  "branches": [
+    {
+      "id": "recoleccion",
+      "name": "Recolección"
+    },
+    {
+      "id": "comunidad",
+      "name": "Comunidad"
+    },
+    {
+      "id": "ecosistema",
+      "name": "Ecosistema"
+    }
+  ],
+  "talents": [
+    {
+      "id": "manos_agiles",
+      "name": "Manos ágiles",
+      "description": "+10% de ingresos por reciclaje por rango.",
+      "branch": "recoleccion",
+      "tier": 1,
+      "costs": [
+        1,
+        2,
+        3
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "value_multiplier",
+          "op": "percent",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "zancadas",
+      "name": "Zancadas",
+      "description": "+0.8 m/s al caminar y +1 m/s al correr por rango.",
+      "branch": "recoleccion",
+      "tier": 2,
+      "costs": [
+        1,
+        2
+      ],
+      "requires": [
+        "manos_agiles"
+      ],
+      "effects": [
+        {
+          "stat": "walk_speed",
+          "op": "add",
+          "value": 0.8
+        },
+        {
+          "stat": "sprint_speed",
+          "op": "add",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "id": "mochila_lona",
+      "name": "Mochila de lona",
+      "description": "+3 de capacidad de bolsa por rango.",
+      "branch": "recoleccion",
+      "tier": 2,
+      "costs": [
+        2,
+        3,
+        4
+      ],
+      "requires": [
+        "manos_agiles"
+      ],
+      "effects": [
+        {
+          "stat": "bag_capacity",
+          "op": "add",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "brazo_largo",
+      "name": "Brazo largo",
+      "description": "+2 m de alcance de recolección.",
+      "branch": "recoleccion",
+      "tier": 3,
+      "costs": [
+        2
+      ],
+      "requires": [
+        "zancadas"
+      ],
+      "effects": [
+        {
+          "stat": "interaction_range",
+          "op": "add",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "id": "salto_de_tero",
+      "name": "Salto de tero",
+      "description": "Doble salto: presiona saltar de nuevo en el aire. Sirve para esquivar mejor las ondas de los jefes.",
+      "branch": "recoleccion",
+      "tier": 3,
+      "costs": [
+        4
+      ],
+      "requires": [
+        "zancadas"
+      ],
+      "effects": [
+        {
+          "stat": "air_jumps",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "ojo_entrenado",
+      "name": "Ojo entrenado",
+      "description": "Residuos raros un 50% más frecuentes.",
+      "branch": "recoleccion",
+      "tier": 3,
+      "costs": [
+        3
+      ],
+      "requires": [
+        "mochila_lona"
+      ],
+      "effects": [
+        {
+          "stat": "rare_chance_multiplier",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "racha",
+      "name": "Racha",
+      "description": "El tope del combo sube ×0.5 por rango.",
+      "branch": "recoleccion",
+      "tier": 4,
+      "costs": [
+        3,
+        4
+      ],
+      "requires": [
+        "brazo_largo"
+      ],
+      "effects": [
+        {
+          "stat": "combo_max_multiplier",
+          "op": "add",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "golpe_suerte",
+      "name": "Golpe de suerte",
+      "description": "+4% de probabilidad de crítico por rango.",
+      "branch": "recoleccion",
+      "tier": 4,
+      "costs": [
+        3,
+        5
+      ],
+      "requires": [
+        "ojo_entrenado"
+      ],
+      "effects": [
+        {
+          "stat": "critical_chance",
+          "op": "add",
+          "value": 0.04
+        }
+      ]
+    },
+    {
+      "id": "linterna",
+      "name": "Linterna de guardaparque",
+      "description": "De noche se prende sola (L la apaga). Cada rango ilumina más lejos, con un haz más ancho y más fuerte.",
+      "branch": "recoleccion",
+      "tier": 1,
+      "costs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "flashlight_level",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "convocatoria",
+      "name": "Convocatoria",
+      "description": "Empiezas cada ciclo con 2 voluntarios más por rango.",
+      "branch": "comunidad",
+      "tier": 1,
+      "costs": [
+        1,
+        2,
+        3
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "starting_volunteers",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "capital_semilla",
+      "name": "Capital semilla",
+      "description": "Empiezas cada ciclo con $250 más por rango.",
+      "branch": "comunidad",
+      "tier": 1,
+      "costs": [
+        1,
+        1,
+        2
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "starting_money",
+          "op": "add",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "cesta_frutas",
+      "name": "Cesta de frutas",
+      "description": "Puedes construir una cesta con frutas nativas (gratis, una por bioma). Cada fruta da un efecto temporal distinto.",
+      "branch": "comunidad",
+      "tier": 1,
+      "costs": [
+        3
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "fruit_basket",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "botas_trabajo",
+      "name": "Botas de trabajo",
+      "description": "Ayudantes un 20% más rápidos por rango.",
+      "branch": "comunidad",
+      "tier": 2,
+      "costs": [
+        2,
+        3,
+        4
+      ],
+      "requires": [
+        "convocatoria"
+      ],
+      "effects": [
+        {
+          "stat": "helper_speed_multiplier",
+          "op": "percent",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "abono_rico",
+      "name": "Abono rico",
+      "description": "El compost vale un 50% más por rango.",
+      "branch": "comunidad",
+      "tier": 2,
+      "costs": [
+        2,
+        3
+      ],
+      "requires": [
+        "capital_semilla"
+      ],
+      "effects": [
+        {
+          "stat": "compost_value_multiplier",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "bolsas_grandes",
+      "name": "Bolsas grandes",
+      "description": "Cada ayudante carga 1 residuo más por rango.",
+      "branch": "comunidad",
+      "tier": 3,
+      "costs": [
+        3,
+        5
+      ],
+      "requires": [
+        "botas_trabajo"
+      ],
+      "effects": [
+        {
+          "stat": "helper_capacity_bonus",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "turnos_nocturnos",
+      "name": "Turnos nocturnos",
+      "description": "+10% de eficiencia offline por rango.",
+      "branch": "comunidad",
+      "tier": 3,
+      "costs": [
+        2,
+        3
+      ],
+      "requires": [
+        "abono_rico"
+      ],
+      "effects": [
+        {
+          "stat": "offline_efficiency",
+          "op": "add",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "bitacora_compartida",
+      "name": "Bitácora compartida",
+      "description": "+4 h de tope offline por rango.",
+      "branch": "comunidad",
+      "tier": 4,
+      "costs": [
+        3,
+        4
+      ],
+      "requires": [
+        "turnos_nocturnos"
+      ],
+      "effects": [
+        {
+          "stat": "offline_cap_hours",
+          "op": "add",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "ecoturismo",
+      "name": "Ecoturismo",
+      "description": "+25% de ingreso por restauración por rango.",
+      "branch": "ecosistema",
+      "tier": 1,
+      "costs": [
+        1,
+        2,
+        3
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "stat": "passive_multiplier",
+          "op": "percent",
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "id": "semillero",
+      "name": "Semillero",
+      "description": "+20% de Semillas al renacer por rango.",
+      "branch": "ecosistema",
+      "tier": 2,
+      "costs": [
+        2,
+        3,
+        4
+      ],
+      "requires": [
+        "ecoturismo"
+      ],
+      "effects": [
+        {
+          "stat": "seed_multiplier",
+          "op": "percent",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "vivero",
+      "name": "Vivero",
+      "description": "Plantar árboles cuesta un 20% menos por rango.",
+      "branch": "ecosistema",
+      "tier": 2,
+      "costs": [
+        1,
+        2
+      ],
+      "requires": [
+        "ecoturismo"
+      ],
+      "effects": [
+        {
+          "stat": "tree_cost_multiplier",
+          "op": "mult",
+          "value": 0.8
+        }
+      ]
+    },
+    {
+      "id": "patrulla_nocturna",
+      "name": "Patrulla nocturna",
+      "description": "Residuos nocturnos un 50% más frecuentes.",
+      "branch": "ecosistema",
+      "tier": 3,
+      "costs": [
+        2
+      ],
+      "requires": [
+        "vivero"
+      ],
+      "effects": [
+        {
+          "stat": "night_waste_multiplier",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "corredor_biologico",
+      "name": "Corredor biológico",
+      "description": "Empiezas cada ciclo con todas las zonas abiertas.",
+      "branch": "ecosistema",
+      "tier": 3,
+      "costs": [
+        4
+      ],
+      "requires": [
+        "semillero"
+      ],
+      "effects": [
+        {
+          "stat": "start_zones_open",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "red_guardaparques",
+      "name": "Red de guardaparques",
+      "description": "Los bonos de las especies fotografiadas valen un 50% más.",
+      "branch": "ecosistema",
+      "tier": 4,
+      "costs": [
+        5
+      ],
+      "requires": [
+        "corredor_biologico",
+        "patrulla_nocturna"
+      ],
+      "effects": [
+        {
+          "stat": "species_bonus_multiplier",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    }
+  ]
+}

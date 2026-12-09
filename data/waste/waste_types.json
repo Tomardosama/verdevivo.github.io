@@ -1,0 +1,261 @@
+{
+  "waste_types": [
+    {
+      "id": "plastic_bottle",
+      "name": "Botella plástica",
+      "reward": 5,
+      "bag_space": 1,
+      "color": [
+        0.2,
+        0.55,
+        0.72
+      ],
+      "metallic": 0.08,
+      "roughness": 0.72,
+      "mesh": {
+        "type": "bottle",
+        "radius": 0.08,
+        "height": 0.42,
+        "crush": 0.75
+      },
+      "light": true
+    },
+    {
+      "id": "aluminum_can",
+      "name": "Lata de aluminio",
+      "reward": 8,
+      "bag_space": 1,
+      "color": [
+        0.72,
+        0.76,
+        0.78
+      ],
+      "metallic": 0.48,
+      "roughness": 0.72,
+      "mesh": {
+        "type": "can",
+        "radius": 0.075,
+        "height": 0.24
+      },
+      "light": false
+    },
+    {
+      "id": "paper",
+      "name": "Papel y cartón",
+      "reward": 6,
+      "bag_space": 1,
+      "color": [
+        0.72,
+        0.57,
+        0.32
+      ],
+      "metallic": 0.08,
+      "roughness": 0.72,
+      "mesh": {
+        "type": "box",
+        "size": [
+          0.34,
+          0.035,
+          0.27
+        ],
+        "offset_y": 0.05
+      },
+      "light": true
+    },
+    {
+      "id": "glass",
+      "name": "Envase de vidrio",
+      "reward": 12,
+      "bag_space": 1,
+      "color": [
+        0.25,
+        0.62,
+        0.48
+      ],
+      "metallic": 0.08,
+      "roughness": 0.38,
+      "mesh": {
+        "type": "bottle",
+        "radius": 0.085,
+        "height": 0.4,
+        "crush": 1.0
+      },
+      "light": false
+    },
+    {
+      "id": "battery",
+      "name": "Pila usada",
+      "reward": 20,
+      "bag_space": 1,
+      "night_only": true,
+      "color": [
+        0.85,
+        0.7,
+        0.2
+      ],
+      "emission": [
+        1.0,
+        0.75,
+        0.2
+      ],
+      "emission_energy": 1.6,
+      "metallic": 0.5,
+      "roughness": 0.4,
+      "mesh": {
+        "type": "can",
+        "radius": 0.05,
+        "height": 0.16
+      },
+      "light": false
+    },
+    {
+      "id": "oil_drum",
+      "name": "Bidón de aceite",
+      "reward": 30,
+      "bag_space": 1,
+      "night_only": true,
+      "color": [
+        0.16,
+        0.18,
+        0.2
+      ],
+      "emission": [
+        0.3,
+        0.95,
+        0.6
+      ],
+      "emission_energy": 1.2,
+      "metallic": 0.3,
+      "roughness": 0.6,
+      "mesh": {
+        "type": "box",
+        "size": [
+          0.3,
+          0.4,
+          0.22
+        ]
+      },
+      "light": false
+    },
+    {
+      "id": "plastic_bag",
+      "name": "Bolsa de nailon",
+      "reward": 4,
+      "bag_space": 1,
+      "light": true,
+      "color": [
+        0.92,
+        0.92,
+        0.95
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "mesh": {
+        "type": "box",
+        "size": [
+          0.36,
+          0.04,
+          0.3
+        ],
+        "offset_y": 0.05
+      }
+    },
+    {
+      "id": "fishing_net",
+      "name": "Red de pesca",
+      "reward": 14,
+      "bag_space": 1,
+      "light": false,
+      "color": [
+        0.25,
+        0.55,
+        0.45
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "mesh": {
+        "type": "box",
+        "size": [
+          0.5,
+          0.08,
+          0.4
+        ],
+        "offset_y": 0.06
+      }
+    },
+    {
+      "id": "rope",
+      "name": "Cabo de nailon",
+      "reward": 10,
+      "bag_space": 1,
+      "light": false,
+      "color": [
+        0.95,
+        0.55,
+        0.15
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "mesh": {
+        "type": "cylinder",
+        "top_radius": 0.05,
+        "bottom_radius": 0.05,
+        "height": 0.6
+      }
+    },
+    {
+      "id": "cigarette_butts",
+      "name": "Colillas de cigarro",
+      "reward": 7,
+      "bag_space": 1,
+      "light": true,
+      "color": [
+        0.95,
+        0.88,
+        0.7
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "mesh": {
+        "type": "butts"
+      }
+    },
+    {
+      "id": "rusty_wire",
+      "name": "Alambre oxidado",
+      "reward": 16,
+      "bag_space": 1,
+      "light": false,
+      "color": [
+        0.55,
+        0.3,
+        0.15
+      ],
+      "metallic": 0.7,
+      "roughness": 0.6,
+      "mesh": {
+        "type": "coil",
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "tire",
+      "name": "Neumático",
+      "reward": 24,
+      "bag_space": 2,
+      "light": false,
+      "color": [
+        0.08,
+        0.08,
+        0.09
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "mesh": {
+        "type": "tire",
+        "inner_radius": 0.2,
+        "outer_radius": 0.36
+      }
+    }
+  ]
+}

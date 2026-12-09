@@ -1,0 +1,29 @@
+{
+  "_comment": "Aspecto de la aspiradora según el nivel de sus mejoras. Cada parte usa el tramo con el 'level' más alto que ya alcanzó su mejora. tube → Alcance de aspiración (cada 3 niveles); nozzle → Fuerza de succión (cada 4 niveles). Colores RGB 0–1; *_glow es la intensidad de brillo (0 = sin brillo). Si data/art/models.json define props.vacuum, se usa ese modelo y esto no se dibuja.",
+  "parts": [
+    {
+      "part": "tube",
+      "upgrade": "vacuum_range",
+      "tiers": [
+        {"level": 0, "name": "Manguera de jardín", "color": [0.25, 0.6, 0.45], "metallic": 0.0, "roughness": 0.6, "radius": 0.055, "segments": 1, "bands": 0},
+        {"level": 3, "name": "Tubo reforzado", "color": [0.18, 0.55, 0.6], "metallic": 0.1, "roughness": 0.45, "radius": 0.057, "segments": 1, "bands": 2, "band_color": [0.12, 0.14, 0.15]},
+        {"level": 6, "name": "Tubo telescópico", "color": [0.62, 0.66, 0.7], "metallic": 0.8, "roughness": 0.3, "radius": 0.06, "segments": 2, "bands": 2, "band_color": [0.95, 0.6, 0.15]},
+        {"level": 9, "name": "Tubo de aluminio anodizado", "color": [0.2, 0.42, 0.85], "metallic": 0.85, "roughness": 0.25, "radius": 0.062, "segments": 3, "bands": 3, "band_color": [0.9, 0.9, 0.95], "stripe": [1.0, 0.85, 0.3]},
+        {"level": 12, "name": "Tubo de fibra de carbono", "color": [0.09, 0.1, 0.12], "metallic": 0.3, "roughness": 0.35, "radius": 0.064, "segments": 3, "bands": 3, "band_color": [0.3, 0.95, 1.0], "band_glow": 2.0, "stripe": [0.3, 0.95, 1.0], "stripe_glow": 1.5},
+        {"level": 15, "name": "Tubo solar de restauración", "color": [0.95, 0.95, 0.92], "metallic": 0.4, "roughness": 0.2, "radius": 0.066, "segments": 3, "bands": 4, "band_color": [1.0, 0.8, 0.25], "stripe": [0.4, 1.0, 0.5], "stripe_glow": 2.2, "solar_panel": true}
+      ]
+    },
+    {
+      "part": "nozzle",
+      "upgrade": "vacuum_power",
+      "tiers": [
+        {"level": 0, "name": "Boquilla básica", "color": [0.95, 0.78, 0.25], "metallic": 0.0, "roughness": 0.5, "length": 0.14, "flare": 0.12, "particle_color": [0.85, 0.95, 0.8]},
+        {"level": 4, "name": "Boquilla ancha", "color": [1.0, 0.55, 0.2], "metallic": 0.1, "roughness": 0.45, "length": 0.15, "flare": 0.135, "rim_color": [0.2, 0.2, 0.22], "particle_color": [1.0, 0.85, 0.6]},
+        {"level": 8, "name": "Boquilla con aletas", "color": [0.85, 0.22, 0.2], "metallic": 0.2, "roughness": 0.4, "length": 0.16, "flare": 0.145, "rim_color": [0.95, 0.95, 0.95], "vanes": 4, "particle_color": [1.0, 0.75, 0.6]},
+        {"level": 12, "name": "Boquilla turbo", "color": [0.45, 0.3, 0.75], "metallic": 0.7, "roughness": 0.3, "length": 0.17, "flare": 0.155, "rim_color": [0.8, 0.8, 0.85], "vanes": 6, "fan_color": [0.9, 0.9, 0.95], "particle_color": [0.8, 0.7, 1.0]},
+        {"level": 16, "name": "Boquilla de plasma", "color": [0.75, 0.78, 0.82], "metallic": 0.95, "roughness": 0.15, "length": 0.18, "flare": 0.165, "rim_color": [0.3, 0.9, 1.0], "rim_glow": 2.5, "vanes": 6, "fan_color": [0.3, 0.9, 1.0], "fan_glow": 1.5, "particle_color": [0.5, 0.95, 1.0]},
+        {"level": 20, "name": "Boquilla ciclón", "color": [1.0, 0.78, 0.3], "metallic": 0.9, "roughness": 0.2, "length": 0.19, "flare": 0.175, "rim_color": [0.4, 1.0, 0.55], "rim_glow": 3.0, "vanes": 8, "fan_color": [0.4, 1.0, 0.55], "fan_glow": 2.0, "inner_cone": [0.15, 0.35, 0.2], "particle_color": [0.6, 1.0, 0.6]}
+      ]
+    }
+  ]
+}

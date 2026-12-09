@@ -1,0 +1,30 @@
+{
+  "steps": [
+    {
+      "id": "move",
+      "text": "Mueve el mouse para mirar y camina con WASD (Shift para correr).",
+      "trigger": "moved"
+    },
+    {
+      "id": "collect",
+      "text": "Apunta con la mira a un residuo y haz clic para meterlo en la bolsa.",
+      "trigger": "collected"
+    },
+    {
+      "id": "deposit",
+      "text": "Vuelve a la estación del centro y presiona E para reciclar y cobrar.",
+      "trigger": "deposited"
+    },
+    {
+      "id": "shop",
+      "text": "Presiona Tab (o clic derecho) para usar el mouse y compra una mejora en la tienda.",
+      "trigger": "bought"
+    },
+    {
+      "id": "done",
+      "text": "¡Listo! Sigue las misiones de arriba a la izquierda. Con F sacas fotos a la fauna.",
+      "trigger": "timer",
+      "seconds": 8
+    }
+  ]
+}

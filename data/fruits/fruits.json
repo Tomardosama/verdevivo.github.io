@@ -1,0 +1,121 @@
+{
+  "_comment": "Cesta de frutas (talento cesta_frutas → construcción fruit_basket). Trae 'slots' frutas al construirla y en cada amanecer; se elige una por día y las demás se pierden. Cada fruta da un efecto temporal; la duración es el stat fruit_duration (mejora «Frutas maduras»).",
+  "basket": {
+    "slots": 3,
+    "interact_radius": 3.6
+  },
+  "fruits": [
+    {
+      "id": "butia",
+      "name": "Butiá",
+      "color": [
+        1.0,
+        0.62,
+        0.15
+      ],
+      "effect_text": "+35% velocidad al caminar y correr",
+      "effects": [
+        {
+          "stat": "walk_speed",
+          "op": "percent",
+          "value": 0.35
+        },
+        {
+          "stat": "sprint_speed",
+          "op": "percent",
+          "value": 0.35
+        }
+      ]
+    },
+    {
+      "id": "pitanga",
+      "name": "Pitanga",
+      "color": [
+        0.86,
+        0.12,
+        0.14
+      ],
+      "effect_text": "+50% de valor al reciclar",
+      "effects": [
+        {
+          "stat": "value_multiplier",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "araza",
+      "name": "Arazá",
+      "color": [
+        0.96,
+        0.86,
+        0.22
+      ],
+      "effect_text": "Aspiradora +50% de fuerza y +30% de alcance",
+      "effects": [
+        {
+          "stat": "vacuum_power",
+          "op": "percent",
+          "value": 0.5
+        },
+        {
+          "stat": "vacuum_radius",
+          "op": "percent",
+          "value": 0.3
+        }
+      ]
+    },
+    {
+      "id": "guayabo",
+      "name": "Guayabo del país",
+      "color": [
+        0.42,
+        0.66,
+        0.28
+      ],
+      "effect_text": "Bolsa +50% de capacidad",
+      "effects": [
+        {
+          "stat": "bag_capacity",
+          "op": "percent",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "mburucuya",
+      "name": "Mburucuyá",
+      "color": [
+        0.55,
+        0.24,
+        0.6
+      ],
+      "effect_text": "+10% de probabilidad de crítico",
+      "effects": [
+        {
+          "stat": "critical_chance",
+          "op": "add",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "ubajay",
+      "name": "Ubajay",
+      "color": [
+        0.98,
+        0.5,
+        0.12
+      ],
+      "effect_text": "Voluntarios y drones +40% más rápidos",
+      "effects": [
+        {
+          "stat": "helper_speed_multiplier",
+          "op": "percent",
+          "value": 0.4
+        }
+      ]
+    }
+  ]
+}

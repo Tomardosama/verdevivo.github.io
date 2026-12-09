@@ -1,0 +1,129 @@
+{
+  "base_stats": {
+    "walk_speed": 5.0,
+    "sprint_speed": 8.0,
+    "jump_velocity": 5.0,
+    "air_jumps": 0,
+    "vacuum_unlocked": 0,
+    "vacuum_radius": 4.5,
+    "vacuum_power": 1.0,
+    "bag_capacity": 5,
+    "interaction_range": 5.0,
+    "value_multiplier": 1.0,
+    "day_duration": 210,
+    "night_duration": 90,
+    "offline_cap_hours": 8,
+    "critical_chance": 0.08,
+    "critical_multiplier": 3.0,
+    "combo_max_multiplier": 2.0,
+    "rare_chance_multiplier": 1.0,
+    "night_waste_multiplier": 1.0,
+    "helper_speed_multiplier": 1.0,
+    "helper_capacity_bonus": 0,
+    "compost_value_multiplier": 1.0,
+    "offline_efficiency": 0.8,
+    "passive_multiplier": 1.0,
+    "tree_cost_multiplier": 1.0,
+    "starting_money": 0,
+    "starting_volunteers": 0,
+    "start_zones_open": 0,
+    "seed_multiplier": 1.0,
+    "species_bonus_multiplier": 1.0,
+    "flashlight_level": 0,
+    "respawn_speed": 1.0,
+    "_fruit_days_comment": "Duración del efecto de una fruta en días completos (día + noche con las mejoras actuales). 0.15 días = 45 s con el día base de 300 s.",
+    "fruit_days": 0.15,
+    "fruit_basket": 0,
+    "combo_window": 3.5,
+    "vacuum_battery": 25,
+    "vacuum_recharge": 0.45
+  },
+  "station": {
+    "deposit_radius": 3.5
+  },
+  "save": {
+    "autosave_interval": 30
+  },
+  "buy_modes": [
+    1,
+    10,
+    -1
+  ],
+  "passive_income": {
+    "per_restoration_percent": 0.1,
+    "bonus_per_planted_tree": 0.03,
+    "tick_seconds": 1.0
+  },
+  "offline": {
+    "min_seconds": 60
+  },
+  "lighting": {
+    "_comment": "Noche oscura: sin linterna se ve poco más que las siluetas y los residuos que brillan. dusk/dawn_fraction = parte final del día/noche que se usa para la transición.",
+    "night_sun_energy": 0.035,
+    "night_ambient_energy": 0.06,
+    "moon_color": [0.62, 0.72, 1.0],
+    "night_sky_top": [0.01, 0.015, 0.045],
+    "night_sky_horizon": [0.035, 0.045, 0.085],
+    "night_fog": [0.03, 0.035, 0.06],
+    "dusk_fraction": 0.12,
+    "dawn_fraction": 0.1
+  },
+  "combo": {
+    "_comment": "La ventana para encadenar recogidas es el stat combo_window (base_stats), mejorable con «Ritmo de combo».",
+    "step": 0.1
+  },
+  "planting": {
+    "base_cost": 120,
+    "growth": 1.2,
+    "max_trees": 50,
+    "night_only": true,
+    "min_distance_from_station": 5.0,
+    "min_distance_between": 2.5,
+    "grow_seconds": 45,
+    "restoration_per_tree": 1.0
+  },
+  "waste_reward_scale": 0.5,
+  "rebirth": {
+    "required_restoration": 100,
+    "min_seeds": 1,
+    "restore_seeds": 3.0,
+    "repeat_factor": 0.7,
+    "repeat_floor": 0.4,
+    "first_restore_bonus": 2,
+    "seeds_per_new_photo": 0.5
+  },
+  "photo": {
+    "range": 45.0,
+    "flash_seconds": 0.25
+  },
+  "simulation_targets": {
+    "first_rebirth_min_minutes": 45.0,
+    "first_rebirth_max_minutes": 60.0,
+    "p95_purchase_wait_seconds": 120.0,
+    "max_purchase_wait_seconds": 180.0,
+    "max_multiplier_share": 0.6
+  },
+  "vacuum": {
+    "pulls_per_second": 3.5,
+    "pull_seconds": 0.25,
+    "cone_dot": 0.35,
+    "hold_seconds": 0.18,
+    "max_pulls": 8,
+    "value_factor": 0.8,
+    "sound_interval": 0.32,
+    "boss_damage_per_second": 18.0,
+    "boss_range_factor": 1.5,
+    "_battery_comment": "Batería solar: vacuum_battery = segundos de uso; vacuum_recharge = segundos que recarga por segundo de sol (también mientras aspira). De noche rinde night_recharge_factor. Al agotarse no arranca hasta tener restart_fraction.",
+    "night_recharge_factor": 0.15,
+    "restart_fraction": 0.2
+  },
+  "flashlight": {
+    "_comment": "Linterna (talento): alcance, apertura y brillo = base + por_rango × (rango - 1).",
+    "range": 16.0,
+    "range_per_level": 5.0,
+    "angle": 24.0,
+    "angle_per_level": 3.0,
+    "energy": 2.0,
+    "energy_per_level": 0.6
+  }
+}
